@@ -1,6 +1,6 @@
 :host { display: block; }
 
-h1 { margin: 0 0 1rem; font: 700 1.625rem/1.2 var(--police-titre); }
+h1 { margin: 0 0 1.375rem; font: 400 2rem/1.1 var(--police-titre); letter-spacing: -0.01em; }
 .cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 0 0 .5rem; padding: 0; list-style: none; }
 .graphiques { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px; margin-top: 14px; }
@@ -11,6 +11,6 @@ app-alerte { margin: .75rem 0; }
 .sous-titre { margin: 1rem 0 .5rem; color: var(--mu); font: 600 .8125rem var(--police); text-transform: uppercase; letter-spacing: .04em; }
 .filtres app-bouton { align-self: end; }
 @media (max-width: 600px) {
-  h1 { font-size: 1.375rem; }
+  h1 { font-size: 1.625rem; }
   .filtres app-champ { flex: 1 1 100%; }
 }

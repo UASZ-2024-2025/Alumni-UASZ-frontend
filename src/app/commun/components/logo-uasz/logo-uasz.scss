@@ -4,12 +4,10 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-family: var(--police-titre);
-  font-size: var(--t-l);
-  font-weight: 700;
-  line-height: 1.1;
+  font: 800 1rem/1.2 var(--police);
+  letter-spacing: 0.02em;
 
-  small { display: block; margin-top: 2px; font: 400 10px var(--police); opacity: 0.85; }
+  small { display: block; margin-top: 2px; font: 500 11px var(--police); letter-spacing: normal; opacity: 0.75; }
 }
 .logo-image {
   flex: none;
@@ -18,7 +16,6 @@
   background: #fff; // pastille blanche : le logo reste lisible sur le fond vert
   padding: 3px;
   box-sizing: border-box;
-  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.35);
 }
-.logo--clair { color: #fff; }
-.logo--fonce { color: var(--g8); .logo-image { box-shadow: var(--ombre-carte); } }
+.logo--clair { color: #fff; small { color: #8fb3a6; opacity: 1; } }
+.logo--fonce { color: var(--g8); .logo-image { border: 1px solid var(--bd); } }

@@ -110,7 +110,7 @@
         @if (lignesCompetences().length === 0) {
           <p class="vide">Aucune donnée de compétences.</p>
         } @else {
-          <p class="maj">Vert : demande du marché · doré : compétences des diplômés</p>
+          <p class="maj">Vert foncé : demande du marché · vert clair : compétences des diplômés</p>
           <app-graphique-barres [lignes]="lignesCompetences()" />
         }
       }

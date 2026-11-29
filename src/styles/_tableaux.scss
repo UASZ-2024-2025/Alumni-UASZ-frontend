@@ -3,21 +3,23 @@
 .tableau {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 
   caption { padding-bottom: 0.5rem; text-align: left; color: var(--mu); }
   th {
-    padding: 8px 10px;
-    border-bottom: 2px solid var(--g1);
-    background: var(--g0);
-    color: var(--mu);
-    font-size: 0.75rem;
-    font-weight: 600;
+    padding: 10px 12px;
+    border-block: 1px solid var(--bd);
+    background: var(--fond-champ);
+    color: #7d8b84;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     text-align: left;
     white-space: nowrap; // un titre de colonne ne se coupe jamais lettre par lettre
   }
-  td { padding: 10px; border-bottom: 1px solid var(--bd); overflow-wrap: anywhere; vertical-align: middle; }
-  tbody tr:hover td { background: var(--g0); }
+  td { padding: 12px; border-bottom: 1px solid var(--ligne); overflow-wrap: anywhere; vertical-align: middle; }
+  tbody tr:hover td { background: #fafbfa; }
   .actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 }
 
@@ -46,6 +48,6 @@
   background: transparent;
   box-shadow: none;
   color: var(--tx);
-  &:hover:not(:disabled) { background: var(--g0); color: var(--g8); transform: none; }
+  &:hover:not(:disabled) { background: var(--fond-champ); color: var(--g8); }
   &.btn--danger { color: var(--dg); &:hover:not(:disabled) { background: var(--erreur-fond); color: var(--dg); filter: none; } }
 }

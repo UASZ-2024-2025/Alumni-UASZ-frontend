@@ -8,12 +8,11 @@
   align-items: flex-start;
   gap: 0.65rem;
   padding: 0.7rem 0.85rem;
-  border-left: 4px solid var(--teinte);
   border-radius: var(--rayon);
   background: var(--fond);
   color: var(--teinte);
-  font-size: var(--t-m);
-  font-weight: 500;
+  font-size: var(--t-s);
+  font-weight: 600;
   line-height: 1.45;
 
   // pastille d'icône : « ! » pour une erreur

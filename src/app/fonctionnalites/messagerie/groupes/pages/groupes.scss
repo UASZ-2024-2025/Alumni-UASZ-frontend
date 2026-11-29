@@ -15,10 +15,18 @@
 
 // --- Colonne de gauche ---
 .colonne-liste { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--bd); }
-.entete-liste { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 10px; }
-h1 { margin: 0; font: 700 1.5rem/1.2 var(--police-titre); }
+.entete-liste { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 12px; }
+h1 { margin: 0; font: 400 1.5rem/1.2 var(--police-titre); }
 
-.recherche { margin: 0 12px 8px; }
+// Une seule marge latérale (16 px) pour tout le haut de la colonne : titre, recherche, onglets.
+.recherche { margin: 0 16px 10px; }
+.colonne-liste > app-onglets { margin: 0 16px 12px; }
+// Bouton d'icône de l'en-tête : carré bordé, collé à la marge droite.
+.entete-liste app-bouton ::ng-deep .btn {
+  width: 36px; min-height: 36px; height: 36px; padding: 0; justify-content: center;
+  border: 1px solid var(--bord-champ); border-radius: var(--rayon); background: var(--sf); color: #3f5149;
+  &:hover:not(:disabled) { background: var(--fond-champ); color: var(--g8); }
+}
 
 .entete-liste:has(.titre-archives) { justify-content: flex-start; }
 .titre-archives { font-size: var(--t-l); }
@@ -70,7 +78,7 @@ h1 { margin: 0; font: 700 1.5rem/1.2 var(--police-titre); }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem;
   padding: 24px; color: var(--mu); text-align: center;
   svg { width: 64px; height: 64px; margin-bottom: .5rem; fill: var(--g1); stroke: var(--g7); stroke-width: .6; stroke-linejoin: round; }
-  h2 { margin: 0; color: var(--tx); font: 700 1.5rem/1.2 var(--police-titre); }
+  h2 { margin: 0; color: var(--tx); font: 400 1.5rem/1.2 var(--police-titre); }
   p { max-width: 26rem; margin: 0; }
   .discret { margin-top: 1rem; font-size: var(--t-s); }
 }

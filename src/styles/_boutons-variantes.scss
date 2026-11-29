@@ -2,9 +2,11 @@
 .btn {
   &:is(a) { text-decoration: none; }
   &.btn--auto { width: auto; }
-  &.btn--petit { padding: 5px 10px; font-size: 0.75rem; }
-  &.btn--secondaire { background: transparent; color: var(--g8); box-shadow: none; &:hover:not(:disabled) { background: var(--g1); } }
+  &.btn--petit { min-height: 32px; padding: 4px 12px; border-radius: 9px; font-size: 0.75rem; }
+  &.btn--secondaire { border-color: var(--bord-champ); background: var(--sf); color: #24362e; font-weight: 600; box-shadow: none; &:hover:not(:disabled) { border-color: var(--bord-champ); background: var(--fond-champ); color: var(--tx); } }
+  // Action mise en avant sur fond sombre (bandeau) : vert lime.
+  &.btn--accent { border-color: var(--ac); background: var(--ac); color: var(--g9); font-weight: 800; &:hover:not(:disabled) { border-color: #9fd452; background: #9fd452; } }
   // Ligne ou icône cliquable sans cadre : liste, menu, bouton rond.
-  &.btn--discret { justify-content: flex-start; border-color: transparent; background: transparent; color: inherit; font-weight: inherit; text-align: left; box-shadow: none; &:hover:not(:disabled) { background: var(--g0); transform: none; } }
+  &.btn--discret { justify-content: flex-start; border-color: transparent; background: transparent; color: inherit; font-weight: inherit; text-align: left; box-shadow: none; &:hover:not(:disabled) { background: var(--fond-champ); } }
   &.btn--danger { background: var(--dg); border-color: var(--dg); &:hover:not(:disabled) { background: var(--dg); filter: brightness(0.9); } }
 }

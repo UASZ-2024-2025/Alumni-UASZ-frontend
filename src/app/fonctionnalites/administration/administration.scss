@@ -2,7 +2,7 @@
 // viennent de src/styles/ et de commun/components/ (charte UASZ d'Ablaye).
 :host { display: block; }
 
-h1 { margin: 0; font: 700 1.625rem/1.2 var(--police-titre); }
+h1 { margin: 0; font: 400 2rem/1.1 var(--police-titre); letter-spacing: -0.01em; }
 .cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 
@@ -30,7 +30,7 @@ td { vertical-align: middle; }
 .graphiques { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px; margin-top: 14px; }
 .filtres app-bouton, .filtres .btn { align-self: end; }
 @media (max-width: 600px) {
-  h1 { font-size: 1.375rem; }
+  h1 { font-size: 1.625rem; }
   .filtres app-champ, .filtres .champ { flex: 1 1 100%; }
 }
 .sous-titre { margin: 1rem 0 .5rem; color: var(--mu); font: 600 .8125rem var(--police); text-transform: uppercase; letter-spacing: .04em; }

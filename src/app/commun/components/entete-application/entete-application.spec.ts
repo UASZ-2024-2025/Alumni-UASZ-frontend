@@ -16,10 +16,11 @@ describe('EnteteApplication', () => {
     fixture.detectChanges();
   });
 
-  it('montre la recherche, le rôle et les initiales en majuscule', () => {
+  it('montre la recherche, le nom, le rôle et les initiales en majuscule', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('input[type="search"]')).toBeTruthy();
-    expect(el.querySelector('.role')?.textContent).toContain('ADMINISTRATEUR');
+    expect(el.querySelector('.identite b')?.textContent).toContain('admin uasz');
+    expect(el.querySelector('.identite small')?.textContent).toContain('ADMINISTRATEUR');
     expect(el.querySelector('app-avatar')?.textContent?.trim()).toBe('AU');
   });
 

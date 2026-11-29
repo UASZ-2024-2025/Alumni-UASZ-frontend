@@ -1,0 +1,346 @@
+<ng-template #icone let-trace><svg viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="trace" /></svg></ng-template>
+
+<!-- Bandeau d'accueil -->
+<section class="bandeau" aria-labelledby="titre-bandeau">
+  <span class="deco anneau-deco" aria-hidden="true"></span>
+  <span class="deco disque-deco" aria-hidden="true"></span>
+  <div class="bandeau-texte">
+    <span class="surtitre">{{ dateDuJour }}</span>
+    <h1 id="titre-bandeau">Bonjour, {{ prenom() }}.</h1>
+    <p>
+      @if (parStatut().statut === 'ok') {
+        Le réseau compte {{ actifs() }} membre{{ actifs() > 1 ? 's' : '' }} actif{{ actifs() > 1 ? 's' : '' }}.
+        @if (enAttente() > 0) {
+          {{ enAttente() }} compte{{ enAttente() > 1 ? 's attendent' : ' attend' }} votre validation.
+        } @else {
+          Aucun compte n'attend de validation.
+        }
+      } @else {
+        Vue d'ensemble de la plateforme UASZ Alumni.
+      }
+    </p>
+    <div class="bandeau-actions">
+      <a class="btn-lime" routerLink="utilisateurs">
+        <ng-container *ngTemplateOutlet="icone; context: { $implicit: icones.valider }" />Traiter les validations
+      </a>
+      <a class="btn-contour" routerLink="promotions">
+        <ng-container *ngTemplateOutlet="icone; context: { $implicit: icones.promotions }" />Gérer les promotions
+      </a>
+    </div>
+  </div>
+  <dl class="bandeau-chiffres" [attr.aria-busy]="stats().statut === 'chargement'">
+    <div><dt>Offres d'emploi</dt><dd>{{ stats().donnees?.jobOfferCount ?? '—' }}</dd></div>
+    <div><dt>Stages</dt><dd>{{ stats().donnees?.internshipCount ?? '—' }}</dd></div>
+    <div><dt>Insertion</dt><dd>{{ tauxInsertion() !== undefined ? tauxInsertion() + ' %' : '—' }}</dd></div>
+  </dl>
+</section>
+
+<!-- Indicateurs clés -->
+<section aria-labelledby="titre-kpi">
+  <h2 id="titre-kpi" class="cache">Indicateurs clés</h2>
+  @if (parRole().statut === 'erreur') {
+    <div class="erreur" role="alert">{{ parRole().message }}<button type="button" (click)="chargerRepartitions()">Réessayer</button></div>
+  } @else {
+    <ul class="kpis" [attr.aria-busy]="parRole().statut === 'chargement'">
+      @for (k of kpis(); track k.libelle) {
+        <li class="bloc kpi">
+          <div class="kpi-tete">
+            <span class="pastille" [style.background]="k.fond" [style.color]="k.encre">
+              <ng-container *ngTemplateOutlet="icone; context: { $implicit: k.icone }" />
+            </span>
+            <span class="kpi-libelle">{{ k.libelle }}</span>
+            @if (k.delta > 0) {
+              <span class="delta" title="Inscriptions des 30 derniers jours">+{{ k.delta }}</span>
+            }
+          </div>
+          <div class="kpi-corps">
+            <div class="kpi-valeur">
+              <strong>{{ parRole().statut === 'ok' ? k.valeur : '—' }}</strong>
+              <span>{{ parRole().statut === 'ok' ? k.detail : 'Chargement…' }}</span>
+            </div>
+            <div class="etincelle" aria-hidden="true">
+              @for (b of k.barres; track $index) {
+                <span [style.height.px]="b.hauteur" [style.background]="b.couleur"></span>
+              }
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<!-- Inscriptions + rôles -->
+<div class="grille grille-large">
+  <section class="bloc inscriptions" aria-labelledby="titre-inscriptions">
+    <div class="carte-tete">
+      <div>
+        <h2 id="titre-inscriptions">Inscriptions sur la plateforme</h2>
+        <span class="sous">Nouveaux comptes par mois, {{ aujourdhui.getFullYear() }}@if (echantillonPartiel()) { · sur les {{ comptes().donnees?.liste?.length }} comptes lus }</span>
+      </div>
+      <ul class="legende">
+        @for (l of legendeInscriptions; track l.libelle) {
+          <li><span class="carre" [style.background]="l.couleur"></span>{{ l.libelle }}</li>
+        }
+      </ul>
+    </div>
+    @switch (comptes().statut) {
+      @case ('chargement') { <p class="vide" aria-busy="true">Chargement…</p> }
+      @case ('erreur') {
+        <div class="erreur" role="alert">{{ comptes().message }}<button type="button" (click)="chargerComptes()">Réessayer</button></div>
+      }
+      @default {
+        <div class="histogramme" role="img" [attr.aria-label]="resumeInscriptions()">
+          <div class="axe" aria-hidden="true">
+            @for (g of inscriptions().echelle; track $index) { <span>{{ g }}</span> }
+          </div>
+          <div class="zone">
+            @for (m of inscriptions().mois; track m.libelle) {
+              <div class="mois" [title]="m.libelle + ' : ' + m.total">
+                <div class="pile">
+                  @for (s of m.segments; track s.role) {
+                    <span [style.height.%]="s.hauteur" [style.background]="s.couleur"></span>
+                  }
+                </div>
+                <span class="mois-libelle">{{ m.libelle }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
+  </section>
+
+  <section class="bloc" aria-labelledby="titre-roles">
+    <div class="carte-tete"><h2 id="titre-roles">Comptes par rôle</h2></div>
+    @switch (parRole().statut) {
+      @case ('chargement') { <p class="vide" aria-busy="true">Chargement…</p> }
+      @case ('erreur') {
+        <div class="erreur" role="alert">{{ parRole().message }}<button type="button" (click)="chargerRepartitions()">Réessayer</button></div>
+      }
+      @default {
+        <div class="anneau" [style.background]="anneauRoles().fond" role="img"
+             [attr.aria-label]="anneauRoles().total + ' comptes'">
+          <div class="anneau-centre"><span class="serif">{{ anneauRoles().total }}</span><small>comptes</small></div>
+        </div>
+        <ul class="legende-grille">
+          @for (l of anneauRoles().legende; track l.libelle) {
+            <li><span class="point" [style.background]="l.couleur"></span><span>{{ l.libelle }}</span><strong>{{ l.valeur }}</strong></li>
+          }
+        </ul>
+      }
+    }
+  </section>
+</div>
+
+<!-- Statuts, insertion, raccourcis -->
+<div class="grille grille-trois">
+  <section class="bloc" aria-labelledby="titre-statuts">
+    <div class="carte-tete">
+      <h2 id="titre-statuts">Comptes par statut</h2>
+      @if (parStatut().statut === 'ok') { <span class="sous">{{ totalComptes() }} au total</span> }
+    </div>
+    @switch (parStatut().statut) {
+      @case ('chargement') { <p class="vide" aria-busy="true">Chargement…</p> }
+      @case ('erreur') {
+        <div class="erreur" role="alert">{{ parStatut().message }}<button type="button" (click)="chargerRepartitions()">Réessayer</button></div>
+      }
+      @default {
+        <div class="barre-empilee" aria-hidden="true">
+          @for (s of repartitionStatuts(); track s.libelle) {
+            <span [style.width.%]="s.pourcentage" [style.background]="s.couleur"></span>
+          }
+        </div>
+        <ul class="statuts">
+          @for (s of repartitionStatuts(); track s.libelle) {
+            <li>
+              <span class="statut-libelle"><span class="point" [style.background]="s.couleur"></span>{{ s.libelle }}</span>
+              <strong>{{ s.valeur }} <small>{{ s.pourcentage }} %</small></strong>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </section>
+
+  <section class="bloc" aria-labelledby="titre-insertion">
+    <div class="carte-tete">
+      <h2 id="titre-insertion">Taux d'insertion global</h2>
+      @if (stats().statut === 'ok' && tauxInsertion() === undefined) { <span class="etiquette-attente">En attente de données</span> }
+    </div>
+    @switch (stats().statut) {
+      @case ('chargement') { <p class="vide" aria-busy="true">Chargement…</p> }
+      @case ('erreur') {
+        <div class="erreur" role="alert">{{ stats().message }}<button type="button" (click)="chargerStats()">Réessayer</button></div>
+      }
+      @default {
+        <div class="jauge" role="img" [attr.aria-label]="'Taux d\'insertion : ' + (tauxInsertion() ?? 'indisponible') + ' %'">
+          <div class="jauge-arc" [style.background]="jauge()"><div class="jauge-trou"></div></div>
+          <span class="serif jauge-valeur" [class.inactif]="tauxInsertion() === undefined">{{ tauxInsertion() ?? '—' }} %</span>
+        </div>
+        <p class="note">
+          @if (stats().donnees?.updatedAt; as maj) {
+            Mis à jour le {{ maj | date: 'dd/MM/yyyy à HH:mm' }}.
+          } @else {
+            Le taux s'affichera dès que les alumni auront renseigné leur situation professionnelle.
+          }
+        </p>
+      }
+    }
+  </section>
+
+  <section class="bloc" aria-labelledby="titre-raccourcis">
+    <div class="carte-tete"><h2 id="titre-raccourcis">Raccourcis</h2></div>
+    <ul class="raccourcis">
+      <li>
+        <a routerLink="utilisateurs">
+          <span class="pastille petite" style="background:#f8f0d8;color:#8a6a12"><ng-container *ngTemplateOutlet="icone; context: { $implicit: icones.valider }" /></span>
+          <span class="raccourci-texte"><b>Valider les comptes</b><small>{{ enAttente() }} en attente</small></span>
+          <ng-container *ngTemplateOutlet="icone; context: { $implicit: icones.fleche }" />
+        </a>
+      </li>
+      <li>
+        <a routerLink="utilisateurs">
+          <span class="pastille petite" style="background:#e5f4ef;color:#1e8f74"><ng-container *ngTemplateOutlet="icone; context: { $implicit: icones.ajouter }" /></span>
+          <span class="raccourci-texte"><b>Gérer les utilisateurs</b><small>{{ totalComptes() }} comptes</small></span>
+          <ng-container *ngTemplateOutlet="icone; context: { $implicit: icones.fleche }" />
+        </a>
+      </li>
+      <li>
+        <a routerLink="promotions">
+          <span class="pastille petite" style="background:#e3ece9;color:#12443a"><ng-container *ngTemplateOutlet="icone; context: { $implicit: icones.promotions }" /></span>
+          <span class="raccourci-texte"><b>Promotions</b><small>Créer et organiser les promotions</small></span>
+          <ng-container *ngTemplateOutlet="icone; context: { $implicit: icones.fleche }" />
+        </a>
+      </li>
+      <li>
+        <a routerLink="entreprises">
+          <span class="pastille petite" style="background:#eef6e1;color:#4f7a1a"><ng-container *ngTemplateOutlet="icone; context: { $implicit: icones.ENTREPRISE }" /></span>
+          <span class="raccourci-texte"><b>Entreprises partenaires</b><small>{{ stats().donnees?.companyCount ?? '—' }} entreprises</small></span>
+          <ng-container *ngTemplateOutlet="icone; context: { $implicit: icones.fleche }" />
+        </a>
+      </li>
+    </ul>
+  </section>
+</div>
+
+<!-- Dernières inscriptions -->
+<section class="bloc table-carte" aria-labelledby="titre-derniers">
+  <div class="carte-tete table-tete">
+    <div>
+      <h2 id="titre-derniers">Dernières inscriptions</h2>
+      <span class="sous">Les cinq comptes créés le plus récemment</span>
+    </div>
+    <a class="btn-secondaire" routerLink="utilisateurs">Tous les utilisateurs</a>
+  </div>
+  @switch (comptes().statut) {
+    @case ('chargement') { <p class="vide marge" aria-busy="true">Chargement…</p> }
+    @case ('erreur') {
+      <div class="erreur marge" role="alert">{{ comptes().message }}<button type="button" (click)="chargerComptes()">Réessayer</button></div>
+    }
+    @default {
+      @if (dernieresInscriptions().length === 0) {
+        <p class="vide marge">Aucun compte pour le moment.</p>
+      } @else {
+        <div class="defilement">
+          <table>
+            <thead>
+              <tr><th scope="col">Membre</th><th scope="col">Rôle</th><th scope="col">Inscrit le</th><th scope="col">Statut</th></tr>
+            </thead>
+            <tbody>
+              @for (u of dernieresInscriptions(); track u.id) {
+                <tr>
+                  <td>
+                    <div class="membre">
+                      <span class="initiales" [style.background]="u.fond" [style.color]="u.encre" aria-hidden="true">{{ u.initiales }}</span>
+                      <span class="membre-texte"><b>{{ u.nom }}</b><small>{{ u.email }}</small></span>
+                    </div>
+                  </td>
+                  <td><span class="etiquette-role" [style.background]="u.fond" [style.color]="u.encre">{{ u.role }}</span></td>
+                  <td class="discret">{{ u.creeLe ? (u.creeLe | date: 'dd/MM/yyyy') : '—' }}</td>
+                  <td><span class="statut" [style.color]="u.couleurStatut"><span class="point" [style.background]="u.couleurStatut"></span>{{ u.statut }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+</section>
+
+<!-- Rapports -->
+<div class="grille grille-deux">
+  <section class="bloc" aria-labelledby="titre-rapport">
+    <div class="carte-tete">
+      <div>
+        <h2 id="titre-rapport">Rapport d'insertion</h2>
+        <span class="sous">Situation professionnelle par promotion et spécialité</span>
+      </div>
+    </div>
+    <form class="filtres" (submit)="$event.preventDefault(); filtrer()">
+      <label>Promotion
+        <input type="number" name="annee" placeholder="ex. 2022" [ngModel]="annee()" (ngModelChange)="annee.set($event ?? '')" />
+      </label>
+      <label>Spécialité
+        <select name="specialite" [ngModel]="specialite()" (ngModelChange)="specialite.set($event)">
+          <option value="">Toutes les spécialités</option>
+          @for (s of specialites(); track s) { <option [value]="s">{{ s }}</option> }
+        </select>
+      </label>
+      <button type="submit" class="btn-fonce">
+        <ng-container *ngTemplateOutlet="icone; context: { $implicit: icones.recherche }" />Générer
+      </button>
+    </form>
+    @switch (insertion().statut) {
+      @case ('chargement') { <p class="vide" aria-busy="true">Chargement…</p> }
+      @case ('erreur') {
+        <div class="erreur" role="alert">{{ insertion().message }}<button type="button" (click)="filtrer()">Réessayer</button></div>
+      }
+      @default {
+        @if (lignesInsertion().length === 0) {
+          <div class="etat-vide">
+            <ng-container *ngTemplateOutlet="icone; context: { $implicit: icones.rapport }" />
+            <b>Aucune donnée d'insertion</b>
+            <small>Choisissez une autre promotion ou spécialité puis cliquez sur Générer.</small>
+          </div>
+        } @else {
+          <p class="taux-global">Taux global : <strong>{{ insertion().donnees?.overallInsertionRate }} %</strong></p>
+          @if (colonnesInsertion().length > 1) {
+            <h3 class="sous-titre">Par promotion</h3>
+            <app-graphique-colonnes [colonnes]="colonnesInsertion()" />
+            <h3 class="sous-titre">Par promotion et spécialité</h3>
+          }
+          <app-graphique-barres [lignes]="lignesInsertion()" />
+        }
+      }
+    }
+  </section>
+
+  <section class="bloc" aria-labelledby="titre-competences">
+    <div class="carte-tete">
+      <div>
+        <h2 id="titre-competences">Écart de compétences</h2>
+        <span class="sous">Compétences demandées dans les offres vs. profils des diplômés</span>
+      </div>
+    </div>
+    @switch (competences().statut) {
+      @case ('chargement') { <p class="vide" aria-busy="true">Chargement…</p> }
+      @case ('erreur') {
+        <div class="erreur" role="alert">{{ competences().message }}<button type="button" (click)="chargerCompetences()">Réessayer</button></div>
+      }
+      @default {
+        @if (lignesCompetences().length === 0) {
+          <div class="etat-vide">
+            <ng-container *ngTemplateOutlet="icone; context: { $implicit: icones.competences }" />
+            <b>Analyse en préparation</b>
+            <small>Le rapport sera calculé à partir des offres publiées.</small>
+          </div>
+        } @else {
+          <p class="note gauche">Vert foncé : demande du marché · vert clair : compétences des diplômés</p>
+          <app-graphique-barres [lignes]="lignesCompetences()" />
+        }
+      }
+    }
+  </section>
+</div>

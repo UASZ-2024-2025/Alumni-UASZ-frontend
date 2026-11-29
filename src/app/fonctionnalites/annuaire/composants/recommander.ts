@@ -36,7 +36,7 @@ import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
   styles: `
     :host { display: block; }
     .formulaire { display: flex; flex-direction: column; gap: 0.9rem; padding: 1rem; background: var(--g0); border: 1px solid var(--bd); border-radius: 14px; }
-    h3 { margin: 0; font: 700 1.0625rem var(--police-titre); color: var(--g8); }
+    h3 { margin: 0; font: 800 1rem var(--police); color: var(--tx); }
     .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
   `,
 })

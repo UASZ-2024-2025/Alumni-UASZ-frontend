@@ -6,12 +6,14 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 export interface ElementNavigation {
   libelle: string;
   chemin: string;
+  /** Intitulé de groupe affiché avant la première entrée de la section. */
+  section?: string;
 }
 
 /** Tracé SVG (viewBox 16x16) par chemin de menu ; un cercle sert d'icône par défaut. */
 const ICONES: Record<string, string> = {
-  // administration : engrenage simplifié (curseurs de réglage)
-  '/administration': 'M2 4h7M12 4h2M2 12h2M7 12h7M10.5 4a1.5 1.5 0 100 .01M5.5 12a1.5 1.5 0 100 .01',
+  // administration : grille de tuiles (tableau de bord)
+  '/administration': 'M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z',
   '/annuaire': 'M3 2h9a1 1 0 011 1v11H4a1 1 0 01-1-1zM6 6h4M6 9h4M3 12h10',
   '/profil': 'M8 8a3 3 0 100-6 3 3 0 000 6zM2.5 14c0-3 2.5-5 5.5-5s5.5 2 5.5 5',
   '/mon-espace/profil': 'M8 8a3 3 0 100-6 3 3 0 000 6zM2.5 14c0-3 2.5-5 5.5-5s5.5 2 5.5 5',
@@ -28,7 +30,6 @@ const ICONES: Record<string, string> = {
   '/statistiques': 'M2 14V8m4 6V3m4 11V6m4 8V9',
   '/messagerie': 'M2 3h12v8H6l-3 3v-3H2z',
   '/groupes': 'M1 2h9v6H5L3 10V8H1zM12 5h3v6h-1v2l-2-2H7V10',
-  '/notifications': 'M8 2a4 4 0 00-4 4c0 4-2 5-2 5h12s-2-1-2-5a4 4 0 00-4-4zM6.5 13.5a1.5 1.5 0 003 0',
 };
 const ICONE_PAR_DEFAUT = 'M8 4a4 4 0 100 8 4 4 0 000-8z';
 
