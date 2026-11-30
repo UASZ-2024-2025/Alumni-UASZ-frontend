@@ -28,6 +28,32 @@
   --succes-fond: #e5f4ef;
   --wa: #8a6a12;
   --attention-fond: #f8f0d8;
+  // Pastilles de statut (puces, barres de répartition)
+  --statut-actif: #20a284;
+  --statut-attente: #e0b23a;
+  --statut-inactif: #b8c4be;
+  --statut-suspendu: #d0574a;
+  // Teintes secondaires : fonds pâles des pastilles, graphiques, contrôles segmentés
+  --g8-pale: #e3ece9; // fond pâle du vert profond
+  --gris-pale: #eef1ef;
+  --gris-clair: #c7d3cc; // segment neutre d'un graphique
+  --gris-vert: #5b7f6f; // segment neutre foncé d'un graphique
+  --encre-douce: #4c5c55; // libellés de champs, légendes
+  --encre-titre-tableau: #7d8b84; // en-têtes de tableau, intitulés en petites majuscules
+  --fond-segment: #e8ece8; // fond des onglets en pastilles
+  --fond-doux: #fafbfa; // survol des lignes, états vides
+  --bord-pointille: #d7dfda;
+  --halo-focus: 0 0 0 3px rgb(32 162 132 / 15%);
+  --ac-survol: #9fd452; // lime au survol
+  --fond-ecran: #e6ebe7; // bandes de part et d'autre de l'application sur grand écran
+  // Barre latérale (fond --g9)
+  --lat-survol: #16473d;
+  --lat-actif: #1b5246;
+  --lat-texte: #cfe0d8;
+  --lat-section: #6f9a8b;
+  --lat-discret: #9fc0b4;
+  --lat-logo: #8fb3a6;
+  --lat-danger: #ffc9c2;
   // Typographie
   --police: Manrope, system-ui, sans-serif;
   --police-titre: 'DM Serif Display', Georgia, serif;

@@ -4,16 +4,10 @@
 .entete { display: flex; align-items: center; gap: 10px; padding: 16px 16px 12px; }
 h1 { margin: 0; font: 800 1.0625rem/1.3 var(--police); }
 .icone { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-// Bouton retour : même carré bordé que les boutons d'icône des en-têtes de la messagerie.
-.entete app-bouton ::ng-deep .btn {
-  width: 36px; min-height: 36px; height: 36px; padding: 0; justify-content: center;
-  border: 1px solid var(--bord-champ); border-radius: var(--rayon); background: var(--sf); color: #3f5149;
-  &:hover:not(:disabled) { background: var(--fond-champ); color: var(--g8); }
-}
 
 // Même marge latérale (16 px) pour tout le panneau ; filtres en contrôle segmenté, comme app-onglets.
 .recherche { margin: 0 16px 10px; }
-.filtres { display: inline-flex; flex-wrap: nowrap; gap: 2px; overflow-x: auto; scrollbar-width: none; align-self: flex-start; max-width: calc(100% - 32px); margin: 0 16px 12px; padding: 4px; box-sizing: border-box; border-radius: var(--rayon-m); background: #e8ece8; }
+.filtres { display: inline-flex; flex-wrap: nowrap; gap: 2px; overflow-x: auto; scrollbar-width: none; align-self: flex-start; max-width: calc(100% - 32px); margin: 0 16px 12px; padding: 4px; box-sizing: border-box; border-radius: var(--rayon-m); background: var(--fond-segment); }
 .filtre { flex: none; padding: 8px 10px; border: 0; border-radius: 9px; background: none; color: var(--mu); font: 700 var(--t-s) var(--police); cursor: pointer; }
 .filtre:hover { color: var(--g8); }
 .filtre[aria-pressed='true'] { background: var(--sf); color: var(--g8); box-shadow: var(--ombre-legere); }

@@ -1,8 +1,12 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AnalyticsReportsService } from '../../../api/generes/analyses-correspondances/api/analyticsReports.service';
 import { DashboardService } from '../../../api/generes/analyses-correspondances/api/dashboard.service';
 import { UsersService } from '../../../api/generes/utilisateurs/api/users.service';
+import { User } from '../../../api/generes/utilisateurs/model/user';
+import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
 import { ErreurApi } from '../../modeles/erreur-api.model';
 import { TableauDeBord } from './tableau-de-bord';
 
@@ -18,60 +22,139 @@ const competences = {
   topRequiredSkills: ['Angular'],
   skillsGapAnalysis: [{ skillName: 'Angular', demandPercentage: 80, supplyPercentage: 45, gap: 35 }],
 };
+const REFERENCE = new Date(2026, 10, 30, 10);
+const comptes: User[] = [
+  { id: '1', firstName: 'Awa', lastName: 'Diatta', email: 'awa@uasz.sn', role: 'ALUMNI', status: 'ACTIF', createdAt: '2026-11-20T09:00:00' },
+  { id: '2', firstName: 'Moussa', lastName: 'Sané', email: 'moussa@uasz.sn', role: 'ETUDIANT', status: 'EN_ATTENTE', createdAt: '2026-11-25T09:00:00' },
+  { id: '3', firstName: 'Ancien', lastName: 'Compte', email: 'ancien@uasz.sn', role: 'ETUDIANT', status: 'ACTIF', createdAt: '2026-02-01T09:00:00' },
+];
+const panne = (message: string) => throwError(() => new ErreurApi(500, 'X', message));
 
 describe('TableauDeBord', () => {
   let dashboard: { getDashboardStats: ReturnType<typeof vi.fn> };
   let utilisateurs: { listUsers: ReturnType<typeof vi.fn> };
   let rapports: { getInsertionReport: ReturnType<typeof vi.fn>; getSkillsGapReport: ReturnType<typeof vi.fn> };
 
-  const monter = (admin = true) => {
-    const fixture = TestBed.createComponent(TableauDeBord);
-    fixture.componentRef.setInput('admin', admin);
-    fixture.detectChanges();
-    return fixture.nativeElement as HTMLElement;
+  /** listUsers : page de taille 1 = décompte (5 par rôle et par statut) ; sinon les comptes, paginés. */
+  const listeParDefaut = (role?: string, statut?: string, page = 0, taille = 20) => {
+    if (taille === 1) return of({ content: [], totalElements: role === 'ALUMNI' ? 10 : statut === 'EN_ATTENTE' ? 2 : 5 });
+    return of({ content: comptes.slice(page * taille, (page + 1) * taille), totalElements: comptes.length });
   };
 
+  const monter = (options: { admin?: boolean; titre?: string } = {}) => {
+    const fixture = TestBed.createComponent(TableauDeBord);
+    fixture.componentRef.setInput('admin', options.admin ?? true);
+    fixture.componentRef.setInput('reference', REFERENCE);
+    if (options.titre) fixture.componentRef.setInput('titre', options.titre);
+    fixture.detectChanges();
+    return { fixture, el: fixture.nativeElement as HTMLElement };
+  };
+  const boutonReessayer = (el: HTMLElement, bloc: string) =>
+    [...el.querySelectorAll('app-carte')].find((c) => c.querySelector('h2')?.textContent === bloc)!.querySelector('app-alerte button') as HTMLButtonElement;
+
   beforeEach(() => {
-    utilisateurs = { listUsers: vi.fn(() => of({ content: [], totalElements: 5 })) };
+    utilisateurs = { listUsers: vi.fn(listeParDefaut) };
     dashboard = { getDashboardStats: vi.fn(() => of(stats)) };
-    rapports = {
-      getInsertionReport: vi.fn(() => of(insertion)),
-      getSkillsGapReport: vi.fn(() => of(competences)),
-    };
+    rapports = { getInsertionReport: vi.fn(() => of(insertion)), getSkillsGapReport: vi.fn(() => of(competences)) };
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         { provide: DashboardService, useValue: dashboard },
         { provide: AnalyticsReportsService, useValue: rapports },
         { provide: UsersService, useValue: utilisateurs },
+        { provide: AuthentificationService, useValue: { utilisateur: signal({ firstName: 'Fatou' }) } },
       ],
     });
   });
 
-  it('affiche les 6 indicateurs', () => {
-    const el = monter();
-    expect(el.querySelectorAll('app-carte-stat').length).toBe(6);
-    expect(el.textContent).toContain('1450');
+  it("accueille l'administrateur par son prénom, avec la date et les chiffres clés", () => {
+    const { el } = monter();
+    expect(el.querySelector('h1')!.textContent).toBe('Bonjour, Fatou.');
+    expect(el.textContent).toContain('lundi 30 novembre 2026');
     expect(el.textContent).toContain('68.4 %');
-    expect(el.textContent).toContain("Offres d'emploi publiées");
+    expect(el.textContent).toContain('2 comptes attendent votre validation');
   });
 
-  it('remplace les valeurs absentes par un tiret', () => {
-    dashboard.getDashboardStats.mockReturnValue(of({}));
-    expect(monter().querySelector('app-carte-stat b')!.textContent!.trim()).toBe('—');
+  it('affiche les 4 indicateurs avec les nouveaux comptes sur 30 jours', () => {
+    const { el } = monter();
+    const kpis = [...el.querySelectorAll('app-carte-kpi')];
+    expect(kpis.length).toBe(4);
+    // 5 rôles : ALUMNI 10, les 4 autres 5 → 30 comptes
+    expect(kpis[0].querySelector('strong')!.textContent).toBe('30');
+    expect(kpis[0].querySelector('.delta')!.textContent).toBe('+2');
+    expect(kpis[1].textContent).toContain('33 % des comptes');
+    expect(kpis[0].querySelectorAll('.etincelle span').length).toBe(7);
   });
 
-  it("garde les graphiques quand seuls les indicateurs échouent", () => {
-    dashboard.getDashboardStats.mockReturnValue(throwError(() => new ErreurApi(500, 'X', 'Service indisponible')));
-    const el = monter();
-    expect(el.querySelector('[role="alert"]')!.textContent).toContain('Service indisponible');
+  it('trace les inscriptions de l’année et liste les dernières, la plus récente en premier', () => {
+    const { el } = monter();
+    expect(el.querySelector('app-graphique-inscriptions [role="img"]')!.getAttribute('aria-label')).toContain('Nov 2');
+    const lignes = el.querySelectorAll('app-tableau tbody tr');
+    expect(lignes.length).toBe(3);
+    expect(lignes[0].textContent).toContain('Moussa Sané');
+    expect(lignes[0].textContent).toContain('En attente');
+  });
+
+  it('lit toutes les pages de comptes', () => {
+    const nombreux = Array.from({ length: 230 }, (_, i) => ({ id: String(i), role: 'ETUDIANT', createdAt: '2026-11-01T09:00:00' }) as User);
+    utilisateurs.listUsers.mockImplementation((role?: string, statut?: string, page = 0, taille = 20) =>
+      taille === 1 ? of({ content: [], totalElements: 1 }) : of({ content: nombreux.slice(page * taille, (page + 1) * taille), totalElements: nombreux.length }),
+    );
+    const { el } = monter();
+    const pages = utilisateurs.listUsers.mock.calls.filter((c) => c[3] === 100).map((c) => c[2]);
+    expect(pages).toEqual([0, 1, 2]);
+    expect(el.querySelector('.kpis + .note')).toBeNull();
+    expect(el.querySelector('app-carte-kpi .delta')!.textContent).toBe('+230');
+  });
+
+  it("signale l'échantillon partiel et n'affiche alors aucun chiffre daté", () => {
+    utilisateurs.listUsers.mockImplementation((role?: string, statut?: string, page = 0, taille = 20) =>
+      taille === 1 ? of({ content: [], totalElements: 1 }) : of({ content: comptes, totalElements: 5000 }),
+    );
+    const { el } = monter();
+    expect(utilisateurs.listUsers.mock.calls.filter((c) => c[3] === 100).length).toBe(20);
+    expect(el.querySelector('.kpis + .note')!.textContent).toContain('ne sont pas calculés');
+    expect(el.querySelector('app-carte-kpi .delta')).toBeNull();
+    expect(el.querySelector('app-carte-kpi .etincelle')).toBeNull();
+    expect(el.textContent).toContain('des 5000 comptes');
+    expect(el.querySelector('app-tableau')).toBeNull();
+  });
+
+  it('chaque bloc en erreur propose « Réessayer » sans bloquer les autres', () => {
+    dashboard.getDashboardStats.mockReturnValueOnce(panne('Stats indisponibles'));
+    rapports.getSkillsGapReport.mockReturnValueOnce(panne('Compétences indisponibles'));
+    const { fixture, el } = monter();
+    expect(el.textContent).toContain('Stats indisponibles');
+    expect(el.textContent).toContain('Compétences indisponibles');
+    expect(el.querySelectorAll('app-carte-kpi').length).toBe(4);
+    expect(el.querySelectorAll('app-graphique-barres').length).toBe(1);
+
+    boutonReessayer(el, 'Écart de compétences').click();
+    boutonReessayer(el, "Taux d'insertion global").click();
+    fixture.detectChanges();
+    expect(rapports.getSkillsGapReport).toHaveBeenCalledTimes(2);
+    expect(dashboard.getDashboardStats).toHaveBeenCalledTimes(2);
     expect(el.querySelectorAll('app-graphique-barres').length).toBe(2);
+    expect(el.querySelector('app-jauge-insertion')).toBeTruthy();
+  });
+
+  it('les comptes en erreur se rechargent avec « Réessayer »', () => {
+    utilisateurs.listUsers.mockImplementation((role?: string, statut?: string, page = 0, taille = 20) =>
+      taille === 1 ? listeParDefaut(role, statut, page, taille) : panne('Comptes indisponibles'),
+    );
+    const { fixture, el } = monter();
+    expect(el.textContent).toContain('Comptes indisponibles');
+    utilisateurs.listUsers.mockImplementation(listeParDefaut);
+    boutonReessayer(el, 'Inscriptions sur la plateforme').click();
+    fixture.detectChanges();
+    expect(el.querySelector('app-graphique-inscriptions')).toBeTruthy();
   });
 
   it('alimente la liste des spécialités et filtre le rapport', async () => {
-    const el = monter();
+    const { el } = monter();
     await Promise.resolve(); // ngModel branche ses contrôles en microtâche
     const options = [...el.querySelectorAll('select option')].map((o) => o.textContent!.trim());
-    expect(options).toEqual(['Toutes', 'Génie Logiciel', 'Réseaux']);
+    expect(options).toEqual(['Toutes les spécialités', 'Génie Logiciel', 'Réseaux']);
 
     const annee = el.querySelector('input[type="number"]') as HTMLInputElement;
     annee.value = '2023';
@@ -83,51 +166,28 @@ describe('TableauDeBord', () => {
     expect(rapports.getInsertionReport).toHaveBeenLastCalledWith(2023, 'Réseaux');
   });
 
-  it('affiche les répartitions et le taux global en anneaux', () => {
-    const el = monter();
-    expect(el.querySelectorAll('app-graphique-anneau').length).toBe(3);
-    expect(el.textContent).toContain('Administrateur');
-    expect(el.textContent).toContain('En attente');
-    expect(el.querySelector('app-graphique-colonnes')).toBeTruthy();
-  });
-
-  it("garde le reste du tableau de bord quand les répartitions échouent", () => {
-    TestBed.overrideProvider(UsersService, { useValue: { listUsers: vi.fn(() => throwError(() => new ErreurApi(500, 'X', 'Panne comptes'))) } });
-    const el = monter();
-    expect(el.textContent).toContain('Panne comptes');
-    expect(el.querySelectorAll('app-carte-stat').length).toBe(6);
-  });
-
   it("affiche un état vide quand il n'y a aucune donnée", () => {
     rapports.getInsertionReport.mockReturnValue(of({ overallInsertionRate: 0, reportData: [] }));
     rapports.getSkillsGapReport.mockReturnValue(of({ skillsGapAnalysis: [] }));
-    const texte = monter().textContent;
+    const texte = monter().el.textContent;
     expect(texte).toContain("Aucune donnée d'insertion");
     expect(texte).toContain('Aucune donnée de compétences');
   });
 
+  it('avec un titre (page Statistiques), remplace le bandeau par un en-tête de page', () => {
+    const { el } = monter({ titre: 'Statistiques' });
+    expect(el.querySelector('h1')!.textContent).toBe('Statistiques');
+    expect(el.querySelector('app-bandeau-accueil')).toBeNull();
+  });
+
   it("pour l'enseignant : message d'attente, aucun appel (ces API répondent 403 hors administrateur)", () => {
-    const el = monter(false);
+    const { el } = monter({ admin: false });
     expect(el.querySelector('h1')!.textContent).toBe('Statistiques');
     expect(el.textContent).toContain('Statistiques bientôt disponibles');
-    expect(el.querySelector('app-carte-stat')).toBeNull();
+    expect(el.querySelector('app-carte-kpi')).toBeNull();
     expect(dashboard.getDashboardStats).not.toHaveBeenCalled();
     expect(rapports.getInsertionReport).not.toHaveBeenCalled();
     expect(rapports.getSkillsGapReport).not.toHaveBeenCalled();
     expect(utilisateurs.listUsers).not.toHaveBeenCalled();
-  });
-
-  it('affiche un message clair quand un bloc répond 403', () => {
-    const refus = () => throwError(() => new ErreurApi(403, 'FORBIDDEN', 'Action réservée à l\'Administrateur'));
-    dashboard.getDashboardStats.mockReturnValue(refus());
-    rapports.getSkillsGapReport.mockReturnValue(refus());
-    const el = monter();
-    expect(el.querySelectorAll('[role="alert"]').length).toBe(2);
-    expect(el.textContent).toContain("Action réservée à l'Administrateur");
-    expect(el.querySelectorAll('app-graphique-barres').length).toBe(1);
-  });
-
-  it("pour l'administrateur : titre Tableau de bord administrateur", () => {
-    expect(monter().querySelector('h1')!.textContent).toBe('Tableau de bord administrateur');
   });
 });

@@ -3,9 +3,19 @@
   &:is(a) { text-decoration: none; }
   &.btn--auto { width: auto; }
   &.btn--petit { min-height: 32px; padding: 4px 12px; border-radius: 9px; font-size: 0.75rem; }
-  &.btn--secondaire { border-color: var(--bord-champ); background: var(--sf); color: #24362e; font-weight: 600; box-shadow: none; &:hover:not(:disabled) { border-color: var(--bord-champ); background: var(--fond-champ); color: var(--tx); } }
+  &.btn--secondaire { border-color: var(--bord-champ); background: var(--sf); color: var(--tx); font-weight: 600; box-shadow: none; &:hover:not(:disabled) { border-color: var(--bord-champ); background: var(--fond-champ); color: var(--tx); } }
   // Action mise en avant sur fond sombre (bandeau) : vert lime.
-  &.btn--accent { border-color: var(--ac); background: var(--ac); color: var(--g9); font-weight: 800; &:hover:not(:disabled) { border-color: #9fd452; background: #9fd452; } }
+  &.btn--accent { border-color: var(--ac); background: var(--ac); color: var(--g9); font-weight: 800; &:hover:not(:disabled) { border-color: var(--ac-survol); background: var(--ac-survol); } }
+  // Bouton bordé sur fond sombre (bandeau vert).
+  &.btn--contour { border-color: color-mix(in srgb, var(--sf) 25%, transparent); background: transparent; color: var(--sf); font-weight: 600; box-shadow: none; &:hover:not(:disabled) { border-color: color-mix(in srgb, var(--sf) 40%, transparent); background: rgb(255 255 255 / 8%); } }
+  // Bouton d'icône seule : carré bordé de 36 px (en-têtes de panneau, retour).
+  &.btn--icone {
+    width: 36px; min-height: 36px; height: 36px; padding: 0; justify-content: center;
+    border-color: var(--bord-champ); background: var(--sf); color: var(--encre-douce); box-shadow: none;
+    &:hover:not(:disabled) { border-color: var(--bord-champ); background: var(--fond-champ); color: var(--g8); }
+  }
+  // Icône dans un bouton : espacée du libellé.
+  app-icone { margin-right: 8px; }
   // Ligne ou icône cliquable sans cadre : liste, menu, bouton rond.
   &.btn--discret { justify-content: flex-start; border-color: transparent; background: transparent; color: inherit; font-weight: inherit; text-align: left; box-shadow: none; &:hover:not(:disabled) { background: var(--fond-champ); } }
   &.btn--danger { background: var(--dg); border-color: var(--dg); &:hover:not(:disabled) { background: var(--dg); filter: brightness(0.9); } }

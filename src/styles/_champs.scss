@@ -5,7 +5,7 @@
   gap: 0.3rem;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #4c5c55;
+  color: var(--encre-douce);
 
   input,
   select,
@@ -19,7 +19,7 @@
     color: var(--tx);
     font: 500 0.8125rem/1.5 var(--police);
 
-    &:focus { border-color: var(--g7); background: var(--sf); outline: none; box-shadow: 0 0 0 3px #20a28426; }
+    &:focus { border-color: var(--g7); background: var(--sf); outline: none; box-shadow: var(--halo-focus); }
   }
 }
 .champ-erreur { color: var(--dg); font-size: 0.8125rem; font-weight: 400; }

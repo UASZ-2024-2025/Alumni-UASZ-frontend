@@ -5,7 +5,7 @@
     } @else {
     @if (vueArchives()) {
       <header class="entete-liste">
-        <app-bouton variante="discret" [petit]="true" libelleAria="Retour aux discussions" (clic)="vueArchives.set(false)">
+        <app-bouton variante="icone" libelleAria="Retour aux discussions" (clic)="vueArchives.set(false)">
           <svg class="icone" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>
         </app-bouton>
         <h1 class="titre-archives">Archivées</h1>
@@ -14,7 +14,7 @@
     } @else {
       <header class="entete-liste">
         <h1>Discussions</h1>
-        <app-bouton variante="discret" [petit]="true" libelleAria="Nouvelle discussion" (clic)="nouvelle.set(true)">
+        <app-bouton variante="icone" libelleAria="Nouvelle discussion" (clic)="nouvelle.set(true)">
           <svg class="icone" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v9H6l-3 3v-3H2zM8 4.5v4M6 6.5h4" /></svg>
         </app-bouton>
       </header>

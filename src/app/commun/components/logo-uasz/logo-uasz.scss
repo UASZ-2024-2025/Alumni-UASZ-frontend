@@ -13,9 +13,9 @@
   flex: none;
   object-fit: contain;
   border-radius: 50%;
-  background: #fff; // pastille blanche : le logo reste lisible sur le fond vert
+  background: var(--sf); // pastille blanche : le logo reste lisible sur le fond vert
   padding: 3px;
   box-sizing: border-box;
 }
-.logo--clair { color: #fff; small { color: #8fb3a6; opacity: 1; } }
+.logo--clair { color: var(--sf); small { color: var(--lat-logo); opacity: 1; } }
 .logo--fonce { color: var(--g8); .logo-image { border: 1px solid var(--bd); } }

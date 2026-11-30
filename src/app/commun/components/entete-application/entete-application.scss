@@ -24,7 +24,7 @@
   background: var(--fond-champ);
   color: var(--discret);
 
-  &:focus-within { border-color: var(--g7); background: var(--sf); box-shadow: 0 0 0 3px #20a28426; }
+  &:focus-within { border-color: var(--g7); background: var(--sf); box-shadow: var(--halo-focus); }
   svg { flex: none; }
 }
 input {
@@ -40,7 +40,7 @@ input {
   &::placeholder { color: var(--discret); }
 }
 
-.burger { display: none; flex: none; width: 40px; height: 40px; place-items: center; border: 1px solid var(--bord-champ); border-radius: var(--rayon); background: var(--sf); color: #3f5149; cursor: pointer; }
+.burger { display: none; flex: none; width: 40px; height: 40px; place-items: center; border: 1px solid var(--bord-champ); border-radius: var(--rayon); background: var(--sf); color: var(--encre-douce); cursor: pointer; }
 .burger:hover { background: var(--fond-champ); }
 
 .droite { margin-left: auto; display: flex; align-items: center; gap: 10px; }
@@ -54,14 +54,14 @@ input {
   border: 1px solid var(--bord-champ);
   border-radius: var(--rayon);
   background: var(--sf);
-  color: #3f5149;
+  color: var(--encre-douce);
 }
 .separateur { width: 1px; height: 28px; margin: 0 4px; background: var(--bord-champ); }
 .profil { display: flex; align-items: center; gap: 10px; }
 app-avatar { width: 38px; background: var(--g7); color: #fff; font-size: 13px; font-weight: 800; }
 .identite { display: flex; flex-direction: column; line-height: 1.2; }
 .identite b { font-size: var(--t-s); font-weight: 700; white-space: nowrap; }
-.identite small { color: #7d8b84; font-size: 11px; }
+.identite small { color: var(--encre-titre-tableau); font-size: 11px; }
 
 @media (max-width: 800px) {
   .burger { display: grid; }

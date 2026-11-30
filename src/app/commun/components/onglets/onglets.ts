@@ -12,7 +12,7 @@ export interface Onglet { cle: string; libelle: string; }
   templateUrl: './onglets.html',
   styles: `
     :host { display: block; margin-bottom: 16px; }
-    .onglets { display: inline-flex; gap: 4px; max-width: 100%; padding: 4px; border-radius: var(--rayon-m); background: #e8ece8; overflow-x: auto; }
+    .onglets { display: inline-flex; gap: 4px; max-width: 100%; padding: 4px; border-radius: var(--rayon-m); background: var(--fond-segment); overflow-x: auto; }
     button { padding: 8px 16px; border: 0; border-radius: 9px; background: none; color: var(--mu); font: 700 var(--t-s) var(--police); cursor: pointer; white-space: nowrap; }
     button:hover { color: var(--g8); }
     button[aria-selected='true'] { background: var(--sf); color: var(--g8); box-shadow: var(--ombre-legere); }

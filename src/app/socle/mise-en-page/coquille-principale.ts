@@ -32,7 +32,7 @@ import { libelleRole } from '../../commun/utilitaires/libelles';
   `,
   styles: `
     /* Sur grand écran, toute l'application (barre latérale comprise) est centrée ; le vide se répartit à gauche et à droite. */
-    :host { display: block; background: #e6ebe7; }
+    :host { display: block; background: var(--fond-ecran); }
     .cadre {
       display: grid; grid-template-columns: 264px minmax(0, 1fr); height: 100dvh;
       max-width: var(--largeur-app); margin-inline: auto; background: var(--g0);

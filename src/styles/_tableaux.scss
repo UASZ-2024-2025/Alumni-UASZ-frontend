@@ -10,7 +10,7 @@
     padding: 10px 12px;
     border-block: 1px solid var(--bd);
     background: var(--fond-champ);
-    color: #7d8b84;
+    color: var(--encre-titre-tableau);
     font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -19,7 +19,7 @@
     white-space: nowrap; // un titre de colonne ne se coupe jamais lettre par lettre
   }
   td { padding: 12px; border-bottom: 1px solid var(--ligne); overflow-wrap: anywhere; vertical-align: middle; }
-  tbody tr:hover td { background: #fafbfa; }
+  tbody tr:hover td { background: var(--fond-doux); }
   .actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 }
 

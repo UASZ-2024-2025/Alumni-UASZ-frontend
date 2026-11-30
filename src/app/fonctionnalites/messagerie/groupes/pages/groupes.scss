@@ -21,12 +21,6 @@ h1 { margin: 0; font: 400 1.5rem/1.2 var(--police-titre); }
 // Une seule marge latérale (16 px) pour tout le haut de la colonne : titre, recherche, onglets.
 .recherche { margin: 0 16px 10px; }
 .colonne-liste > app-onglets { margin: 0 16px 12px; }
-// Bouton d'icône de l'en-tête : carré bordé, collé à la marge droite.
-.entete-liste app-bouton ::ng-deep .btn {
-  width: 36px; min-height: 36px; height: 36px; padding: 0; justify-content: center;
-  border: 1px solid var(--bord-champ); border-radius: var(--rayon); background: var(--sf); color: #3f5149;
-  &:hover:not(:disabled) { background: var(--fond-champ); color: var(--g8); }
-}
 
 .entete-liste:has(.titre-archives) { justify-content: flex-start; }
 .titre-archives { font-size: var(--t-l); }

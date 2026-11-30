@@ -11,7 +11,7 @@ h3 { margin: 0; font: 800 1.0625rem/1.3 var(--police); }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
 
 .carte-section { padding: 16px; border: 1px solid var(--bd); border-radius: var(--rayon-l); background: var(--sf); }
-h4 { margin: 0 0 .5rem; color: #7d8b84; font-size: 0.6875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+h4 { margin: 0 0 .5rem; color: var(--encre-titre-tableau); font-size: 0.6875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .aide { margin: 0 0 .4rem; color: var(--mu); font-size: var(--t-s); }
 
 .ligne-reglage {

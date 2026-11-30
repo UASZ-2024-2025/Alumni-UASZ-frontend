@@ -2,7 +2,7 @@
   <aside class="colonne-liste" aria-label="Mes groupes">
     @if (vueArchives()) {
       <header class="entete-liste">
-        <app-bouton variante="discret" [petit]="true" libelleAria="Retour aux groupes" (clic)="vueArchives.set(false)">
+        <app-bouton variante="icone" libelleAria="Retour aux groupes" (clic)="vueArchives.set(false)">
           <svg class="icone" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>
         </app-bouton>
         <h1 class="titre-archives">Archivées</h1>
@@ -11,7 +11,7 @@
     } @else {
       <header class="entete-liste">
         <h1>Groupes</h1>
-        <app-bouton [petit]="true" libelleAria="Nouveau groupe" (clic)="ouvrirCreation()">
+        <app-bouton variante="icone" libelleAria="Nouveau groupe" (clic)="ouvrirCreation()">
           <svg class="icone" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
         </app-bouton>
       </header>
