@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { UsersService } from '../../../api/generes/utilisateurs/api/users.service';
 import { User } from '../../../api/generes/utilisateurs/model/user';
@@ -55,6 +56,7 @@ describe('GestionUtilisateurs : création et modification', () => {
     toast = { succes: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         { provide: UsersService, useValue: api },
         { provide: AuthentificationService, useValue: auth },
         { provide: ToastService, useValue: toast },

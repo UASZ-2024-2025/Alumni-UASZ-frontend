@@ -4,14 +4,14 @@
   --g9: #0f3a31; // vert nuit : barre latérale, survols foncés
   --g8: #12443a; // vert profond : boutons, titres, éléments actifs
   --g7: #20a284; // vert émeraude : focus, graphiques, accents secondaires
-  --g6: #1e8f74; // émeraude foncé : liens, texte sur fond émeraude pâle
+  --g6: #16705c; // émeraude foncé : liens, texte sur fond émeraude pâle (AA ≥ 4,5:1)
   --g1: #e5f4ef; // émeraude pâle : pastilles, badges
   --g0: #f3f5f2; // fond de l'application
   // Neutres
   --sf: #fff;
   --tx: #13261f;
   --mu: #5f6f67;
-  --discret: #83918a;
+  --discret: #616e68; // texte secondaire (AA ≥ 4,5:1 sur blanc et sur --g0)
   --bd: #e3e8e4;
   --bord-champ: #e1e6e2;
   --fond-champ: #f6f8f6;
@@ -23,12 +23,12 @@
   --ac-encre: #4f7a1a; // texte sur fond lime pâle
   --ac-pale: #eef6e1;
   --dg: #a3352b;
-  --ok: #1e8f74;
+  --ok: #16705c;
   --erreur-fond: #fdf3f2;
   --succes-fond: #e5f4ef;
-  --wa: #8a6a12;
+  --wa: #7a5d0f;
   --attention-fond: #f8f0d8;
-  // Pastilles de statut (puces, barres de répartition)
+  // Pastilles de statut : fonds et graphiques seulement, jamais pour du texte (contraste insuffisant)
   --statut-actif: #20a284;
   --statut-attente: #e0b23a;
   --statut-inactif: #b8c4be;
@@ -39,7 +39,7 @@
   --gris-clair: #c7d3cc; // segment neutre d'un graphique
   --gris-vert: #5b7f6f; // segment neutre foncé d'un graphique
   --encre-douce: #4c5c55; // libellés de champs, légendes
-  --encre-titre-tableau: #7d8b84; // en-têtes de tableau, intitulés en petites majuscules
+  --encre-titre-tableau: #5f6e67; // en-têtes de tableau, intitulés en petites majuscules (AA)
   --fond-segment: #e8ece8; // fond des onglets en pastilles
   --fond-doux: #fafbfa; // survol des lignes, états vides
   --bord-pointille: #d7dfda;
@@ -50,7 +50,7 @@
   --lat-survol: #16473d;
   --lat-actif: #1b5246;
   --lat-texte: #cfe0d8;
-  --lat-section: #6f9a8b;
+  --lat-section: #8fb3a6;
   --lat-discret: #9fc0b4;
   --lat-logo: #8fb3a6;
   --lat-danger: #ffc9c2;

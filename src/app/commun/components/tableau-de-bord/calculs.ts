@@ -19,7 +19,7 @@ const TEINTES: Record<string, Teinte> = {
   ETUDIANT: { fond: 'var(--g1)', encre: 'var(--g6)', plein: 'var(--g7)' },
   ENTREPRISE: { fond: 'var(--ac-pale)', encre: 'var(--ac-encre)', plein: 'var(--ac)' },
   ENSEIGNANT: TEINTE_NEUTRE,
-  ADMINISTRATEUR: { fond: 'var(--gris-pale)', encre: 'var(--gris-vert)', plein: 'var(--gris-vert)' },
+  ADMINISTRATEUR: { fond: 'var(--gris-pale)', encre: 'var(--encre-douce)', plein: 'var(--gris-vert)' },
 };
 export const teinteRole = (role?: string): Teinte => TEINTES[role ?? ''] ?? TEINTE_NEUTRE;
 

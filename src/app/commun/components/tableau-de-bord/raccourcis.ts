@@ -3,7 +3,16 @@ import { RouterLink } from '@angular/router';
 import { Icone } from '../icone/icone';
 import { ICONES } from './icones';
 
-export interface Raccourci { chemin: string; titre: string; detail: string; icone: string; fond: string; encre: string; }
+export interface Raccourci {
+  chemin: string;
+  /** paramètres d'URL, ex. { statut: 'EN_ATTENTE' } pour ouvrir la liste déjà filtrée */
+  parametres?: Record<string, string>;
+  titre: string;
+  detail: string;
+  icone: string;
+  fond: string;
+  encre: string;
+}
 
 /** Liste de liens vers les écrans de gestion, avec une ligne de contexte chacun. */
 @Component({
@@ -13,7 +22,7 @@ export interface Raccourci { chemin: string; titre: string; detail: string; icon
     <ul>
       @for (r of liens(); track r.titre) {
         <li>
-          <a [routerLink]="r.chemin">
+          <a [routerLink]="r.chemin" [queryParams]="r.parametres">
             <span class="pastille" [style.background]="r.fond" [style.color]="r.encre"><app-icone [trace]="r.icone" /></span>
             <span class="texte"><b>{{ r.titre }}</b><small>{{ r.detail }}</small></span>
             <app-icone class="fleche" [trace]="fleche" />

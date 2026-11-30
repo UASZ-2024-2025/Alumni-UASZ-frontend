@@ -16,6 +16,7 @@
   align-items: center;
   gap: 10px;
   width: 100%;
+  min-width: 0; // se rétrécit sur petit écran au lieu de pousser la cloche et l'avatar hors de l'écran
   max-width: 420px;
   height: 40px;
   padding: 0 14px;

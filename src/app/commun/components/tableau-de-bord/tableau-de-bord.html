@@ -22,7 +22,7 @@
       }
     </p>
     <ng-container ngProjectAs="[actions]">
-      <a class="btn btn--auto btn--accent" routerLink="/administration/utilisateurs"><app-icone [trace]="icones.valider" />Traiter les validations</a>
+      <a class="btn btn--auto btn--accent" routerLink="/administration/utilisateurs" [queryParams]="aValider"><app-icone [trace]="icones.valider" />Traiter les validations</a>
       <a class="btn btn--auto btn--contour" routerLink="/administration/promotions"><app-icone [trace]="icones.promotions" />Gérer les promotions</a>
     </ng-container>
   </app-bandeau-accueil>

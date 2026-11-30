@@ -54,6 +54,8 @@
 
 .hero-texte {
   h2 {
+    // Sur deux lignes (« Bienvenue sur / Alumni UASZ ») : le titre reste à gauche du cercle décoratif.
+    max-width: 13ch;
     margin: 0;
     font: 400 clamp(30px, 3.4vw, 46px) / 1.1 var(--police-titre);
     animation: apparition 0.8s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;

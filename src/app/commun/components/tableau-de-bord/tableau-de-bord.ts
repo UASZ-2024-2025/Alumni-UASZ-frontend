@@ -184,8 +184,8 @@ export class TableauDeBord implements OnInit {
   }
 
   protected readonly raccourcis = computed<Raccourci[]>(() => [
-    { chemin: '/administration/utilisateurs', titre: 'Valider les comptes', detail: `${this.enAttente()} en attente`, icone: ICONES.valider, fond: 'var(--attention-fond)', encre: 'var(--wa)' },
-    { chemin: '/administration/utilisateurs', titre: 'Gérer les utilisateurs', detail: `${this.totalComptes()} comptes`, icone: ICONES.ajouter, fond: 'var(--g1)', encre: 'var(--g6)' },
+    { chemin: '/administration/utilisateurs', parametres: A_VALIDER, titre: 'Valider les comptes', detail: `${this.siCharge(this.parStatut(), this.enAttente())} en attente`, icone: ICONES.valider, fond: 'var(--attention-fond)', encre: 'var(--wa)' },
+    { chemin: '/administration/utilisateurs', titre: 'Gérer les utilisateurs', detail: `${this.siCharge(this.parRole(), this.totalComptes())} comptes`, icone: ICONES.ajouter, fond: 'var(--g1)', encre: 'var(--g6)' },
     { chemin: '/administration/promotions', titre: 'Promotions', detail: 'Créer et organiser les promotions', icone: ICONES.promotions, fond: 'var(--g8-pale)', encre: 'var(--g8)' },
     { chemin: '/administration/entreprises', titre: 'Entreprises partenaires', detail: `${this.stats().donnees?.companyCount ?? '—'} entreprises`, icone: ICONES.ENTREPRISE, fond: 'var(--ac-pale)', encre: 'var(--ac-encre)' },
   ]);
@@ -223,6 +223,14 @@ export class TableauDeBord implements OnInit {
       detail: `écart ${c.gap ?? 0}`,
     })),
   );
+
+  /** Lien vers la liste des comptes déjà filtrée sur « En attente ». */
+  protected readonly aValider = A_VALIDER;
+
+  /** Le nombre si le bloc est chargé, sinon un tiret (chargement ou erreur). */
+  private siCharge(etat: Etat<unknown>, n: number): string {
+    return etat.statut === 'ok' ? String(n) : '—';
+  }
 
   ngOnInit(): void {
     if (!this.admin()) return;
@@ -307,5 +315,8 @@ export class TableauDeBord implements OnInit {
     });
   }
 }
+
+/** Paramètres d'URL de la liste des utilisateurs filtrée sur les comptes en attente. */
+const A_VALIDER = { statut: 'EN_ATTENTE' };
 
 const somme = (d?: Record<string, number>): number => Object.values(d ?? {}).reduce((t, n) => t + n, 0);

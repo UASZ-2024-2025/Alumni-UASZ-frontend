@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { UsersService } from '../../../api/generes/utilisateurs/api/users.service';
 import { RoleName } from '../../../api/generes/utilisateurs/model/roleName';
 import { User } from '../../../api/generes/utilisateurs/model/user';
@@ -47,7 +48,8 @@ export class GestionUtilisateurs {
   protected readonly total = signal(0);
   protected readonly page = signal(0);
   protected readonly role = signal<RoleName | undefined>(undefined);
-  protected readonly statut = signal<UserStatus | undefined>(undefined);
+  /** Filtre de statut initial lu dans l'URL (?statut=EN_ATTENTE), pour les liens « Traiter les validations ». */
+  protected readonly statut = signal<UserStatus | undefined>(statutDepuisUrl(inject(ActivatedRoute).snapshot.queryParamMap.get('statut')));
   protected readonly chargement = signal(false);
   protected readonly erreur = signal<string | null>(null);
   protected readonly enCours = signal<string | null>(null);
@@ -261,3 +263,6 @@ export class GestionUtilisateurs {
     this.erreur.set(messageErreur(e, { 404: "Cet utilisateur n'existe plus." }));
   }
 }
+
+const statutDepuisUrl = (valeur: string | null): UserStatus | undefined =>
+  Object.values(UserStatus).includes(valeur as UserStatus) ? (valeur as UserStatus) : undefined;

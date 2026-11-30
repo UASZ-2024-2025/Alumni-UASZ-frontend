@@ -150,6 +150,29 @@ describe('TableauDeBord', () => {
     expect(el.querySelector('app-graphique-inscriptions')).toBeTruthy();
   });
 
+  it("raccourcis : un tiret tant que les décomptes de comptes manquent", () => {
+    utilisateurs.listUsers.mockImplementation(() => panne('Comptes indisponibles'));
+    const texte = monter().el.querySelector('app-raccourcis')!.textContent;
+    expect(texte).toContain('— en attente');
+    expect(texte).toContain('— comptes');
+  });
+
+  it('« Traiter les validations » et « Valider les comptes » ouvrent la liste filtrée sur En attente', () => {
+    const { el } = monter();
+    const liens = [...el.querySelectorAll('a')].filter((a) => /Traiter les validations|Valider les comptes/.test(a.textContent!));
+    expect(liens.length).toBe(2);
+    for (const a of liens) expect(a.getAttribute('href')).toBe('/administration/utilisateurs?statut=EN_ATTENTE');
+  });
+
+  it("jauge : libellé lisible avec ou sans taux", () => {
+    expect(monter().el.querySelector('app-jauge-insertion [role="img"]')!.getAttribute('aria-label')).toBe("Taux d'insertion : 68.4 %");
+  });
+
+  it("jauge sans taux : « indisponible », sans pourcentage", () => {
+    dashboard.getDashboardStats.mockReturnValue(of({}));
+    expect(monter().el.querySelector('app-jauge-insertion [role="img"]')!.getAttribute('aria-label')).toBe("Taux d'insertion indisponible");
+  });
+
   it('alimente la liste des spécialités et filtre le rapport', async () => {
     const { el } = monter();
     await Promise.resolve(); // ngModel branche ses contrôles en microtâche
