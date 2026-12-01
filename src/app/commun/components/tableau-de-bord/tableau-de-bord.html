@@ -1,9 +1,25 @@
 <app-entete-page [titre]="titre() ?? (admin() ? 'Tableau de bord administrateur' : 'Statistiques')" />
 
 @if (!admin()) {
-  <app-etat-vide titre="Statistiques bientôt disponibles">
-    <span>Les indicateurs ne sont pas encore ouverts aux enseignants.</span>
-  </app-etat-vide>
+  <app-carte titre="Écart de compétences">
+    @switch (competences().statut) {
+      @case ('chargement') { <p aria-busy="true">Chargement…</p> }
+      @case ('erreur') {
+        <app-alerte>
+          {{ competences().message }}
+          <app-bouton variante="secondaire" [petit]="true" (clic)="chargerCompetences()">Réessayer</app-bouton>
+        </app-alerte>
+      }
+      @default {
+        @if (lignesCompetences().length === 0) {
+          <p class="vide">Aucune donnée de compétences.</p>
+        } @else {
+          <p class="maj">Vert : demande du marché · doré : compétences des diplômés</p>
+          <app-graphique-barres [lignes]="lignesCompetences()" />
+        }
+      }
+    }
+  </app-carte>
 } @else {
 
 <section aria-labelledby="titre-kpi">

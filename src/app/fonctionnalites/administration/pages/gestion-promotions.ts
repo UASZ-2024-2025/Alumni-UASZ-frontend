@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PromotionsService } from '../../../api/generes/alumni/api/promotions.service';
 import { Promotion } from '../../../api/generes/alumni/model/promotion';
@@ -25,6 +25,9 @@ export class GestionPromotions {
   private readonly api = inject(PromotionsService);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly toast = inject(ToastService);
+
+  /** En mode lecture seule (espace enseignant), la création est masquée ; seule la consultation des promotions et de leurs diplômés reste active. */
+  readonly lectureSeule = input(false);
 
   protected readonly colonnes: ColonneTableau[] = [
     { cle: 'annee', libelle: 'Année' },

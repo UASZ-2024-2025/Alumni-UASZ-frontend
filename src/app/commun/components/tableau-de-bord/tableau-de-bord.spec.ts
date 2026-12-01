@@ -106,14 +106,17 @@ describe('TableauDeBord', () => {
     expect(texte).toContain('Aucune donnée de compétences');
   });
 
-  it("pour l'enseignant : message d'attente, aucun appel (ces API répondent 403 hors administrateur)", () => {
+  it("pour l'enseignant : affiche uniquement l'écart de compétences sans appeler les API administrateur", () => {
     const el = monter(false);
     expect(el.querySelector('h1')!.textContent).toBe('Statistiques');
-    expect(el.textContent).toContain('Statistiques bientôt disponibles');
+    expect(el.textContent).toContain('Écart de compétences');
+    expect(el.textContent).toContain('Angular');
+    expect(el.textContent).not.toContain('Statistiques bientôt disponibles');
+    expect(el.textContent).not.toContain("Rapport d'insertion");
     expect(el.querySelector('app-carte-stat')).toBeNull();
     expect(dashboard.getDashboardStats).not.toHaveBeenCalled();
     expect(rapports.getInsertionReport).not.toHaveBeenCalled();
-    expect(rapports.getSkillsGapReport).not.toHaveBeenCalled();
+    expect(rapports.getSkillsGapReport).toHaveBeenCalledTimes(1);
     expect(utilisateurs.listUsers).not.toHaveBeenCalled();
   });
 

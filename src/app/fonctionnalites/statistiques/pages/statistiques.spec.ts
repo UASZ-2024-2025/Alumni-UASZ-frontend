@@ -8,13 +8,30 @@ import { AuthentificationService } from '../../../socle/authentification/service
 import { Statistiques } from './statistiques';
 
 describe('Statistiques', () => {
+  let dashboard: { getDashboardStats: ReturnType<typeof vi.fn> };
+  let rapports: { getInsertionReport: ReturnType<typeof vi.fn>; getSkillsGapReport: ReturnType<typeof vi.fn> };
+  let users: { listUsers: ReturnType<typeof vi.fn> };
+
   const monter = (admin: boolean) => {
+    dashboard = { getDashboardStats: vi.fn(() => of({})) };
+    rapports = {
+      getInsertionReport: vi.fn(() => of({})),
+      getSkillsGapReport: vi.fn(() =>
+        of({
+          skillsGapAnalysis: [
+            { skillName: 'Java', demandPercentage: 80, supplyPercentage: 50, gap: 30 },
+          ],
+        }),
+      ),
+    };
+    users = { listUsers: vi.fn(() => of({ totalElements: 0 })) };
+
     TestBed.configureTestingModule({
       providers: [
         { provide: AuthentificationService, useValue: { estAdministrateur: signal(admin) } },
-        { provide: DashboardService, useValue: { getDashboardStats: vi.fn(() => of({})) } },
-        { provide: AnalyticsReportsService, useValue: { getInsertionReport: vi.fn(() => of({})), getSkillsGapReport: vi.fn(() => of({})) } },
-        { provide: UsersService, useValue: { listUsers: vi.fn(() => of({ totalElements: 0 })) } },
+        { provide: DashboardService, useValue: dashboard },
+        { provide: AnalyticsReportsService, useValue: rapports },
+        { provide: UsersService, useValue: users },
       ],
     });
     const fixture = TestBed.createComponent(Statistiques);
@@ -23,10 +40,24 @@ describe('Statistiques', () => {
   };
 
   it("affiche le tableau de bord complet à l'administrateur", () => {
-    expect(monter(true).querySelector('h1')!.textContent).toBe('Statistiques');
+    const el = monter(true);
+    expect(el.querySelector('h1')!.textContent).toBe('Statistiques');
+    expect(dashboard.getDashboardStats).toHaveBeenCalled();
+    expect(rapports.getInsertionReport).toHaveBeenCalled();
+    expect(rapports.getSkillsGapReport).toHaveBeenCalled();
+    expect(users.listUsers).toHaveBeenCalled();
   });
 
-  it("affiche le message d'attente à l'enseignant", () => {
-    expect(monter(false).textContent).toContain('Statistiques bientôt disponibles');
+  it("affiche uniquement le rapport d'écart de compétences à l'enseignant", () => {
+    const el = monter(false);
+    expect(el.querySelector('h1')!.textContent).toBe('Statistiques');
+    expect(el.textContent).toContain('Écart de compétences');
+    expect(el.textContent).toContain('Java');
+    expect(el.textContent).not.toContain("Rapport d'insertion");
+    expect(el.textContent).not.toContain('Statistiques bientôt disponibles');
+    expect(rapports.getSkillsGapReport).toHaveBeenCalledTimes(1);
+    expect(dashboard.getDashboardStats).not.toHaveBeenCalled();
+    expect(rapports.getInsertionReport).not.toHaveBeenCalled();
+    expect(users.listUsers).not.toHaveBeenCalled();
   });
 });
