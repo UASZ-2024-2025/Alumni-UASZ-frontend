@@ -33,13 +33,13 @@ interface Etat<T> {
 
 const enChargement = <T>(): Etat<T> => ({ statut: 'chargement' });
 
-/** Bornes de l'année de promotion acceptées par le back (contrat 1.20.0 : sinon 400 INVALID_GRADUATION_YEAR). */
+/** Bornes de l'année de promotion acceptées par le back (contrat 1.26.0 : sinon 400 INVALID_GRADUATION_YEAR). */
 export const ANNEE_PROMOTION_MIN = 1990;
 export const ANNEE_PROMOTION_MAX = 2100;
 
 /**
  * Détail d'une ligne du rapport d'insertion : « 36/45 insérés · délai moyen 3 mois ».
- * Le délai est `null` (ou absent) quand aucun diplômé de la ligne n'a de délai connu (contrat 1.20.0).
+ * Le délai est `null` (ou absent) quand aucun diplômé de la ligne n'a de délai connu (contrat 1.26.0).
  */
 export function detailInsertion(r: InsertionReportItem): string {
   const base = `${r.employedCount ?? 0}/${r.totalGraduates ?? 0} insérés`;

@@ -138,12 +138,14 @@ function routesAdmin(req, res, chemin, corps) {
         timestamp: new Date().toISOString(),
       }) ?? true;
     }
+    const norm = (s) => String(s).trim().replace(/\s+/g, ' ').toLowerCase();
     const reportData = rapportInsertion.filter(
-      (r) => (!annee || r.graduationYear === Number(annee)) && (!spec || r.specialty === spec),
+      (r) => (!annee || r.graduationYear === Number(annee))
+        && (!spec || !spec.trim() || norm(r.specialty) === norm(spec)),
     );
     const diplomes = reportData.reduce((s, r) => s + r.totalGraduates, 0);
     const emplois = reportData.reduce((s, r) => s + r.employedCount, 0);
-    // taux global = total des en emploi / total des diplômés (règle du contrat 1.20.0)
+    // taux global = total des en emploi / total des diplômés (règle du contrat 1.26.0)
     return envoyer(res, 200, { overallInsertionRate: diplomes ? Math.round((emplois * 1000) / diplomes) / 10 : 0, reportData }) ?? true;
   }
   if (req.method === 'GET' && chemin === '/v1/analytics/reports/skills-gap') {
