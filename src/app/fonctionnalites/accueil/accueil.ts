@@ -70,7 +70,7 @@ export class Accueil implements OnInit {
   protected readonly chiffres = signal<{ libelle: string; valeur?: number }[]>([]);
 
   protected readonly intro = computed(() => INTRO[this.auth.role() ?? ''] ?? '');
-  
+
   ngOnInit(): void {
     if (this.auth.role() !== 'ENSEIGNANT') {
       this.charger();

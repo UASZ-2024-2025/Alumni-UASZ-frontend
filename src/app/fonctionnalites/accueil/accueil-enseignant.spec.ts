@@ -1,23 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { NEVER, of, throwError } from 'rxjs';
-import { AnalyticsReportsService } from '../../api/generes/analyses-correspondances/api/analyticsReports.service';
-import { DashboardService } from '../../api/generes/analyses-correspondances/api/dashboard.service';
 import { NotificationsService } from '../../api/generes/notifications-messagerie/api/notifications.service';
 import { ApplicationsService } from '../../api/generes/offres-emploi/api/applications.service';
 import { OffersService } from '../../api/generes/offres-emploi/api/offers.service';
-import { UsersService } from '../../api/generes/utilisateurs/api/users.service';
 import { ErreurApi } from '../../commun/modeles/erreur-api.model';
 import { AuthentificationService } from '../../socle/authentification/services/authentification.service';
 import { Accueil } from './accueil';
 import { AccueilEnseignant } from './accueil-enseignant';
-
-/** Faux services : le tableau de bord commun les injecte, mais ne les appelle pas tant que ALUM-182 n'est pas livré. */
-const fauxServices = [
-  { provide: DashboardService, useValue: {} },
-  { provide: AnalyticsReportsService, useValue: {} },
-  { provide: UsersService, useValue: {} },
-];
 
 describe('AccueilEnseignant', () => {
   const monter = (compteur: unknown) => {
@@ -29,7 +19,6 @@ describe('AccueilEnseignant', () => {
           useValue: { role: () => 'ENSEIGNANT', utilisateur: () => ({ firstName: 'Moussa' }) },
         },
         { provide: NotificationsService, useValue: { getUnreadNotificationCount: () => compteur } },
-        ...fauxServices,
       ],
     });
     const fixture = TestBed.createComponent(AccueilEnseignant);
@@ -44,10 +33,9 @@ describe('AccueilEnseignant', () => {
     expect(el.textContent).toContain('Consulter l’annuaire');
   });
 
-  it('affiche un état vide tant que les statistiques ne sont pas ouvertes aux enseignants', () => {
+  it('propose un raccourci vers les statistiques', () => {
     const el = monter(of({ unreadCount: 0 }));
-    expect(el.textContent).toContain('Statistiques bientôt disponibles');
-    expect(el.querySelector('app-etat-vide')).not.toBeNull();
+    expect(el.querySelector('a[href="/statistiques"]')!.textContent).toContain('Statistiques');
   });
 
   it('affiche un indicateur pendant le chargement', () => {
@@ -71,7 +59,6 @@ describe('Accueil : affichage selon le rôle', () => {
         { provide: OffersService, useValue: { searchOffers: () => of({ totalElements: 7, content: [] }) } },
         { provide: ApplicationsService, useValue: { listMyApplications: () => of({ totalElements: 3 }) } },
         { provide: NotificationsService, useValue: { getUnreadNotificationCount: () => of({ unreadCount: 1 }) } },
-        ...fauxServices,
       ],
     });
     const fixture = TestBed.createComponent(Accueil);
