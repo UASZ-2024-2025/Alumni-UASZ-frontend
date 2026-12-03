@@ -7,12 +7,12 @@
   display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: .5rem;
   padding: 24px; color: var(--mu); text-align: center;
   svg { width: 48px; height: 48px; fill: var(--g1); stroke: var(--g7); stroke-width: .8; stroke-linejoin: round; }
-  h2 { margin: 0; color: var(--tx); font: 700 1.25rem/1.2 var(--police-titre); }
+  h2 { margin: 0; color: var(--tx); font: 800 1rem/1.3 var(--police); }
   p { max-width: 24rem; margin: 0; }
 }
 
 // --- En-tête ---
-.entete-fil { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--bd); background: var(--sf); }
+.entete-fil { display: flex; align-items: center; gap: 10px; min-height: 64px; box-sizing: border-box; padding: 12px 16px; border-bottom: 1px solid var(--bd); background: var(--sf); }
 .retour { display: none; }
 .retour {
   place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; color: var(--mu);
@@ -114,7 +114,7 @@ div.identite { display: flex; align-items: center; gap: 10px; padding: 2px 6px; 
 }
 
 // --- Saisie ---
-.saisie { padding: 8px 12px 10px; border-top: 1px solid var(--bd); background: var(--sf); }
+.saisie { padding: 12px 16px; border-top: 1px solid var(--bd); background: var(--sf); }
 .bandeau-edition {
   display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 6px 6px 6px 10px;
   border-left: 4px solid var(--g7); border-radius: var(--rayon-s); background: var(--g0);
@@ -135,6 +135,6 @@ div.identite { display: flex; align-items: center; gap: 10px; padding: 2px 6px; 
 
 @media (max-width: 800px) {
   .retour { display: grid; }
-  .defilement { padding-inline: 10px; }
+  .defilement { padding-inline: 16px; }
   .bulle { max-width: 85%; }
 }

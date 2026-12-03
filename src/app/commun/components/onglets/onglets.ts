@@ -11,10 +11,12 @@ export interface Onglet { cle: string; libelle: string; }
   selector: 'app-onglets',
   templateUrl: './onglets.html',
   styles: `
-    .onglets { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--bd); overflow-x: auto; }
-    button { padding: 10px 16px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--mu); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    button[aria-selected='true'] { border-bottom-color: var(--g8); color: var(--g8); }
-    button:focus-visible { outline: 2px solid var(--g8); outline-offset: -2px; }
+    :host { display: block; margin-bottom: 16px; }
+    .onglets { display: inline-flex; gap: 4px; max-width: 100%; padding: 4px; border-radius: var(--rayon-m); background: var(--fond-segment); overflow-x: auto; }
+    button { padding: 8px 16px; border: 0; border-radius: 9px; background: none; color: var(--mu); font: 700 var(--t-s) var(--police); cursor: pointer; white-space: nowrap; }
+    button:hover { color: var(--g8); }
+    button[aria-selected='true'] { background: var(--sf); color: var(--g8); box-shadow: var(--ombre-legere); }
+    button:focus-visible { outline: 2px solid var(--g7); outline-offset: -2px; }
   `,
 })
 export class Onglets {

@@ -3,8 +3,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--encre-douce);
 
   input,
   select,
@@ -14,13 +15,24 @@
     padding: 10px 12px;
     border: 1px solid var(--bord-champ);
     border-radius: var(--rayon);
-    background: var(--sf);
+    background: var(--fond-champ);
     color: var(--tx);
-    font: 400 0.9375rem/1.5 var(--police);
+    font: 500 0.8125rem/1.5 var(--police);
 
-    &:focus { border-color: var(--g7); outline: 2px solid var(--g1); }
+    &:focus { border-color: var(--g7); background: var(--sf); outline: none; box-shadow: var(--halo-focus); }
   }
 }
 .champ-erreur { color: var(--dg); font-size: 0.8125rem; font-weight: 400; }
 .filtres .champ, .filtres app-champ { min-width: 11rem; }
 .filtres { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-bottom: 1rem; }
+
+// Listes déroulantes natives : même fond que les champs, chevron maison.
+select {
+  appearance: none;
+  padding-right: 34px !important;
+  background: var(--fond-champ) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%237d8b84' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E") right 12px center / 12px no-repeat;
+  cursor: pointer;
+  &:focus { background: var(--sf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%237d8b84' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E") right 12px center / 12px no-repeat; }
+}
+// Onglets utilisés comme filtre : alignés sur la ligne des champs.
+.filtres app-onglets { margin-bottom: 0; }

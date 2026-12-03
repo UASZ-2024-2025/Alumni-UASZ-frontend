@@ -2,7 +2,10 @@
   <app-logo-uasz class="logo" variante="clair" source="logo-uasz.png" />
 
   <nav aria-label="Navigation principale">
-    @for (e of elements(); track e.chemin) {
+    @for (e of elements(); track e.chemin; let i = $index) {
+      @if (e.section && e.section !== elements()[i - 1]?.section) {
+        <span class="section">{{ e.section }}</span>
+      }
       <a [routerLink]="e.chemin" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: exacts().has(e.chemin) }">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path [attr.d]="icone(e.chemin)" />

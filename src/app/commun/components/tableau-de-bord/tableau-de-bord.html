@@ -1,6 +1,5 @@
-<app-entete-page [titre]="titre() ?? (admin() ? 'Tableau de bord administrateur' : 'Statistiques')" />
-
 @if (!admin()) {
+  <app-entete-page [titre]="titre() ?? 'Statistiques'" />
   <app-carte titre="Écart de compétences">
     @switch (competences().statut) {
       @case ('chargement') { <p aria-busy="true">Chargement…</p> }
@@ -22,75 +21,158 @@
   </app-carte>
 } @else {
 
+@if (titre(); as t) {
+  <app-entete-page [titre]="t" />
+} @else {
+  <app-bandeau-accueil [surtitre]="dateDuJour()" [titre]="salutation()" [chiffres]="chiffresBandeau()" [chargement]="stats().statut === 'chargement'">
+    <p>
+      @if (parStatut().statut === 'ok') {
+        Le réseau compte {{ actifs() }} membre{{ actifs() > 1 ? 's' : '' }} actif{{ actifs() > 1 ? 's' : '' }}.
+        @if (enAttente() > 0) {
+          {{ enAttente() }} compte{{ enAttente() > 1 ? 's attendent' : ' attend' }} votre validation.
+        } @else {
+          Aucun compte n'attend de validation.
+        }
+      } @else {
+        Vue d'ensemble de la plateforme UASZ Alumni.
+      }
+    </p>
+    <ng-container ngProjectAs="[actions]">
+      <a class="btn btn--auto btn--accent" routerLink="/administration/utilisateurs" [queryParams]="aValider"><app-icone [trace]="icones.valider" />Traiter les validations</a>
+      <a class="btn btn--auto btn--contour" routerLink="/administration/promotions"><app-icone [trace]="icones.promotions" />Gérer les promotions</a>
+    </ng-container>
+  </app-bandeau-accueil>
+}
+
 <section aria-labelledby="titre-kpi">
   <h2 id="titre-kpi" class="cache">Indicateurs clés</h2>
-  @if (stats().statut === 'erreur') {
+  @if (parRole().statut === 'erreur') {
     <app-alerte>
-      {{ stats().message }}
-      <app-bouton variante="secondaire" [petit]="true" (clic)="chargerStats()">Réessayer</app-bouton>
+      {{ parRole().message }}
+      <app-bouton variante="secondaire" [petit]="true" (clic)="chargerRepartitions()">Réessayer</app-bouton>
     </app-alerte>
   } @else {
-    <ul class="kpis" [attr.aria-busy]="stats().statut === 'chargement'">
+    <ul class="kpis" [attr.aria-busy]="parRole().statut === 'chargement'">
       @for (k of kpis(); track k.libelle) {
-        <li>
-          <app-carte-stat [libelle]="k.libelle" [valeur]="k.valeur !== undefined ? k.valeur + (k.suffixe ?? '') : undefined" />
-        </li>
+        <li><app-carte-kpi [donnees]="k" /></li>
       }
     </ul>
-    @if (stats().donnees?.updatedAt; as maj) {
-      <p class="maj">Mis à jour le {{ maj | date: 'dd/MM/yyyy HH:mm' }}</p>
+    @if (partiel()) {
+      <p class="note">Plus de {{ comptes().donnees?.liste?.length }} comptes : les nouveaux comptes sur 30 jours ne sont pas calculés.</p>
     }
   }
 </section>
 
-<div class="graphiques">
-  <app-carte titre="Comptes par rôle">
-    @switch (parRole().statut) {
-      @case ('chargement') { <p aria-busy="true">Chargement…</p> }
+<div class="grille grille-large">
+  <app-carte titre="Inscriptions sur la plateforme" [sousTitre]="sousTitreInscriptions()">
+    @switch (comptes().statut) {
+      @case ('chargement') { <p class="vide" aria-busy="true">Chargement…</p> }
       @case ('erreur') {
         <app-alerte>
-          {{ parRole().message }}
-          <app-bouton variante="secondaire" [petit]="true" (clic)="chargerRepartitions()">Réessayer</app-bouton>
+          {{ comptes().message }}
+          <app-bouton variante="secondaire" [petit]="true" (clic)="chargerComptes()">Réessayer</app-bouton>
         </app-alerte>
       }
-      @default { <app-graphique-anneau [segments]="parRole().donnees ?? []" /> }
+      @default { <app-graphique-inscriptions [mois]="inscriptions()" /> }
     }
   </app-carte>
 
-  <app-carte titre="Comptes par statut">
+  <app-carte titre="Comptes par rôle">
+    @switch (parRole().statut) {
+      @case ('chargement') { <p class="vide" aria-busy="true">Chargement…</p> }
+      @case ('erreur') { <p class="vide">Répartition indisponible.</p> }
+      @default { <app-graphique-anneau [segments]="segmentsRoles()" sousTitre="comptes" /> }
+    }
+  </app-carte>
+</div>
+
+<div class="grille grille-trois">
+  <app-carte titre="Comptes par statut" [sousTitre]="parStatut().statut === 'ok' ? totalComptes() + ' au total' : undefined">
     @switch (parStatut().statut) {
-      @case ('chargement') { <p aria-busy="true">Chargement…</p> }
+      @case ('chargement') { <p class="vide" aria-busy="true">Chargement…</p> }
       @case ('erreur') {
         <app-alerte>
           {{ parStatut().message }}
           <app-bouton variante="secondaire" [petit]="true" (clic)="chargerRepartitions()">Réessayer</app-bouton>
         </app-alerte>
       }
-      @default { <app-graphique-anneau [segments]="parStatut().donnees ?? []" /> }
+      @default { <app-repartition-statuts [segments]="segmentsStatuts()" /> }
     }
   </app-carte>
 
   <app-carte titre="Taux d'insertion global">
-    @if (stats().statut === 'ok') {
-      <app-graphique-anneau [segments]="jaugeInsertion()" [centre]="(stats().donnees?.insertionRate ?? 0) + ' %'" />
-    } @else if (stats().statut === 'chargement') {
-      <p aria-busy="true">Chargement…</p>
-    } @else {
-      <p class="vide">Indicateur indisponible.</p>
+    @if (stats().statut === 'ok' && tauxInsertion() === undefined) {
+      <app-badge action ton="attention">En attente de données</app-badge>
     }
+    @switch (stats().statut) {
+      @case ('chargement') { <p class="vide" aria-busy="true">Chargement…</p> }
+      @case ('erreur') {
+        <app-alerte>
+          {{ stats().message }}
+          <app-bouton variante="secondaire" [petit]="true" (clic)="chargerStats()">Réessayer</app-bouton>
+        </app-alerte>
+      }
+      @default {
+        <app-jauge-insertion [taux]="tauxInsertion()" />
+        <p class="note centree">
+          @if (stats().donnees?.updatedAt; as maj) {
+            Mis à jour le {{ maj | date: 'dd/MM/yyyy à HH:mm' }}.
+          } @else {
+            Le taux s'affichera dès que les alumni auront renseigné leur situation professionnelle.
+          }
+        </p>
+      }
+    }
+  </app-carte>
+
+  <app-carte titre="Raccourcis">
+    <app-raccourcis [liens]="raccourcis()" />
   </app-carte>
 </div>
 
-<div class="deux-cartes">
-  <app-carte titre="Rapport d'insertion">
-    <form class="filtres" (submit)="$event.preventDefault(); filtrer()">
-      <app-champ libelle="Promotion (année)" type="number" name="annee" [ngModel]="annee()" (ngModelChange)="annee.set($event)" />
-      <app-champ libelle="Spécialité" type="select" name="specialite" [options]="optionsSpecialites()" [ngModel]="specialite()" (ngModelChange)="specialite.set($event)" />
-      <app-bouton type="submit">Filtrer</app-bouton>
-    </form>
+<app-carte titre="Dernières inscriptions" sousTitre="Les cinq comptes créés le plus récemment">
+  <a action class="btn btn--auto btn--secondaire btn--petit" routerLink="/administration/utilisateurs">Tous les utilisateurs</a>
+  @switch (comptes().statut) {
+    @case ('chargement') { <p class="vide" aria-busy="true">Chargement…</p> }
+    @case ('erreur') {
+      <app-alerte>
+        {{ comptes().message }}
+        <app-bouton variante="secondaire" [petit]="true" (clic)="chargerComptes()">Réessayer</app-bouton>
+      </app-alerte>
+    }
+    @default {
+      @if (partiel()) {
+        <p class="vide">Trop de comptes pour les classer par date ici : consultez la liste des utilisateurs.</p>
+      } @else {
+        <app-tableau [colonnes]="colonnesDerniers" [lignes]="derniers()" legende="Dernières inscriptions" messageVide="Aucun compte pour le moment.">
+          <ng-template #cellule let-u let-cle="cle">
+            @switch (cle) {
+              @case ('membre') {
+                <span class="membre">
+                  <span class="initiales" [style.background]="teinteRole(u.role).fond" [style.color]="teinteRole(u.role).encre" aria-hidden="true">{{ nomComplet(u).slice(0, 1).toUpperCase() }}</span>
+                  <span class="membre-texte"><b>{{ nomComplet(u) }}</b><small>{{ u.email }}</small></span>
+                </span>
+              }
+              @case ('role') { <span class="role" [style.background]="teinteRole(u.role).fond" [style.color]="teinteRole(u.role).encre">{{ libelleRole(u.role) }}</span> }
+              @case ('creation') { {{ u.createdAt ? (u.createdAt | date: 'dd/MM/yyyy') : '—' }} }
+              @default { <app-badge [ton]="tonStatut(u.status)">{{ libelleStatut(u.status) }}</app-badge> }
+            }
+          </ng-template>
+        </app-tableau>
+      }
+    }
+  }
+</app-carte>
 
+<div class="grille grille-deux">
+  <app-carte titre="Rapport d'insertion" sousTitre="Situation professionnelle par promotion et spécialité">
+    <form class="filtres" (submit)="$event.preventDefault(); filtrer()">
+      <app-champ libelle="Promotion" type="number" name="annee" placeholder="ex. 2022" [ngModel]="annee()" (ngModelChange)="annee.set($event ?? '')" />
+      <app-champ libelle="Spécialité" type="select" name="specialite" [options]="optionsSpecialites()" [ngModel]="specialite()" (ngModelChange)="specialite.set($event)" />
+      <app-bouton type="submit"><app-icone [trace]="icones.recherche" />Générer</app-bouton>
+    </form>
     @switch (insertion().statut) {
-      @case ('chargement') { <p aria-busy="true">Chargement…</p> }
+      @case ('chargement') { <p class="vide" aria-busy="true">Chargement…</p> }
       @case ('erreur') {
         <app-alerte>
           {{ insertion().message }}
@@ -99,9 +181,9 @@
       }
       @default {
         @if (lignesInsertion().length === 0) {
-          <p class="vide">Aucune donnée d'insertion pour ces critères.</p>
+          <app-etat-vide titre="Aucune donnée d'insertion">Choisissez une autre promotion ou spécialité puis cliquez sur Générer.</app-etat-vide>
         } @else {
-          <p>
+          <p class="note">
             Taux global : <strong>{{ insertion().donnees?.overallInsertionRate }} %</strong>
             ({{ totauxInsertion().emplois }} en emploi sur {{ totauxInsertion().diplomes }} diplômés)
           </p>
@@ -116,9 +198,9 @@
     }
   </app-carte>
 
-  <app-carte titre="Écart de compétences">
+  <app-carte titre="Écart de compétences" sousTitre="Compétences demandées dans les offres vs. profils des diplômés">
     @switch (competences().statut) {
-      @case ('chargement') { <p aria-busy="true">Chargement…</p> }
+      @case ('chargement') { <p class="vide" aria-busy="true">Chargement…</p> }
       @case ('erreur') {
         <app-alerte>
           {{ competences().message }}
@@ -127,9 +209,9 @@
       }
       @default {
         @if (lignesCompetences().length === 0) {
-          <p class="vide">Aucune donnée de compétences.</p>
+          <app-etat-vide titre="Aucune donnée de compétences">Le rapport sera calculé à partir des offres publiées.</app-etat-vide>
         } @else {
-          <p class="maj">Vert : demande du marché · doré : compétences des diplômés</p>
+          <p class="note">Vert foncé : demande du marché · vert clair : compétences des diplômés</p>
           <app-graphique-barres [lignes]="lignesCompetences()" />
         }
       }

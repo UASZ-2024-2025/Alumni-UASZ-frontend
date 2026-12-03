@@ -5,7 +5,7 @@
   <title>Alumni UASZ</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#073d27">
+  <meta name="theme-color" content="#0f3a31">
   <link rel="icon" type="image/png" href="logo-uasz.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,17 +14,17 @@
   <!-- Écran de chargement : affiché avant le démarrage d'Angular, d'où les valeurs de secours
        en dur (la charte globale n'est pas encore chargée à ce moment-là). -->
   <style>
-    #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; box-sizing: border-box; text-align: center; color: #fff; font-family: 'Public Sans', system-ui, sans-serif;
-      background: radial-gradient(circle at 85% 8%, rgba(200, 162, 58, .38), transparent 42%), radial-gradient(circle at 0 100%, rgba(255, 255, 255, .14), transparent 45%), linear-gradient(160deg, var(--g9, #073d27), var(--g7, #13734b));
+    #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; box-sizing: border-box; text-align: center; color: #fff; font-family: 'Manrope', system-ui, sans-serif;
+      background: radial-gradient(circle at 85% 8%, rgba(141, 198, 63, .2), transparent 42%), radial-gradient(circle at 0 100%, rgba(255, 255, 255, .14), transparent 45%), linear-gradient(160deg, var(--g9, #0f3a31), var(--g8, #12443a));
       transition: opacity .5s ease, visibility .5s; }
     #splash.masque { opacity: 0; visibility: hidden; }
     .splash-logo { position: relative; display: grid; place-items: center; width: 104px; height: 104px; }
-    .splash-logo::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .2); border-top-color: var(--ac, #c8a23a); animation: splash-tour 1s linear infinite; }
+    .splash-logo::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .2); border-top-color: var(--ac, #8dc63f); animation: splash-tour 1s linear infinite; }
     .splash-logo img, .splash-logo svg { width: 72px; height: 72px; padding: 5px; box-sizing: border-box; border-radius: 50%; background: #fff; object-fit: contain; animation: splash-pouls 2s ease-in-out infinite; }
-    .splash-titre { margin: 0; font: 700 1.75rem/1.1 Fraunces, Georgia, serif; letter-spacing: .02em; animation: splash-entree .7s .1s both; }
+    .splash-titre { margin: 0; font: 400 1.875rem/1.1 'DM Serif Display', Georgia, serif; letter-spacing: .02em; animation: splash-entree .7s .1s both; }
     .splash-sous { margin: 4px 0 0; font-size: .8125rem; opacity: .85; animation: splash-entree .7s .25s both; }
     .splash-barre { width: min(220px, 60vw); height: 3px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, .2); }
-    .splash-barre::after { content: ''; display: block; width: 40%; height: 100%; border-radius: 3px; background: var(--ac, #c8a23a); animation: splash-barre 1.2s ease-in-out infinite; }
+    .splash-barre::after { content: ''; display: block; width: 40%; height: 100%; border-radius: 3px; background: var(--ac, #8dc63f); animation: splash-barre 1.2s ease-in-out infinite; }
     @keyframes splash-tour { to { transform: rotate(360deg); } }
     @keyframes splash-pouls { 50% { transform: scale(.94); } }
     @keyframes splash-entree { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

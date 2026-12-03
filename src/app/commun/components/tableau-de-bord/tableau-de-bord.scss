@@ -1,16 +1,27 @@
-:host { display: block; }
+// Mise en page du tableau de bord ; chaque bloc porte ses propres styles (sous-composants du dossier).
+:host { display: flex; flex-direction: column; gap: 22px; }
 
-h1 { margin: 0 0 1rem; font: 700 1.625rem/1.2 var(--police-titre); }
-.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 0 0 .5rem; padding: 0; list-style: none; }
-.graphiques { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px; margin-top: 14px; }
-.deux-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 14px; margin-top: 14px; }
-.maj { margin: .5rem 0; color: var(--mu); font-size: var(--t-s); }
-.vide { padding: .6rem .9rem; border-radius: var(--rayon); background: var(--g0); color: var(--mu); }
-app-alerte { margin: .75rem 0; }
-.sous-titre { margin: 1rem 0 .5rem; color: var(--mu); font: 600 .8125rem var(--police); text-transform: uppercase; letter-spacing: .04em; }
-.filtres app-bouton { align-self: end; }
-@media (max-width: 600px) {
-  h1 { font-size: 1.375rem; }
-  .filtres app-champ { flex: 1 1 100%; }
-}
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.kpis app-carte-kpi { height: 100%; box-sizing: border-box; }
+
+.grille { display: grid; gap: 16px; }
+.grille-large { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
+.grille-trois { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+.grille-deux { grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); }
+
+.note { margin: 0 0 12px; color: var(--discret); font-size: var(--t-xs); line-height: 1.5; }
+.centree { margin: 14px 0 0; text-align: center; text-wrap: pretty; }
+.kpis + .note { margin: 10px 0 0; }
+.vide { margin: 0; padding: 0.6rem 0.9rem; border-radius: var(--rayon); background: var(--fond-champ); color: var(--mu); font-size: var(--t-s); }
+.sous-titre { margin: 1rem 0 0.5rem; color: var(--encre-titre-tableau); font: 700 0.6875rem var(--police); letter-spacing: 0.06em; text-transform: uppercase; }
+app-alerte { margin-bottom: 0.75rem; }
+.filtres { margin-bottom: 18px; }
+.filtres app-champ { flex: 1; min-width: 140px; }
+
+// Cellules de « Dernières inscriptions »
+.membre { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.initiales { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; font-size: var(--t-xs); font-weight: 800; }
+.membre-texte { display: flex; flex-direction: column; min-width: 0; small { color: var(--discret); font-size: var(--t-xs); } }
+.role { padding: 3px 8px; border-radius: 6px; font-size: var(--t-xs); font-weight: 700; }
+
+@media (max-width: 1100px) { .grille-large { grid-template-columns: minmax(0, 1fr); } }

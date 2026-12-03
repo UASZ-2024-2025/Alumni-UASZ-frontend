@@ -1,5 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { EntetePage } from '../entete-page/entete-page';
+import { EtatVide } from '../etat-vide/etat-vide';
 
 /**
  * Page provisoire d'une fonctionnalité pas encore développée.
@@ -7,9 +9,10 @@ import { ActivatedRoute } from '@angular/router';
  */
 @Component({
   selector: 'app-page-en-construction',
+  imports: [EntetePage, EtatVide],
   template: `
-    <h1>{{ titre }}</h1>
-    <p>Cet écran est en cours de développement ({{ ticket }}).</p>
+    <app-entete-page [titre]="titre" />
+    <app-etat-vide titre="Bientôt disponible">Cet écran est en cours de développement ({{ ticket }}).</app-etat-vide>
   `,
 })
 export class PageEnConstruction {

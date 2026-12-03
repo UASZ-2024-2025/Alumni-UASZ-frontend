@@ -15,10 +15,12 @@
 
 // --- Colonne de gauche ---
 .colonne-liste { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--bd); }
-.entete-liste { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 10px; }
-h1 { margin: 0; font: 700 1.5rem/1.2 var(--police-titre); }
+.entete-liste { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 12px; }
+h1 { margin: 0; font: 400 1.5rem/1.2 var(--police-titre); }
 
-.recherche { margin: 0 12px 8px; }
+// Une seule marge latérale (16 px) pour tout le haut de la colonne : titre, recherche, onglets.
+.recherche { margin: 0 16px 10px; }
+.colonne-liste > app-onglets { margin: 0 16px 12px; }
 
 .entete-liste:has(.titre-archives) { justify-content: flex-start; }
 .titre-archives { font-size: var(--t-l); }
@@ -28,7 +30,7 @@ h1 { margin: 0; font: 700 1.5rem/1.2 var(--police-titre); }
 // Entrée « Archivées » : un app-bouton discret pleine largeur .
 .entree-archives { display: block; }
 .entree-archives .libelle { flex: 1; font-weight: 600; }
-.entree-archives .nombre { color: var(--g7); font-size: var(--t-s); font-weight: 700; }
+.entree-archives .nombre { color: var(--g6); font-size: var(--t-s); font-weight: 700; }
 .icone { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .icone-archives {
   display: grid; place-items: center; width: 2.9rem; height: 2.9rem; flex: none;
@@ -54,7 +56,7 @@ h1 { margin: 0; font: 700 1.5rem/1.2 var(--police-titre); }
 .nom { color: var(--tx); font-weight: 600; }
 .apercu { color: var(--mu); font-size: var(--t-m); }
 .date { flex: none; color: var(--mu); font-size: var(--t-xs); }
-.date.non-lu { color: var(--g7); font-weight: 700; }
+.date.non-lu { color: var(--g6); font-weight: 700; }
 .apercu.systeme { font-style: italic; }
 .indicateurs { display: flex; flex: none; align-items: center; gap: 4px; }
 .indicateur { width: 15px; height: 15px; fill: none; stroke: var(--mu); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -70,7 +72,7 @@ h1 { margin: 0; font: 700 1.5rem/1.2 var(--police-titre); }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem;
   padding: 24px; color: var(--mu); text-align: center;
   svg { width: 64px; height: 64px; margin-bottom: .5rem; fill: var(--g1); stroke: var(--g7); stroke-width: .6; stroke-linejoin: round; }
-  h2 { margin: 0; color: var(--tx); font: 700 1.5rem/1.2 var(--police-titre); }
+  h2 { margin: 0; color: var(--tx); font: 400 1.5rem/1.2 var(--police-titre); }
   p { max-width: 26rem; margin: 0; }
   .discret { margin-top: 1rem; font-size: var(--t-s); }
 }

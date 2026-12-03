@@ -1,28 +1,71 @@
-:host { display: block; }
+:host { position: relative; z-index: 5; display: block; }
 
-.entete { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 28px; border-bottom: 1px solid var(--bd); background: var(--sf); }
-
-input {
-  width: 100%;
-  max-width: 340px;
-  padding: 11px 13px 11px 38px;
-  border: 1px solid var(--bord-champ);
-  border-radius: var(--rayon);
-  background: var(--g0) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235b6b62' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") 13px center no-repeat;
-  color: var(--tx);
-  font: 400 0.9375rem var(--police);
-
-  &:focus { border-color: var(--g7); outline: 2px solid var(--g1); }
+.entete {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 68px;
+  padding: 0 var(--marge-page);
+  border-bottom: 1px solid var(--bd);
+  background: #ffffffe6;
+  backdrop-filter: blur(8px);
 }
 
-.burger { display: none; flex: none; padding: 6px; border: 0; border-radius: var(--rayon-s); background: none; color: var(--tx); cursor: pointer; }
-.burger:hover { background: var(--g1); }
+.recherche {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0; // se rétrécit sur petit écran au lieu de pousser la cloche et l'avatar hors de l'écran
+  max-width: 420px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--bord-champ);
+  border-radius: var(--rayon);
+  background: var(--fond-champ);
+  color: var(--discret);
 
-.droite { margin-left: auto; display: flex; align-items: center; gap: 14px; }
-.role { padding: 4px 12px; border-radius: var(--rayon-pilule); background: var(--g1); color: var(--g8); font-size: var(--t-xs); font-weight: 700; letter-spacing: 0.04em; }
+  &:focus-within { border-color: var(--g7); background: var(--sf); box-shadow: var(--halo-focus); }
+  svg { flex: none; }
+}
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tx);
+  font: 500 var(--t-s) var(--police);
+  outline: none;
+
+  &::placeholder { color: var(--discret); }
+}
+
+.burger { display: none; flex: none; width: 40px; height: 40px; place-items: center; border: 1px solid var(--bord-champ); border-radius: var(--rayon); background: var(--sf); color: var(--encre-douce); cursor: pointer; }
+.burger:hover { background: var(--fond-champ); }
+
+.droite { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+// Bouton de la cloche (contenu projeté) : carré bordé de la maquette.
+:host ::ng-deep .droite app-cloche-notifications .btn {
+  width: 40px;
+  min-height: 40px;
+  height: 40px;
+  padding: 0;
+  justify-content: center;
+  border: 1px solid var(--bord-champ);
+  border-radius: var(--rayon);
+  background: var(--sf);
+  color: var(--encre-douce);
+}
+.separateur { width: 1px; height: 28px; margin: 0 4px; background: var(--bord-champ); }
+.profil { display: flex; align-items: center; gap: 10px; }
+app-avatar { width: 38px; background: var(--g7); color: #fff; font-size: 13px; font-weight: 800; }
+.identite { display: flex; flex-direction: column; line-height: 1.2; }
+.identite b { font-size: var(--t-s); font-weight: 700; white-space: nowrap; }
+.identite small { color: var(--encre-titre-tableau); font-size: 11px; }
 
 @media (max-width: 800px) {
   .burger { display: grid; }
-  .entete { padding: 10px 14px; }
-  .role { display: none; }
+  .entete { gap: 10px; height: 60px; padding: 0 14px; }
+  .identite, .separateur { display: none; }
 }

@@ -7,7 +7,7 @@ export interface SegmentAnneau {
   couleur?: string;
 }
 
-const PALETTE = ['var(--g8)', 'var(--ac)', 'var(--mu)', 'var(--g7)', 'var(--wa)', 'var(--dg)'];
+const PALETTE = ['var(--g8)', 'var(--g7)', 'var(--ac)', 'var(--gris-clair)', 'var(--gris-vert)', 'var(--wa)'];
 
 /** Anneau de répartition en CSS pur (conic-gradient) avec sa légende. */
 @Component({
@@ -19,6 +19,8 @@ export class GraphiqueAnneau {
   readonly segments = input.required<SegmentAnneau[]>();
   /** texte au centre ; par défaut, le total */
   readonly centre = input<string>();
+  /** petite ligne sous le texte central (ex. « comptes ») */
+  readonly sousTitre = input<string>();
 
   protected readonly lignes = computed(() => {
     const total = this.total();
@@ -33,7 +35,7 @@ export class GraphiqueAnneau {
 
   protected readonly fond = computed(() => {
     const total = this.total();
-    if (total <= 0) return 'var(--g1)';
+    if (total <= 0) return 'var(--gris-pale)';
     let debut = 0;
     const arcs = this.lignes().map((l) => {
       const fin = debut + (Math.max(0, l.valeur) / total) * 100;

@@ -21,9 +21,9 @@
   padding: clamp(28px, 4vw, 56px);
   color: #fff;
   background:
-    radial-gradient(circle at 85% 8%, rgba(200, 162, 58, 0.4), transparent 40%),
+    radial-gradient(circle at 85% 8%, rgba(141, 198, 63, 0.22), transparent 40%),
     radial-gradient(circle at 0 100%, rgba(255, 255, 255, 0.14), transparent 45%),
-    linear-gradient(160deg, var(--g9), var(--g7));
+    linear-gradient(160deg, var(--g9), var(--g8));
 
   // trame de points
   &::before {
@@ -54,8 +54,10 @@
 
 .hero-texte {
   h2 {
+    // Sur deux lignes (« Bienvenue sur / Alumni UASZ ») : le titre reste à gauche du cercle décoratif.
+    max-width: 13ch;
     margin: 0;
-    font: 700 clamp(28px, 3.2vw, 44px) / 1.15 var(--police-titre);
+    font: 400 clamp(30px, 3.4vw, 46px) / 1.1 var(--police-titre);
     animation: apparition 0.8s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
     &::after {
@@ -102,7 +104,7 @@
     &:nth-child(3) { animation-delay: 0.7s; }
   }
 }
-.copyright { color: #bfe0cd; font-size: 13px; }
+.copyright { color: #9fc0b4; font-size: 13px; }
 
 // ---------- Panneau formulaire ----------
 .af {
@@ -142,7 +144,7 @@
     min-height: 100dvh;
     justify-content: flex-start;
     padding: 28px 20px 40px;
-    background: linear-gradient(160deg, var(--g9), var(--g7)) top / 100% 250px no-repeat, var(--g0);
+    background: linear-gradient(160deg, var(--g9), var(--g8)) top / 100% 250px no-repeat, var(--g0);
 
     &::before { display: none; }
   }

@@ -1,6 +1,7 @@
 <div class="anneau-conteneur">
   <figure class="anneau" [attr.aria-label]="resume()" [style.background]="fond()">
     <span class="centre">{{ centre() ?? total() }}</span>
+    @if (sousTitre(); as st) { <small class="sous-titre">{{ st }}</small> }
   </figure>
   <ul class="legende">
     @for (l of lignes(); track l.libelle) {

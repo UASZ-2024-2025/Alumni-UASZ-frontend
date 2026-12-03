@@ -6,7 +6,7 @@ import { LienNavigation, SousNavigation } from '../../../commun/components/sous-
   selector: 'app-administration',
   imports: [RouterOutlet, SousNavigation],
   template: `
-    <app-sous-navigation libelleAria="Administration" [liens]="liens" />
+    <app-sous-navigation libelleAria="Administration" variante="pilules" [liens]="liens" />
     <router-outlet />
   `,
 })

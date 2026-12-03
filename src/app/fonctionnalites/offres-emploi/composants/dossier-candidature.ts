@@ -77,7 +77,7 @@ import { CvCandidat, chargerCvCandidat } from '../services/cv-candidat';
     .lettre {
       max-width: 72ch; margin: 0 auto; padding: 28px 32px;
       border: 1px solid var(--bd); border-radius: var(--rayon-m); background: var(--sf);
-      box-shadow: 0 8px 24px -12px rgba(7, 61, 39, 0.35);
+      box-shadow: 0 8px 24px -12px rgba(15, 58, 49, 0.35);
       color: var(--tx); font-size: 0.9375rem; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere;
     }
     .vide { margin: 0; padding: 24px; border-radius: var(--rayon-m); background: var(--g0); color: var(--mu); text-align: center; }

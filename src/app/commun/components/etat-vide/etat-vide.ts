@@ -5,8 +5,8 @@ import { Component, input } from '@angular/core';
   selector: 'app-etat-vide',
   template: '<div class="vide"><b>{{ titre() }}</b><ng-content /></div>',
   styles: `
-    .vide { display: flex; flex-direction: column; gap: 4px; padding: 28px 16px; border: 1px dashed var(--bord-champ); border-radius: 16px; background: var(--sf); color: var(--mu); text-align: center; }
-    b { color: var(--tx); }
+    .vide { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 16px; border: 1px dashed var(--bord-pointille); border-radius: var(--rayon-m); background: var(--fond-doux); color: var(--discret); font-size: var(--t-s); text-align: center; }
+    b { color: var(--tx); font-weight: 800; }
   `,
 })
 export class EtatVide {

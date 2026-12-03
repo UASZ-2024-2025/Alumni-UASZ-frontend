@@ -1,39 +1,76 @@
-// Charte graphique UASZ : seule source des couleurs, polices et arrondis.
+// Charte graphique UASZ (maquette « Admin Dashboard v2 ») : seule source des couleurs, polices et arrondis.
 :root {
   // Verts UASZ
-  --g9: #073d27;
-  --g8: #0b5d3b;
-  --g7: #13734b;
-  --g1: #e4f0e9;
-  --g0: #f3f8f5;
+  --g9: #0f3a31; // vert nuit : barre latérale, survols foncés
+  --g8: #12443a; // vert profond : boutons, titres, éléments actifs
+  --g7: #20a284; // vert émeraude : focus, graphiques, accents secondaires
+  --g6: #16705c; // émeraude foncé : liens, texte sur fond émeraude pâle (AA ≥ 4,5:1)
+  --g1: #e5f4ef; // émeraude pâle : pastilles, badges
+  --g0: #f3f5f2; // fond de l'application
   // Neutres
   --sf: #fff;
-  --tx: #14231b;
-  --mu: #5b6b62;
-  --bd: #e1eae5;
-  --bord-champ: #cfdcd5;
+  --tx: #13261f;
+  --mu: #5f6f67;
+  --discret: #616e68; // texte secondaire (AA ≥ 4,5:1 sur blanc et sur --g0)
+  --bd: #e3e8e4;
+  --bord-champ: #e1e6e2;
+  --fond-champ: #f6f8f6;
+  --ligne: #f0f3f0;
   // Bleu du modèle de CV « Moderne » (aperçu et PDF)
   --cv-bleu: #1d4f91;
   // Accent et états
-  --ac: #c8a23a;
-  --dg: #b3261e;
-  --ok: #1e7a46;
-  --erreur-fond: #fde4e2;
-  --succes-fond: #dcf3e4;
-  --wa: #9a6b00;
-  --attention-fond: #fff3d6;
+  --ac: #8dc63f; // vert lime
+  --ac-encre: #4f7a1a; // texte sur fond lime pâle
+  --ac-pale: #eef6e1;
+  --dg: #a3352b;
+  --ok: #16705c;
+  --erreur-fond: #fdf3f2;
+  --succes-fond: #e5f4ef;
+  --wa: #7a5d0f;
+  --attention-fond: #f8f0d8;
+  // Pastilles de statut : fonds et graphiques seulement, jamais pour du texte (contraste insuffisant)
+  --statut-actif: #20a284;
+  --statut-attente: #e0b23a;
+  --statut-inactif: #b8c4be;
+  --statut-suspendu: #d0574a;
+  // Teintes secondaires : fonds pâles des pastilles, graphiques, contrôles segmentés
+  --g8-pale: #e3ece9; // fond pâle du vert profond
+  --gris-pale: #eef1ef;
+  --gris-clair: #c7d3cc; // segment neutre d'un graphique
+  --gris-vert: #5b7f6f; // segment neutre foncé d'un graphique
+  --encre-douce: #4c5c55; // libellés de champs, légendes
+  --encre-titre-tableau: #5f6e67; // en-têtes de tableau, intitulés en petites majuscules (AA)
+  --fond-segment: #e8ece8; // fond des onglets en pastilles
+  --fond-doux: #fafbfa; // survol des lignes, états vides
+  --bord-pointille: #d7dfda;
+  --halo-focus: 0 0 0 3px rgb(32 162 132 / 15%);
+  --ac-survol: #9fd452; // lime au survol
+  --fond-ecran: #e6ebe7; // bandes de part et d'autre de l'application sur grand écran
+  // Barre latérale (fond --g9)
+  --lat-survol: #16473d;
+  --lat-actif: #1b5246;
+  --lat-texte: #cfe0d8;
+  --lat-section: #8fb3a6;
+  --lat-discret: #9fc0b4;
+  --lat-logo: #8fb3a6;
+  --lat-danger: #ffc9c2;
   // Typographie
-  --police: 'Public Sans', system-ui, sans-serif;
-  --police-titre: Fraunces, Georgia, serif;
+  --police: Manrope, system-ui, sans-serif;
+  --police-titre: 'DM Serif Display', Georgia, serif;
   // Formes
   --rayon-s: 8px;
   --rayon: 10px;
   --rayon-m: 12px;
   --rayon-l: 16px;
+  --rayon-xl: 20px;
   --rayon-pilule: 999px;
-  --voile: rgba(7, 61, 39, 0.5);
-  --ombre-flottante: 0 8px 24px rgba(7, 61, 39, 0.16);
-  --ombre-legere: 0 1px 1px rgba(7, 61, 39, 0.1);
+  // Largeur maximale de l'application (barre latérale comprise) : au-delà, elle est centrée dans l'écran.
+  --largeur-app: 1600px;
+  // Marge latérale des pages (contenu, en-tête, pied de page).
+  --marge-page: 32px;
+  --voile: rgba(15, 58, 49, 0.5);
+  --ombre-flottante: 0 8px 24px rgba(15, 58, 49, 0.16);
+  --ombre-legere: 0 1px 3px rgba(0, 0, 0, 0.1);
   // Tailles de texte
   --t-xs: 0.75rem;
   --t-s: 0.8125rem;
@@ -41,6 +78,6 @@
   --t-base: 1rem;
   --t-l: 1.25rem;
   --t-xl: 1.5rem;
-  --ombre-bouton: 0 4px 12px -4px rgba(11, 93, 59, 0.5);
-  --ombre-carte: 0 1px 2px rgba(7, 61, 39, 0.05), 0 10px 30px -8px rgba(7, 61, 39, 0.12);
+  --ombre-bouton: none;
+  --ombre-carte: none;
 }

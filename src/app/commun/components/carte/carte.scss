@@ -1,10 +1,14 @@
 :host { display: block; }
 
 .carte-base {
-  padding: 20px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 22px 24px;
   border: 1px solid var(--bd);
   border-radius: var(--rayon-l);
   background: var(--sf);
-  box-shadow: var(--ombre-carte);
 }
-h2 { margin: 0 0 0.75rem; font: 700 1.25rem/1.2 var(--police-titre); }
+.entete { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; margin-bottom: 18px; }
+h2 { margin: 0; color: var(--tx); font: 800 1rem/1.3 var(--police); }
+.sous-titre { margin: 3px 0 0; color: var(--discret); font-size: var(--t-xs); }
+@media (max-width: 600px) { .carte-base { padding: 18px; } }

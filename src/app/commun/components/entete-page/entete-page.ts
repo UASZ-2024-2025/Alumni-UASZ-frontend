@@ -17,13 +17,13 @@ import { Component, input } from '@angular/core';
   `,
   styles: `
     :host { display: block; }
-    .entete-page { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 1rem; }
-    h1 { margin: 0; font: 700 1.625rem/1.2 var(--police-titre); }
+    .entete-page { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 1.375rem; }
+    h1 { margin: 0; font: 400 2rem/1.1 var(--police-titre); letter-spacing: -0.01em; }
     .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
-    :host ::ng-deep .entete-page > div:first-child > p { margin: .25rem 0 0; color: var(--mu); } /* sous-titre toujours gris */
+    :host ::ng-deep .entete-page > div:first-child > p { margin: .4rem 0 0; color: var(--discret); font-size: var(--t-s); } /* sous-titre toujours gris */
     .actions:empty { display: none; }
     @media (max-width: 600px) {
-      h1 { font-size: 1.375rem; }
+      h1 { font-size: 1.625rem; }
       .actions { width: 100%; }
       :host ::ng-deep .actions > app-bouton { flex: 1 1 auto; display: block; }
       :host ::ng-deep .actions .btn { width: 100%; }

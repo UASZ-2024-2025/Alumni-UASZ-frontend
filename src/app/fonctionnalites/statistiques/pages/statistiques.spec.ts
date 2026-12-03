@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { AnalyticsReportsService } from '../../../api/generes/analyses-correspondances/api/analyticsReports.service';
 import { DashboardService } from '../../../api/generes/analyses-correspondances/api/dashboard.service';
@@ -28,7 +29,8 @@ describe('Statistiques', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: AuthentificationService, useValue: { estAdministrateur: signal(admin) } },
+        provideRouter([]),
+        { provide: AuthentificationService, useValue: { estAdministrateur: signal(admin), utilisateur: signal(null) } },
         { provide: DashboardService, useValue: dashboard },
         { provide: AnalyticsReportsService, useValue: rapports },
         { provide: UsersService, useValue: users },

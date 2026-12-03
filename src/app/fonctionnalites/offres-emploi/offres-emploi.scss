@@ -2,7 +2,7 @@
 // Couleurs, boutons, champs et tableaux viennent de src/styles/ et de commun/components/.
 :host { display: block; }
 
-h1 { margin: 0; font: 700 1.625rem/1.2 var(--police-titre); }
+h1 { margin: 0; font: 400 2rem/1.1 var(--police-titre); letter-spacing: -0.01em; }
 .total { margin: 2px 0 .5rem; color: var(--mu); font-size: var(--t-m); }
 .cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 app-alerte { display: block; margin: .75rem 0; }
@@ -22,6 +22,6 @@ blockquote { margin: 0; padding: .6rem .9rem; border-left: 3px solid var(--g7); 
 .pieces { color: var(--mu); font-size: var(--t-s); }
 
 @media (max-width: 600px) {
-  h1 { font-size: 1.375rem; }
+  h1 { font-size: 1.625rem; }
   .actions app-bouton { flex: 1 1 0; }
 }

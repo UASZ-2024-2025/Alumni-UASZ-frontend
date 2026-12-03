@@ -2,7 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
-export type VarianteBouton = 'principal' | 'secondaire' | 'danger' | 'discret';
+export type VarianteBouton = 'principal' | 'secondaire' | 'danger' | 'discret' | 'icone';
 
 /** Bouton de la charte : <app-bouton variante="danger" [chargement]="envoi()">Supprimer</app-bouton> */
 @Component({

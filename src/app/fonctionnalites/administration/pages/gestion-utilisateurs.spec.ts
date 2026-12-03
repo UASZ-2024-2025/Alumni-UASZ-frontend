@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { UsersService } from '../../../api/generes/utilisateurs/api/users.service';
 import { User } from '../../../api/generes/utilisateurs/model/user';
@@ -47,6 +48,7 @@ describe('GestionUtilisateurs', () => {
     toast = { succes: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         { provide: ConfirmationService, useValue: confirmation },
         { provide: ToastService, useValue: toast },
         { provide: UsersService, useValue: api },
@@ -61,6 +63,19 @@ describe('GestionUtilisateurs', () => {
     monter();
     expect(api.listUsers).toHaveBeenCalledWith(undefined, undefined, 0, 20);
     expect(el.querySelectorAll('tbody tr').length).toBe(3);
+  });
+
+  it("ouvre la liste déjà filtrée quand l'URL demande ?statut=EN_ATTENTE", () => {
+    TestBed.overrideProvider(ActivatedRoute, { useValue: { snapshot: { queryParamMap: new Map([['statut', 'EN_ATTENTE']]) } } });
+    monter();
+    expect(api.listUsers).toHaveBeenCalledWith(undefined, 'EN_ATTENTE', 0, 20);
+    expect(el.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toBe('En attente');
+  });
+
+  it("ignore un statut inconnu dans l'URL", () => {
+    TestBed.overrideProvider(ActivatedRoute, { useValue: { snapshot: { queryParamMap: new Map([['statut', 'PIRATE']]) } } });
+    monter();
+    expect(api.listUsers).toHaveBeenCalledWith(undefined, undefined, 0, 20);
   });
 
   it('affiche un message quand la liste est vide', () => {
