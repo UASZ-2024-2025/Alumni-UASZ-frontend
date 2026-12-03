@@ -1,6 +1,8 @@
 <app-entete-page titre="Promotions">
   <p class="total" aria-live="polite">{{ promotions().length }} promotion(s)</p>
-  <app-bouton actions (clic)="ajouter()">Ajouter une promotion</app-bouton>
+  @if (!lectureSeule()) {
+    <app-bouton actions (clic)="ajouter()">Ajouter une promotion</app-bouton>
+  }
 </app-entete-page>
 
 @if (!formulaireOuvert() && erreur(); as message) {
@@ -11,7 +13,7 @@
   @if (chargement() && promotions().length === 0) {
     <app-spinner libelle="Chargement des promotions…" />
   } @else if (!erreur() && promotions().length === 0) {
-    <app-etat-vide titre="Aucune promotion">Créez la première promotion.</app-etat-vide>
+    <app-etat-vide titre="Aucune promotion">{{ lectureSeule() ? 'Aucune promotion enregistrée.' : 'Créez la première promotion.' }}</app-etat-vide>
   } @else if (promotions().length > 0) {
     <app-carte>
       <app-tableau [colonnes]="colonnes" [lignes]="promotions()" legende="Liste des promotions">
@@ -34,6 +36,7 @@
   }
 </div>
 
+@if (!lectureSeule()) {
 <app-modale [ouvert]="formulaireOuvert()" titre="Ajouter une promotion" (fermer)="annuler()">
 <form class="formulaire" [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
   <app-champ libelle="Année" type="number" [requis]="true" formControlName="academicYear"
@@ -49,6 +52,7 @@
   </div>
 </form>
 </app-modale>
+}
 
 <app-modale [ouvert]="consultee() !== null" [titre]="'Diplômés ' + (consultee()?.academicYear ?? '') + ' · ' + (consultee()?.specialty ?? '')" (fermer)="fermerDiplomes()">
   @if (chargementDiplomes()) {

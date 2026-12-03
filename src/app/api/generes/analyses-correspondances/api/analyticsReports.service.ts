@@ -120,6 +120,7 @@ export class AnalyticsReportsService extends BaseService {
 
     /**
      * Analyse comparative entre compétences demandées par le marché et compétences des diplômés
+     * Génère le rapport d\&#39;écart de compétences (Skills Gap Analysis) entre les offres publiées et les profils des étudiants/Alumni. Accessible aux rôles &#x60;ADMINISTRATEUR&#x60; et &#x60;ENSEIGNANT&#x60;. 
      * @endpoint get /analytics/reports/skills-gap
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.

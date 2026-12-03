@@ -1,0 +1,9 @@
+:host { display: block; }
+
+app-alerte { margin: .75rem 0; }
+.total { margin: 2px 0 0; color: var(--mu); font-size: var(--t-m); }
+
+.formulaire { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: .75rem; }
+.formulaire .pleine { grid-column: 1 / -1; }
+div.pleine { display: flex; gap: .5rem; }
+.pied { position: sticky; bottom: -22px; margin: 0 -22px -22px; padding: 12px 22px; border-top: 1px solid var(--bd); background: var(--sf); justify-content: flex-end; }

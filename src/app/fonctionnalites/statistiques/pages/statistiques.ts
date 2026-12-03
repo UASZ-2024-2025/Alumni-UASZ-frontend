@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { TableauDeBord } from '../../../commun/components/tableau-de-bord/tableau-de-bord';
 import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
 
-/** Page /statistiques : la page partagée, complète pour l'administrateur, en attente pour l'enseignant. */
+/** Page /statistiques : tableau de bord complet pour l'administrateur, écart de compétences pour l'enseignant. */
 @Component({
   selector: 'app-statistiques',
   imports: [TableauDeBord],

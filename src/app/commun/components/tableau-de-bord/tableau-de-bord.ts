@@ -14,7 +14,6 @@ import { UserStatus } from '../../../api/generes/utilisateurs/model/userStatus';
 import { Alerte } from '../alerte/alerte';
 import { Bouton } from '../bouton/bouton';
 import { Champ, OptionChamp } from '../champ/champ';
-import { EtatVide } from '../etat-vide/etat-vide';
 import { Carte } from '../carte/carte';
 import { EntetePage } from '../entete-page/entete-page';
 import { CarteStat } from '../carte-stat/carte-stat';
@@ -53,7 +52,7 @@ function anneeValide(valeur: string): boolean {
 
 @Component({
   selector: 'app-tableau-de-bord',
-  imports: [DatePipe, FormsModule, Alerte, Bouton, Champ, Carte, EntetePage, EtatVide, CarteStat, GraphiqueAnneau, GraphiqueBarres, GraphiqueColonnes],
+  imports: [DatePipe, FormsModule, Alerte, Bouton, Champ, Carte, EntetePage, CarteStat, GraphiqueAnneau, GraphiqueBarres, GraphiqueColonnes],
   templateUrl: './tableau-de-bord.html',
   styleUrl: './tableau-de-bord.scss',
 })
@@ -63,8 +62,9 @@ export class TableauDeBord implements OnInit {
   private readonly utilisateurs = inject(UsersService);
 
   /**
-   * Vue administrateur ou enseignant. Le contrat réserve ces API à l'administrateur (403 sinon) :
-   * tant que le back ne les ouvre pas à l'enseignant, sa vue n'appelle rien.
+   * Vue administrateur ou enseignant.
+   * L'administrateur voit le tableau de bord complet.
+   * L'enseignant voit uniquement l'écart de compétences (ALUM-268 ouvre getSkillsGapReport au rôle ENSEIGNANT).
    */
   readonly admin = input(false);
   /** Titre de la page ; par défaut selon le rôle. */
@@ -147,11 +147,15 @@ export class TableauDeBord implements OnInit {
   );
 
   ngOnInit(): void {
-    if (!this.admin()) return;
-    this.chargerStats();
-    this.chargerInsertion();
-    this.chargerCompetences();
-    this.chargerRepartitions();
+    if (this.admin()) {
+      this.chargerStats();
+      this.chargerInsertion();
+      this.chargerCompetences();
+      this.chargerRepartitions();
+    } else {
+      // Enseignant : écart de compétences uniquement (ALUM-268)
+      this.chargerCompetences();
+    }
   }
 
   /** Une requête par valeur (page de taille 1) : seul `totalElements` nous intéresse. */

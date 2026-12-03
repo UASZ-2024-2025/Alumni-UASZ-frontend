@@ -4,6 +4,7 @@ import { COMPTE_ROUTES } from './fonctionnalites/compte/compte.routes';
 import { PROFILS_ROUTES } from './fonctionnalites/profils/profils.routes';
 import { OFFRES_EMPLOI_ROUTES } from './fonctionnalites/offres-emploi/offres-emploi.routes';
 import { MESSAGERIE_ROUTES } from './fonctionnalites/messagerie/messagerie.routes';
+import { PROMOTIONS_ROUTES } from './fonctionnalites/promotions/promotions.routes';
 import { STATISTIQUES_ROUTES } from './fonctionnalites/statistiques/statistiques.routes';
 import { authentificationGuard } from './socle/gardes-routes/authentification.guard';
 import { roleGuard } from './socle/gardes-routes/role.guard';
@@ -62,6 +63,7 @@ export const routes: Routes = [
       ...PROFILS_ROUTES,
       ...OFFRES_EMPLOI_ROUTES,
       ...MESSAGERIE_ROUTES,
+      ...PROMOTIONS_ROUTES,
       ...STATISTIQUES_ROUTES,
       {
         path: 'acces-refuse',
