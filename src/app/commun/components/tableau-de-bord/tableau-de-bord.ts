@@ -77,7 +77,7 @@ interface Comptes {
 }
 
 /**
- * Tableau de bord (maquette « Admin Dashboard v2 ») : vue complète pour l'administrateur, en attente pour l'enseignant.
+ * Tableau de bord (maquette « Admin Dashboard v2 ») : vue complète pour l'administrateur, écart de compétences seul pour l'enseignant.
  * Les blocs se chargent et échouent indépendamment ; chacun propose « Réessayer ».
  */
 @Component({
@@ -96,8 +96,9 @@ export class TableauDeBord implements OnInit {
   private readonly auth = inject(AuthentificationService);
 
   /**
-   * Vue administrateur ou enseignant. Le contrat réserve ces API à l'administrateur (403 sinon) :
-   * tant que le back ne les ouvre pas à l'enseignant, sa vue n'appelle rien.
+   * Vue administrateur ou enseignant.
+   * L'administrateur voit le tableau de bord complet.
+   * L'enseignant voit uniquement l'écart de compétences (ALUM-268 ouvre getSkillsGapReport au rôle ENSEIGNANT).
    */
   readonly admin = input(false);
   /** Titre de page ; sans titre, l'administrateur voit le bandeau d'accueil. */
@@ -261,7 +262,11 @@ export class TableauDeBord implements OnInit {
   }
 
   ngOnInit(): void {
-    if (!this.admin()) return;
+    if (!this.admin()) {
+      // Enseignant : écart de compétences uniquement (ALUM-268)
+      this.chargerCompetences();
+      return;
+    }
     this.chargerStats();
     this.chargerRepartitions();
     this.chargerComptes();

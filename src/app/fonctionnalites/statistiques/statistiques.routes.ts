@@ -5,7 +5,7 @@ import { DashboardService } from '../../api/generes/analyses-correspondances/api
 import { environment } from '../../../environments/environment';
 import { roleGuard } from '../../socle/gardes-routes/role.guard';
 
-/** Statistiques : tableau de bord complet pour l'administrateur ; l'enseignant garde l'accès mais sans appel tant que le back ne lui ouvre pas ces API. */
+/** Statistiques : tableau de bord complet pour l'administrateur ; écart de compétences uniquement pour l'enseignant. */
 export const STATISTIQUES_ROUTES: Routes = [
   {
     path: 'statistiques',

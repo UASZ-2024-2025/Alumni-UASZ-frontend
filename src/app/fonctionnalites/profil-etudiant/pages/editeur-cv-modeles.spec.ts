@@ -42,6 +42,7 @@ describe('EditeurCv : choix du modèle', () => {
     api = {
       getStudentById: vi.fn(() => of({ id: 's-1', userId: 'u-1', firstName: 'Awa', lastName: 'Diop' })),
       getStudentCv: vi.fn(),
+      getStudentCvPhoto: vi.fn(() => throwError(() => new ErreurApi(404, 'PHOTO_NOT_FOUND', 'Aucune'))),
       updateStudentCv: vi.fn(() => of(cv('CLASSIC'))),
     };
     pdf = { telecharger: vi.fn(() => Promise.resolve()) };

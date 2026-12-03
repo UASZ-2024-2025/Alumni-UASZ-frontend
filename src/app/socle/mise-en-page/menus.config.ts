@@ -42,6 +42,8 @@ export const MENUS: Record<RoleApplicatif, ElementMenu[]> = {
   ENSEIGNANT: [
     ...dans('Mon espace', [
       { libelle: 'Annuaire', chemin: '/annuaire' },
+      { libelle: 'Statistiques', chemin: '/statistiques' },
+      { libelle: 'Promotions', chemin: '/promotions' },
     ]),
     groupes,
     ...commun,
