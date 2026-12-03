@@ -167,7 +167,10 @@
         @if (lignesInsertion().length === 0) {
           <app-etat-vide titre="Aucune donnée d'insertion">Choisissez une autre promotion ou spécialité puis cliquez sur Générer.</app-etat-vide>
         } @else {
-          <p class="note">Taux global : <strong>{{ insertion().donnees?.overallInsertionRate }} %</strong></p>
+          <p class="note">
+            Taux global : <strong>{{ insertion().donnees?.overallInsertionRate }} %</strong>
+            ({{ totauxInsertion().emplois }} en emploi sur {{ totauxInsertion().diplomes }} diplômés)
+          </p>
           @if (colonnesInsertion().length > 1) {
             <h3 class="sous-titre">Par promotion</h3>
             <app-graphique-colonnes [colonnes]="colonnesInsertion()" />
