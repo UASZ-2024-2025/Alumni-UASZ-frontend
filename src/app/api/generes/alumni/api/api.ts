@@ -8,4 +8,6 @@ export * from './promotions.service';
 import { PromotionsService } from './promotions.service';
 export * from './students.service';
 import { StudentsService } from './students.service';
-export const APIS = [AlumniService, CompaniesService, InternalService, PromotionsService, StudentsService];
+export * from './teachers.service';
+import { TeachersService } from './teachers.service';
+export const APIS = [AlumniService, CompaniesService, InternalService, PromotionsService, StudentsService, TeachersService];

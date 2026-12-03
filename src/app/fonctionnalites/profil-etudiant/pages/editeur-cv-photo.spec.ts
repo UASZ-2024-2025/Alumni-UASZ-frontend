@@ -91,12 +91,23 @@ describe('EditeurCv : photo du CV (ALUM-256)', () => {
   });
 
   it('ajoute une photo avant même le premier enregistrement du CV, avec aperçu immédiat', async () => {
+    api['getStudentCvPhoto'].mockReturnValue(throwError(() => new ErreurApi(404, 'PHOTO_NOT_FOUND', 'Aucune')));
     await ouvrir(null);
     const fichier = await choisir('image/png');
 
     expect(api['updateStudentCvPhoto']).toHaveBeenCalledWith('u-1', fichier);
     expect(photoApercu()?.src).toBe(APERCU);
     expect(el.textContent).toContain('Photo ajoutée.');
+  });
+
+  it('recharge une photo enregistrée sans CV, et reste silencieux s’il n’y en a pas', async () => {
+    await ouvrir(null);
+    expect(vignette()?.src).toBe(APERCU);
+
+    api['getStudentCvPhoto'].mockReturnValue(throwError(() => new ErreurApi(404, 'PHOTO_NOT_FOUND', 'Aucune')));
+    await ouvrir(null);
+    expect(vignette()).toBeNull();
+    expect(el.textContent).not.toContain("n'a pas pu être chargée");
   });
 
   it('refuse un autre format sans appeler le serveur', async () => {

@@ -1,4 +1,4 @@
-import { Component, forwardRef, input, signal } from '@angular/core';
+import { Component, ElementRef, forwardRef, input, signal, viewChild } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 /**
@@ -11,7 +11,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   template: `
     <div class="champ">
       <label [attr.for]="id">{{ libelle() }}</label>
-      <input [id]="id" type="file" [accept]="accept()" [disabled]="desactive()" [attr.aria-invalid]="erreur() ? true : null"
+      <input #champ [id]="id" type="file" [accept]="accept()" [disabled]="desactive()" [attr.aria-invalid]="erreur() ? true : null"
         [attr.aria-describedby]="erreur() ? id + '-err' : null" (change)="choisir($any($event.target))" (blur)="contact()" />
       @if (erreur(); as message) {
         <span class="erreur" [id]="id + '-err'">{{ message }}</span>
@@ -34,11 +34,16 @@ export class ChampFichier implements ControlValueAccessor {
   protected readonly id = `fichier-${ChampFichier.prochainId++}`;
   protected readonly erreur = signal<string | null>(null);
   protected readonly desactive = signal(false);
+  private readonly champ = viewChild<ElementRef<HTMLInputElement>>('champ');
   private surChangement: (v: File | null) => void = () => undefined;
   protected contact: () => void = () => undefined;
 
   writeValue(v: File | null): void {
-    if (!v) this.erreur.set(null);
+    if (v) return;
+    this.erreur.set(null);
+    // Vider l'input, sinon rechoisir le même fichier ne déclenche pas « change ».
+    const champ = this.champ()?.nativeElement;
+    if (champ) champ.value = '';
   }
   registerOnChange(fn: (v: File | null) => void): void { this.surChangement = fn; }
   registerOnTouched(fn: () => void): void { this.contact = fn; }

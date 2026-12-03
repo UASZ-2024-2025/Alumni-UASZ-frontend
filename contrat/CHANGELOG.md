@@ -1,5 +1,93 @@
 # Journal des modifications des contrats OpenAPI
 
+## 1.33.0 (photo sur le CV, ALUM-255)
+
+Évolution compatible : trois opérations et un champ de réponse ajoutés, rien de retiré.
+
+### alumni-student-company-service
+- **Ajout** de `GET /students/{id}/cv/photo` (`getStudentCvPhoto`) : renvoie l'image JPEG ou PNG. Réponses 200,
+  401, 403 et 404 (`PHOTO_NOT_FOUND`).
+- **Ajout** de `PUT /students/{id}/cv/photo` (`updateStudentCvPhoto`) : envoi `multipart/form-data` (champ `file`),
+  JPEG ou PNG de 2 Mo au plus, contrôlé sur le contenu du fichier. Réponses 204, 400 (`INVALID_PHOTO_FORMAT`,
+  `PHOTO_TOO_LARGE`), 401, 403 et 404. Une nouvelle photo remplace la précédente.
+- **Ajout** de `DELETE /students/{id}/cv/photo` (`deleteStudentCvPhoto`) : réponses 204, 401, 403 et 404.
+- Les trois opérations sont réservées à l'étudiant concerné et à l'administrateur.
+- `CvResponse.hasPhoto` (booléen) : vrai si l'étudiant a une photo que l'appelant peut lire.
+- `info.version` passe de 1.30.0 à **1.33.0**.
+
+SPI `alumni-student-company-service-spi` publié en **1.33.0** (pom parent `alumni-spis` 1.33.0).
+
+## 1.30.0 (synthèse d'accueil enseignant, ALUM-264)
+
+Évolution compatible : aucune opération ni aucun champ retiré ; une opération et un schéma sont ajoutés.
+
+### alumni-student-company-service
+- **Ajout** de `GET /teachers/me/home-summary` (`getMyTeacherHomeSummary`, tag `Teachers`) : réservé au
+  rôle ENSEIGNANT, identifié par son jeton seul ; réponses 200, 401 et 403.
+- **Ajout** du schéma `TeacherHomeSummary` : `promotions` (schéma `Promotion`), `openOffers`,
+  `unreadNotifications`, `unreadMessages`. Compteurs calculés à chaque appel ; service injoignable : 0.
+- **Précision** : `openOffers` vaut 0 tant que job-offer-service n'est pas branché.
+- `info.version` passe de 1.29.0 à **1.30.0**.
+
+SPI `alumni-student-company-service-spi` publié en **1.30.0** (pom parent `alumni-spis` 1.30.0).
+
+## 1.29.0 (CV étudiant : génération du PDF, ALUM-197)
+
+Évolution compatible : une opération ajoutée, rien de retiré.
+
+### alumni-student-company-service
+- **Ajout** de `GET /students/{id}/cv/pdf` (`downloadStudentCvPdf`) : PDF du CV à jour. Réponses 200, 401 et 404.
+- `info.version` passe de 1.26.0 à **1.29.0**.
+
+## 1.26.0 (rapport du taux d'insertion professionnelle, ALUM-183)
+
+Évolution compatible : une opération interne et des réponses sont ajoutées ; aucune opération ni aucun champ retiré.
+
+### analytics-matching-service
+- `GET /analytics/reports/insertion` (`getInsertionReport`) est implémenté (il renvoyait 501). Les règles de calcul
+  (diplômés, en emploi, taux, taux global, délai moyen) sont décrites dans le contrat.
+- **Ajout** des réponses `400` (`INVALID_GRADUATION_YEAR`, `INVALID_SPECIALTY`) et `503`
+  (`ALUMNI_SERVICE_UNAVAILABLE`, nouvelle réponse `ServiceUnavailable`).
+- `InsertionReportItem.averageMonthsToFirstJob` devient `nullable` (aucun délai connu). `graduationYear`, `specialty`,
+  `totalGraduates`, `employedCount`, `insertionRate`, `overallInsertionRate` et `reportData` sont déclarés `required` :
+  le service les renvoyait déjà toujours.
+
+### alumni-student-company-service
+- **Ajout** de `GET /internal/alumni/employment` (`listAlumniEmploymentForService`, `AlumniEmploymentRecord`) :
+  situation d'emploi des diplômés, sans donnée personnelle, lue par analytics-matching-service avec un jeton de
+  service (ADR-0010).
+
+### Version
+- `info.version` passe de 1.0.0 à **1.26.0** (analytics) et de 1.19.0 à **1.26.0** (alumni-student-company-service)
+  (1.20.0 à 1.25.0 sont déjà réservées par d'autres évolutions).
+
+SPI `analytics-matching-service-spi` et `alumni-student-company-service-spi` publiés en **1.26.0** (pom parent
+`alumni-spis` 1.26.0) ; analytics-matching-service et alumni-student-company-service passent à `alumni.spi.version`
+1.26.0. job-offer-service et user-service, clients d'anciennes opérations, restent sur leur SPI.
+
+## 1.19.0 (recommandation d'un étudiant par un Alumni, ALUM-119)
+
+Évolution compatible : aucune opération ni aucun champ retiré ; seule une réponse est ajoutée.
+
+### alumni-student-company-service
+- `POST /alumni/recommendations` (`recommendCandidate`) est implémenté (il renvoyait 501) : réservé au rôle ALUMNI,
+  l'étudiant recommandé est notifié (type `SYSTEM_ALERT`, canal `IN_APP`) sans que la réponse l'attende.
+- **Précision** : `recommendCandidate` déclare la réponse 403 (appelant qui n'a pas le rôle ALUMNI).
+- `info.version` passe de 1.16.0 à **1.19.0**.
+
+SPI `alumni-student-company-service-spi` publié en **1.19.0** (pom parent `alumni-spis` 1.19.0).
+
+## 1.16.0 (synthèse d'accueil Alumni, ALUM-246)
+
+Évolution compatible : une opération et un schéma ajoutés, rien de retiré.
+
+### alumni-student-company-service
+- **Ajout** de `GET /alumni/me/home-summary` (`getMyAlumniHomeSummary`, rôle ALUMNI) : compteurs de la page d'accueil
+  de l'Alumni connecté, identifié par son jeton uniquement. Réponses 200, 401 et 403.
+- Nouveau schéma `AlumniHomeSummary` : `recommendationsGiven`, `pendingRequests`, `unreadMessages` (entiers >= 0,
+  obligatoires).
+- `info.version` passe de 1.9.0 à **1.16.0** (alignée sur la version du SPI).
+
 ## 1.15.0 (pièces jointes : envoi sans remplacement, ALUM-261)
 
 Évolution compatible : un champ ajouté en réponse.
@@ -10,6 +98,10 @@
 - `AttachmentUpload` : seuls `publicId` et `version` sont signés ; taille, format, durée et dimensions sont relus auprès
   du stockage (fichier refusé = effacé ; version différente = 400 `INVALID_ATTACHMENT`).
 - `ServiceUnavailable` couvre aussi un stockage momentanément injoignable (503 `STORAGE_UNAVAILABLE`).
+- Un fichier n'est joint qu'à un seul message (sinon 400 `INVALID_ATTACHMENT`) ; `MessageAttachment.fileName` prend
+  l'extension du fichier stocké.
+- Modification : refusée pour un sticker ou un message vocal (400 `INVALID_MESSAGE`) ; un texte vide retire la légende
+  d'une pièce jointe.
 
 ### Version
 - `info.version` passe de 1.14.0 à **1.15.0**.

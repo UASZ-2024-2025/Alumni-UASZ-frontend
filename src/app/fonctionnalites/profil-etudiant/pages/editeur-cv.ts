@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, map, of, startWith, switchMap, throwError } from 'rxjs';
@@ -15,12 +15,13 @@ import { ErreurApi } from '../../../commun/modeles/erreur-api.model';
 import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
 import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
 import { ApercuCv } from '../composants/apercu-cv';
+import { SelecteurModeleCv } from '../composants/selecteur-modele-cv';
 import {
   cvInitial,
   depuisCvEnregistre,
   DonneesCv,
   LANGUES_CV,
-  MODELES_CV,
+  MODELE_PAR_DEFAUT,
   NIVEAUX_LANGUE,
   ignorerLignesVides,
   versRequeteCv,
@@ -30,7 +31,7 @@ import { PhotoCvService, TAILLE_MAX_PHOTO_MO, verifierPhoto } from '../services/
 
 @Component({
   selector: 'app-editeur-cv',
-  imports: [ReactiveFormsModule, Alerte, ApercuCv, Bouton, EntetePage, Carte, Champ, ChampFichier, PucesCompetences, Spinner],
+  imports: [ReactiveFormsModule, Alerte, ApercuCv, Bouton, EntetePage, Carte, Champ, ChampFichier, PucesCompetences, SelecteurModeleCv, Spinner],
   templateUrl: './editeur-cv.html',
   styleUrls: ['./profil-etudiant.scss', './editeur-cv.scss'],
 })
@@ -42,13 +43,12 @@ export class EditeurCv implements OnInit {
   private readonly photos = inject(PhotoCvService);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly modeles = MODELES_CV.map((m) => ({ valeur: m.code, libelle: m.libelle }));
   protected readonly languesCv = LANGUES_CV.map((l) => ({ valeur: l, libelle: l }));
   protected readonly niveaux = NIVEAUX_LANGUE.map((n) => ({ valeur: n, libelle: n }));
 
   protected readonly formulaire = this.fb.group({
     titre: ['', [Validators.required, Validators.maxLength(150)]],
-    modele: ['MODERN_BLUE', Validators.required],
+    modele: [MODELE_PAR_DEFAUT as string, Validators.required],
     langue: ['Français', Validators.required],
     resume: ['', Validators.maxLength(2000)],
     competences: [[] as string[]],
@@ -97,6 +97,10 @@ export class EditeurCv implements OnInit {
   protected readonly erreur = signal<string | null>(null);
   protected readonly succes = signal(false);
   protected readonly nouveau = signal(false);
+  /** Modèle enregistré avec le CV (celui qu'on retrouvera à la prochaine visite) ; le modèle par défaut tant que rien n'est enregistré. */
+  private readonly modeleEnregistre = signal<string>(MODELE_PAR_DEFAUT);
+  /** Vrai quand le modèle choisi n'est pas encore celui qui sera retrouvé à la prochaine visite. */
+  protected readonly modeleAEnregistrer = computed(() => this.donnees().modele !== this.modeleEnregistre());
 
   get experiences(): FormArray<FormGroup> { return this.formulaire.controls.experiences; }
   get formations(): FormArray<FormGroup> { return this.formulaire.controls.formations; }
@@ -127,9 +131,12 @@ export class EditeurCv implements OnInit {
           const base = cvInitial(utilisateur, profil);
           this.identite.set(base);
           this.nouveau.set(!cv);
-          this.appliquer(cv ? depuisCvEnregistre(cv, base) : base);
+          const charge = cv ? depuisCvEnregistre(cv, base) : base;
+          this.modeleEnregistre.set(charge.modele);
+          this.appliquer(charge);
           this.chargement.set(false);
-          if (cv?.hasPhoto) this.chargerPhoto(id);
+          // Sans CV enregistré, une photo peut déjà exister : on la demande quand même.
+          if (!cv || cv.hasPhoto) this.chargerPhoto(id);
         },
         error: (e) => {
           this.erreur.set(messageErreur(e, { 404: 'Profil introuvable.', 403: 'Accès refusé.' }));
@@ -139,6 +146,11 @@ export class EditeurCv implements OnInit {
   }
 
   constructor() {
+    // Pas de second choix tant que le premier n'est pas enregistré, sinon le retour arrière se trompe de photo.
+    effect(() => {
+      if (this.photoEnCours()) this.champPhoto.disable({ emitEvent: false });
+      else this.champPhoto.enable({ emitEvent: false });
+    });
     this.champPhoto.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((fichier) => {
@@ -156,7 +168,9 @@ export class EditeurCv implements OnInit {
           this.erreurPhoto.set("Votre photo n'a pas pu être affichée.");
         }
       },
-      error: () => this.erreurPhoto.set("Votre photo n'a pas pu être chargée."),
+      error: (e: ErreurApi) => {
+        if (e.statut !== 404) this.erreurPhoto.set("Votre photo n'a pas pu être chargée.");
+      },
     });
   }
 
@@ -293,6 +307,7 @@ export class EditeurCv implements OnInit {
       next: () => {
         this.enregistrement.set(false);
         this.nouveau.set(false);
+        this.modeleEnregistre.set(this.donnees().modele);
         this.succes.set(true);
       },
       error: (e) => {

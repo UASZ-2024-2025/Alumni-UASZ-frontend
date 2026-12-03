@@ -1,3 +1,5 @@
+export * from './alumniEmploymentRecord';
+export * from './alumniHomeSummary';
 export * from './alumniPagedResponse';
 export * from './alumniProfile';
 export * from './alumniProfileUpdateRequest';
@@ -23,5 +25,6 @@ export * from './recommendationResponse';
 export * from './studentPagedResponse';
 export * from './studentProfile';
 export * from './studentProfileUpdateRequest';
+export * from './teacherHomeSummary';
 export * from './workExperience';
 export * from './workExperienceRequest';
