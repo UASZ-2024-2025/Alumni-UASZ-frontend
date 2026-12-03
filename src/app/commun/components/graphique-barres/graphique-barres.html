@@ -11,7 +11,7 @@
             <div class="barre secondaire" [style.width.%]="largeur(l.secondaire)"></div>
           </figure>
         }
-        <span class="detail">{{ l.valeur }} {{ unite() }}
+        <span class="detail">@if (l.secondaire !== undefined) { demande } {{ l.valeur }} {{ unite() }}
           @if (l.secondaire !== undefined) { · offre {{ l.secondaire }} {{ unite() }} }
           @if (l.detail) { · {{ l.detail }} }
         </span>

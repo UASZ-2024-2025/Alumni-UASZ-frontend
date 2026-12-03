@@ -33,9 +33,10 @@ describe('AccueilEnseignant', () => {
     expect(el.textContent).toContain('Consulter l’annuaire');
   });
 
-  it('propose un raccourci vers les statistiques', () => {
+  it('propose un raccourci vers les statistiques et les promotions', () => {
     const el = monter(of({ unreadCount: 0 }));
     expect(el.querySelector('a[href="/statistiques"]')!.textContent).toContain('Statistiques');
+    expect(el.querySelector('a[href="/promotions"]')!.textContent).toContain('Promotions');
   });
 
   it('affiche un indicateur pendant le chargement', () => {

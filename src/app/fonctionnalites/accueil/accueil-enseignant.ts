@@ -35,8 +35,9 @@ import { AuthentificationService } from '../../socle/authentification/services/a
 
       <app-carte titre="Raccourcis">
         <ul class="raccourcis">
-          <li><a routerLink="/annuaire">Consulter l’annuaire</a></li>
-          <li><a routerLink="/statistiques">Statistiques</a></li>
+          <li><a class="btn btn--auto btn--secondaire" routerLink="/annuaire">Consulter l’annuaire</a></li>
+          <li><a class="btn btn--auto btn--secondaire" routerLink="/statistiques">Statistiques</a></li>
+          <li><a class="btn btn--auto btn--secondaire" routerLink="/promotions">Promotions</a></li>
         </ul>
       </app-carte>
     }
@@ -45,7 +46,7 @@ import { AuthentificationService } from '../../socle/authentification/services/a
     .intro { margin: .25rem 0 0; color: var(--mu); }
     .chiffres { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 10px; margin-bottom: 14px; }
     app-alerte, app-carte { display: block; margin-bottom: 14px; }
-    .raccourcis { margin: 0; padding-left: 1.2rem; }
+    .raccourcis { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
   `,
 })
 export class AccueilEnseignant implements OnInit {

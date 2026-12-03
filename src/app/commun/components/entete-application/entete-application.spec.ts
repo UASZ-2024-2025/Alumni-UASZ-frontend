@@ -18,7 +18,7 @@ describe('EnteteApplication', () => {
 
   it('montre la recherche, le nom, le rôle et les initiales en majuscule', () => {
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('input[type="search"]')).toBeTruthy();
+    expect(el.querySelector('input[type="search"]')).toBeNull();
     expect(el.querySelector('.identite b')?.textContent).toContain('admin uasz');
     expect(el.querySelector('.identite small')?.textContent).toContain('ADMINISTRATEUR');
     expect(el.querySelector('app-avatar')?.textContent?.trim()).toBe('AU');

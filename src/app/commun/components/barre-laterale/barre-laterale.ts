@@ -27,6 +27,7 @@ const ICONES: Record<string, string> = {
   '/candidatures': 'M3 2h10v12H3zM6 6h4M6 9h4',
   '/propositions': 'M14 2L2 7l5 2 2 5zM7 9l7-7',
   '/correspondances': 'M2 5h10M9 2l3 3-3 3M14 11H4M7 8l-3 3 3 3',
+  '/promotions': 'M6 7.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM1.5 14c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5M11 2.7a2.5 2.5 0 010 4.6M12.5 9.8c1.3.7 2 2.2 2 4.2',
   '/statistiques': 'M2 14V8m4 6V3m4 11V6m4 8V9',
   '/messagerie': 'M2 3h12v8H6l-3 3v-3H2z',
   '/groupes': 'M1 2h9v6H5L3 10V8H1zM12 5h3v6h-1v2l-2-2H7V10',

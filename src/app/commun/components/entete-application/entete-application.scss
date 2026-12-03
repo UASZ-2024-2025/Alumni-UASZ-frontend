@@ -11,36 +11,6 @@
   backdrop-filter: blur(8px);
 }
 
-.recherche {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-width: 0; // se rétrécit sur petit écran au lieu de pousser la cloche et l'avatar hors de l'écran
-  max-width: 420px;
-  height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--bord-champ);
-  border-radius: var(--rayon);
-  background: var(--fond-champ);
-  color: var(--discret);
-
-  &:focus-within { border-color: var(--g7); background: var(--sf); box-shadow: var(--halo-focus); }
-  svg { flex: none; }
-}
-input {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--tx);
-  font: 500 var(--t-s) var(--police);
-  outline: none;
-
-  &::placeholder { color: var(--discret); }
-}
-
 .burger { display: none; flex: none; width: 40px; height: 40px; place-items: center; border: 1px solid var(--bord-champ); border-radius: var(--rayon); background: var(--sf); color: var(--encre-douce); cursor: pointer; }
 .burger:hover { background: var(--fond-champ); }
 
