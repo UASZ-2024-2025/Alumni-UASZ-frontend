@@ -1,5 +1,44 @@
 # Journal des modifications des contrats OpenAPI
 
+## 1.33.0 (photo sur le CV, ALUM-255)
+
+Évolution compatible : trois opérations et un champ de réponse ajoutés, rien de retiré.
+
+### alumni-student-company-service
+- **Ajout** de `GET /students/{id}/cv/photo` (`getStudentCvPhoto`) : renvoie l'image JPEG ou PNG. Réponses 200,
+  401, 403 et 404 (`PHOTO_NOT_FOUND`).
+- **Ajout** de `PUT /students/{id}/cv/photo` (`updateStudentCvPhoto`) : envoi `multipart/form-data` (champ `file`),
+  JPEG ou PNG de 2 Mo au plus, contrôlé sur le contenu du fichier. Réponses 204, 400 (`INVALID_PHOTO_FORMAT`,
+  `PHOTO_TOO_LARGE`), 401, 403 et 404. Une nouvelle photo remplace la précédente.
+- **Ajout** de `DELETE /students/{id}/cv/photo` (`deleteStudentCvPhoto`) : réponses 204, 401, 403 et 404.
+- Les trois opérations sont réservées à l'étudiant concerné et à l'administrateur.
+- `CvResponse.hasPhoto` (booléen) : vrai si l'étudiant a une photo que l'appelant peut lire.
+- `info.version` passe de 1.30.0 à **1.33.0**.
+
+SPI `alumni-student-company-service-spi` publié en **1.33.0** (pom parent `alumni-spis` 1.33.0).
+
+## 1.30.0 (synthèse d'accueil enseignant, ALUM-264)
+
+Évolution compatible : aucune opération ni aucun champ retiré ; une opération et un schéma sont ajoutés.
+
+### alumni-student-company-service
+- **Ajout** de `GET /teachers/me/home-summary` (`getMyTeacherHomeSummary`, tag `Teachers`) : réservé au
+  rôle ENSEIGNANT, identifié par son jeton seul ; réponses 200, 401 et 403.
+- **Ajout** du schéma `TeacherHomeSummary` : `promotions` (schéma `Promotion`), `openOffers`,
+  `unreadNotifications`, `unreadMessages`. Compteurs calculés à chaque appel ; service injoignable : 0.
+- **Précision** : `openOffers` vaut 0 tant que job-offer-service n'est pas branché.
+- `info.version` passe de 1.29.0 à **1.30.0**.
+
+SPI `alumni-student-company-service-spi` publié en **1.30.0** (pom parent `alumni-spis` 1.30.0).
+
+## 1.29.0 (CV étudiant : génération du PDF, ALUM-197)
+
+Évolution compatible : une opération ajoutée, rien de retiré.
+
+### alumni-student-company-service
+- **Ajout** de `GET /students/{id}/cv/pdf` (`downloadStudentCvPdf`) : PDF du CV à jour. Réponses 200, 401 et 404.
+- `info.version` passe de 1.26.0 à **1.29.0**.
+
 ## 1.26.0 (rapport du taux d'insertion professionnelle, ALUM-183)
 
 Évolution compatible : une opération interne et des réponses sont ajoutées ; aucune opération ni aucun champ retiré.

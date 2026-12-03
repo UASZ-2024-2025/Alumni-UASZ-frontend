@@ -8,6 +8,7 @@ api/companies.service.ts
 api/internal.service.ts
 api/promotions.service.ts
 api/students.service.ts
+api/teachers.service.ts
 configuration.ts
 encoder.ts
 git_push.sh
@@ -40,6 +41,7 @@ model/recommendationResponse.ts
 model/studentPagedResponse.ts
 model/studentProfile.ts
 model/studentProfileUpdateRequest.ts
+model/teacherHomeSummary.ts
 model/workExperience.ts
 model/workExperienceRequest.ts
 param.ts

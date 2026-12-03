@@ -25,5 +25,6 @@ export * from './recommendationResponse';
 export * from './studentPagedResponse';
 export * from './studentProfile';
 export * from './studentProfileUpdateRequest';
+export * from './teacherHomeSummary';
 export * from './workExperience';
 export * from './workExperienceRequest';
