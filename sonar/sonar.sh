@@ -148,6 +148,17 @@ cmd_cloud_init() {
     400) info "Projet déjà présent : $PROJECT_KEY" ;;
     *)   fail "Création de $PROJECT_KEY impossible (HTTP $code) : vérifiez SONAR_TOKEN et SONAR_ORGANIZATION" ;;
   esac
+
+  # Branche principale = develop, comme pour les services du backend (SonarCloud la nomme master à la création).
+  local main
+  main="$(curl -fsS -u "$SONAR_TOKEN:" "$SONAR_HOST_URL/api/project_branches/list?project=$PROJECT_KEY" \
+    | grep -o '"name":"[^"]*","isMain":true' | sed 's/"name":"\([^"]*\)".*/\1/' || true)"
+  if [ -n "$main" ] && [ "$main" != "develop" ]; then
+    code="$(curl -s -o /dev/null -w '%{http_code}' -u "$SONAR_TOKEN:" -X POST "$SONAR_HOST_URL/api/project_branches/rename" \
+      --data-urlencode "project=$PROJECT_KEY" --data-urlencode "name=develop" || true)"
+    if [ "$code" = "204" ]; then info "Branche principale renommée : $main -> develop"
+    else printf '\033[1;33m!!\033[0m Renommage de la branche principale impossible (HTTP %s) : à faire dans SonarCloud\n' "$code" >&2; fi
+  fi
 }
 
 cmd_status() { if is_up; then echo "SonarQube UP sur $SONAR_HOST_URL"; else echo "SonarQube injoignable sur $SONAR_HOST_URL"; exit 1; fi; }
