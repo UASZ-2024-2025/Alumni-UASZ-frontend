@@ -45,3 +45,4 @@ Thumbs.db
 coverage/
 .scannerwork/
 .backup_alignement/
+sonar/.sonar-token

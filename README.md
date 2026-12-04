@@ -293,107 +293,19 @@ Le client `offres-emploi` est branché : son `BASE_PATH` est déclaré dans `app
 
 ## 9. Qualité du code avec SonarQube
 
-SonarQube tourne en local dans Docker. Un scanner envoie le code, et un rapport de couverture issu des tests Vitest renseigne la couverture.
+Même dispositif que le backend, décrit en détail dans [sonar/README.md](sonar/README.md).
 
-### 9.1 Démarrer SonarQube
+En local (Docker Desktop lancé, depuis Git Bash) :
 
-Docker Desktop doit être lancé.
-
-```powershell
-docker run -d --name sonarqube -p 9000:9000 sonarqube:community
+```bash
+./sonar/sonar.sh up       # SonarQube local, instance partagée avec le backend
+./sonar/sonar.sh init     # une seule fois : mot de passe admin + token
+./sonar/sonar.sh scan     # tests Vitest + couverture + analyse
 ```
 
-Attendre 1 à 2 minutes, puis ouvrir http://localhost:9000 (`admin` / `admin`, mot de passe à changer à la première connexion). Si le conteneur s'arrête, consulter `docker logs sonarqube`. Une erreur sur `vm.max_map_count` se corrige avec :
+Résultats : http://localhost:9000/dashboard?id=alumni-uasz_alumni-frontend
 
-```powershell
-wsl -d docker-desktop sysctl -w vm.max_map_count=262144
-```
-
-Les lancements suivants : `docker start sonarqube`.
-
-### 9.2 Créer le projet et le token
-
-1. **Create a local project** : clé et nom `alumni-frontend`, branche `main`.
-2. Nouveau code : **Use the global setting**.
-3. Méthode d'analyse **Locally**, puis **Generate** un token. Le copier immédiatement.
-
-Le token est personnel et ne doit jamais être commité : le passer par variable d'environnement.
-
-### 9.3 Configurer l'analyse
-
-`sonar-project.properties` à la racine :
-
-```properties
-sonar.projectKey=alumni-frontend
-sonar.projectName=Alumni Frontend
-sonar.sourceEncoding=UTF-8
-
-sonar.sources=src
-sonar.tests=src
-sonar.test.inclusions=**/*.spec.ts
-
-# Le code généré fausserait tous les résultats
-sonar.exclusions=src/app/api/generes/**,src/environments/**
-sonar.coverage.exclusions=src/app/api/generes/**,src/main.ts,**/*.routes.ts,**/app.config.ts
-
-sonar.javascript.lcov.reportPaths=coverage/alumni-frontend/lcov.info
-```
-
-Ajouter au `.gitignore` :
-
-```
-coverage/
-.scannerwork/
-```
-
-### 9.4 Produire la couverture
-
-```powershell
-npm install -D @vitest/coverage-v8
-```
-
-Dans `angular.json`, bloc `test` :
-
-```json
-"test": {
-  "builder": "@angular/build:unit-test",
-  "options": { "coverageReporters": ["lcov", "text-summary"] }
-}
-```
-
-Puis :
-
-```powershell
-npx ng test --coverage --watch=false
-```
-
-Vérifier que `coverage/alumni-frontend/lcov.info` existe. Si le dossier porte un autre nom, ajuster `sonar.javascript.lcov.reportPaths`.
-
-### 9.5 Lancer l'analyse
-
-Sans installer Java, avec le scanner officiel :
-
-```powershell
-$env:SONAR_TOKEN="colle-ton-token-ici"
-docker run --rm `
-  -e SONAR_HOST_URL="http://host.docker.internal:9000" `
-  -e SONAR_TOKEN=$env:SONAR_TOKEN `
-  -v "${PWD}:/usr/src" `
-  sonarsource/sonar-scanner-cli
-```
-
-Résultats : http://localhost:9000/dashboard?id=alumni-frontend
-
-### 9.6 Lire les résultats
-
-- **Bugs, Vulnerabilities, Security Hotspots, Code Smells** : problèmes détectés.
-- **Coverage** : part du code exécutée par les tests.
-- **Duplications** : code copié-collé.
-- **Quality Gate** : verdict global.
-
-La première analyse échouera probablement au Quality Gate : la règle par défaut exige 80 % de couverture sur le nouveau code, et tant que les tests n'existent pas, la couverture est de 0 %. Les fichiers à tester en priorité sont ceux du socle : service d'authentification, intercepteurs et gardes.
-
-Le build et les tests sont lancés automatiquement sur chaque Pull Request (voir [Intégration continue](#intégration-continue-github-actions)). L'analyse SonarQube, elle, reste locale.
+En CI, le workflow « Sonar » analyse chaque Pull Request sur SonarCloud (organisation `uasz-2024-2025`) et échoue si la quality gate échoue.
 
 ## 10. État d'avancement
 
