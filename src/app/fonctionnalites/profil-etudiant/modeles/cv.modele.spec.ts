@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CvResponse } from '../../../api/generes/alumni/model/cvResponse';
-import { cvInitial, depuisCvEnregistre, MODELE_PAR_DEFAUT, MODELES_CV, modeleCv, versRequeteCv } from './cv.modele';
+import { contactsCv, cvInitial, depuisCvEnregistre, initialesCv, MODELE_PAR_DEFAUT, MODELES_CV, modeleCv, titreEtudiant, versRequeteCv } from './cv.modele';
 
 describe('modèles de CV', () => {
   it('propose au moins trois modèles, aux codes distincts', () => {
@@ -45,5 +45,32 @@ describe('modèle choisi : enregistrement et relecture', () => {
 
   it('sans modèle enregistré, garde celui du CV de départ', () => {
     expect(depuisCvEnregistre(cv(undefined), { ...base, modele: 'UASZ_VERT' }).modele).toBe('UASZ_VERT');
+  });
+});
+
+describe('titre du CV et téléphone (ALUM-271)', () => {
+  const profil = { specialty: 'Génie Logiciel' } as Parameters<typeof cvInitial>[1];
+
+  it('accorde le titre au genre du compte, forme inclusive sinon', () => {
+    expect(cvInitial({ gender: 'FEMALE' } as Parameters<typeof cvInitial>[0], profil).titre).toBe('Étudiante en Génie Logiciel');
+    expect(cvInitial({ gender: 'MALE' } as Parameters<typeof cvInitial>[0], profil).titre).toBe('Étudiant en Génie Logiciel');
+    expect(cvInitial(null, profil).titre).toBe('Étudiant(e) en Génie Logiciel');
+    expect(titreEtudiant(null)).toBe('Étudiant(e)');
+  });
+
+  it('montre le téléphone par défaut, le masque sur demande, et enregistre ce choix', () => {
+    const base = { ...cvInitial({ phone: '770000000' } as Parameters<typeof cvInitial>[0], null), email: 'a@uasz.sn' };
+    expect(contactsCv(base)).toEqual(['a@uasz.sn', '770000000']);
+    expect(contactsCv({ ...base, afficherTelephone: false })).toEqual(['a@uasz.sn']);
+
+    const relu = depuisCvEnregistre({ showPhone: false } as CvResponse, base);
+    expect(relu.afficherTelephone).toBe(false);
+    expect(depuisCvEnregistre({} as CvResponse, base).afficherTelephone).toBe(true);
+    expect(versRequeteCv({ ...base, titre: 'CV', afficherTelephone: false }).showPhone).toBe(false);
+  });
+
+  it('ne prend que des lettres pour les initiales', () => {
+    expect(initialesCv({ prenom: '(Awa)', nom: '1Diop' })).toBe('AD');
+    expect(initialesCv({ prenom: '', nom: '' })).toBe('CV');
   });
 });

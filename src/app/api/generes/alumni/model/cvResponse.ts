@@ -28,6 +28,10 @@ export interface CvResponse {
      */
     fileUrl?: string;
     /**
+     * Le téléphone du compte est affiché sur le CV (aperçu et PDF).
+     */
+    showPhone?: boolean;
+    /**
      * Vrai si l\'étudiant a une photo que l\'appelant peut lire (mêmes lecteurs que le CV) ; elle se lit avec `GET /students/{id}/cv/photo`. 
      */
     hasPhoto?: boolean;

@@ -28,6 +28,7 @@
           <div class="grille">
             <app-champ libelle="Langue du CV" type="select" formControlName="langue" [options]="languesCv" />
           </div>
+          <app-case-a-cocher libelle="Afficher mon téléphone sur le CV" formControlName="afficherTelephone" />
           <app-champ libelle="Résumé" type="textarea" formControlName="resume" [lignes]="4" placeholder="Présentez-vous en quelques lignes." />
         </div>
 </app-carte>

@@ -17,6 +17,10 @@ export interface CvRequest {
     template: string;
     language: string;
     summary?: string;
+    /**
+     * Afficher le téléphone du compte sur le CV. Absent : le choix enregistré est gardé (affiché par défaut). 
+     */
+    showPhone?: boolean;
     skills?: Array<string>;
     experiences?: Array<CvExperience>;
     educations?: Array<CvEducation>;

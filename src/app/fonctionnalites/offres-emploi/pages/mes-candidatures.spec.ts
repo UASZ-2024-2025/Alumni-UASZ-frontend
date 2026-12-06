@@ -83,6 +83,28 @@ describe('MesCandidatures', () => {
     expect(toast.succes).toHaveBeenCalledWith('Candidature à « Stage Java » retirée.');
   });
 
+  it("ne retire rien sans confirmation et explique un retrait refusé", async () => {
+    const retirer = () => [...el.querySelectorAll<HTMLButtonElement>('tbody button')].find((b) => b.textContent?.includes('Retirer'))!.click();
+    confirmation.demander.mockResolvedValueOnce(false);
+    retirer();
+    await attendre();
+    expect(candidaturesApi.withdrawApplication).not.toHaveBeenCalled();
+
+    candidaturesApi.withdrawApplication.mockReturnValue(throwError(() => new ErreurApi(404, 'APPLICATION_NOT_FOUND', 'x')));
+    retirer();
+    await attendre();
+    expect(toast.erreur).toHaveBeenCalledWith("Cette candidature n'existe plus.");
+  });
+
+  it('refuse une proposition sans recharger les candidatures', async () => {
+    ouvrirPropositions();
+    bouton('Refuser').click();
+    await attendre();
+    expect(propositionsApi.updateProposalStatus).toHaveBeenCalledWith('p1', { status: 'REJECTED' });
+    expect(toast.succes).toHaveBeenCalledWith('Proposition « Dev Angular » refusée.');
+    expect(candidaturesApi.listMyApplications).toHaveBeenCalledTimes(1);
+  });
+
   it("indique dans l'onglet le nombre de propositions en attente", () => {
     expect(el.querySelectorAll('[role="tab"]')[1].textContent).toContain('Propositions reçues (1)');
   });

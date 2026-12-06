@@ -2,7 +2,7 @@
 
 Microservice responsable de la publication et de la gestion des offres d\'emploi et de stage, du dépôt et suivi des candidatures et des propositions directes d\'opportunités. 
 
-The version of the OpenAPI document: 1.38.0
+The version of the OpenAPI document: 1.39.0
 
 ## Building
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DonneesCv, ignorerLignesVides, initialesCv, MISE_EN_PAGE_CV, modeleCv, nomFichierPdf, periode, titresSections } from '../modeles/cv.modele';
+import { contactsCv, DonneesCv, ignorerLignesVides, initialesCv, MISE_EN_PAGE_CV, modeleCv, nomFichierPdf, periode, titresSections } from '../modeles/cv.modele';
 import { couleurCharte, Rvb } from './couleurs-charte';
 
 interface Theme {
@@ -230,7 +230,7 @@ export class CvPdfService {
       yg += espace * e;
     };
 
-    const contact = [d.email, d.telephone].filter(Boolean);
+    const contact = contactsCv(d);
     if (contact.length) {
       titreGauche(t.contact);
       contact.forEach((c) => elementGauche([{ texte: c }], 1.5));
