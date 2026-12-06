@@ -30,7 +30,12 @@
         Le réseau compte {{ actifs() }} membre{{ actifs() > 1 ? 's' : '' }} actif{{ actifs() > 1 ? 's' : '' }}.
         @if (enAttente() > 0) {
           {{ enAttente() }} compte{{ enAttente() > 1 ? 's attendent' : ' attend' }} votre validation.
-        } @else {
+        }
+        @if (nbEntreprisesEnAttente() > 0) {
+          {{ nbEntreprisesEnAttente() }} fiche{{ nbEntreprisesEnAttente() > 1 ? 's' : '' }} entreprise
+          {{ nbEntreprisesEnAttente() > 1 ? 'attendent' : 'attend' }} votre validation.
+        }
+        @if (enAttente() === 0 && entreprisesEnAttente().statut === 'ok' && nbEntreprisesEnAttente() === 0) {
           Aucun compte n'attend de validation.
         }
       } @else {

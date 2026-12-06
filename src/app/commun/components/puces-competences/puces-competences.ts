@@ -17,6 +17,7 @@ export class PucesCompetences implements ControlValueAccessor {
 
   readonly libelle = input.required<string>();
   readonly lectureSeule = input(false);
+  readonly requis = input(false);
   readonly placeholder = input('Ajouter une compétence, puis Entrée');
   readonly max = input(30);
   readonly texteVide = input('Aucune compétence');
@@ -40,12 +41,19 @@ export class PucesCompetences implements ControlValueAccessor {
     }
   }
 
-  /** Ajoute la saisie en cours (Entrée, virgule ou sortie du champ), sans doublon ni dépassement de la limite. */
+  /**
+   * Ajoute la saisie en cours (Entrée, virgule ou sortie du champ), sans doublon ni dépassement de la limite.
+   * Une liste collée (« Java, Spring ; SQL ») donne une puce par élément.
+   */
   protected valider(champ: HTMLInputElement): void {
-    const texte = champ.value.replace(/,/g, ' ').trim();
+    const morceaux = champ.value.split(/[,;\n]/).map((t) => t.trim()).filter((t) => t);
     champ.value = '';
-    if (!texte || this.valeur().length >= this.max() || this.valeur().some((c) => c.toLowerCase() === texte.toLowerCase())) return;
-    this.maj([...this.valeur(), texte]);
+    const liste = [...this.valeur()];
+    for (const texte of morceaux) {
+      if (liste.length >= this.max()) break;
+      if (!liste.some((c) => c.toLowerCase() === texte.toLowerCase())) liste.push(texte);
+    }
+    if (liste.length !== this.valeur().length) this.maj(liste);
   }
 
   protected retirerDernier(champ: HTMLInputElement): void {

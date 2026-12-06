@@ -18,7 +18,13 @@
   @if (chargement()) {
     <app-spinner libelle="Chargement des candidats suggérés…" />
   } @else if (!erreur() && candidats().length === 0) {
-    <app-etat-vide titre="Aucun candidat suggéré">Baissez le score minimum pour voir plus de profils.</app-etat-vide>
+    <app-etat-vide titre="Aucun candidat suggéré">
+      @if (scoreMin === '0') {
+        Aucun étudiant n'a de compétence en commun avec cette offre pour l'instant.
+      } @else {
+        Baissez le score minimum pour voir plus de profils.
+      }
+    </app-etat-vide>
   } @else if (candidats().length > 0) {
     <p class="total" aria-live="polite">{{ candidats().length }} candidat(s) suggéré(s)</p>
     <ul class="propositions">

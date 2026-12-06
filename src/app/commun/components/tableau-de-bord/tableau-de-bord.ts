@@ -3,6 +3,7 @@ import { Component, computed, inject, input, OnInit, signal, WritableSignal } fr
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
+import { CompaniesService } from '../../../api/generes/alumni/api/companies.service';
 import { AnalyticsReportsService } from '../../../api/generes/analyses-correspondances/api/analyticsReports.service';
 import { DashboardService } from '../../../api/generes/analyses-correspondances/api/dashboard.service';
 import { DashboardStats } from '../../../api/generes/analyses-correspondances/model/dashboardStats';
@@ -93,6 +94,7 @@ export class TableauDeBord implements OnInit {
   private readonly dashboard = inject(DashboardService);
   private readonly rapports = inject(AnalyticsReportsService);
   private readonly utilisateurs = inject(UsersService);
+  private readonly entreprises = inject(CompaniesService);
   private readonly auth = inject(AuthentificationService);
 
   /**
@@ -113,6 +115,8 @@ export class TableauDeBord implements OnInit {
   protected readonly parRole = signal<Etat<Record<string, number>>>(enChargement());
   protected readonly parStatut = signal<Etat<Record<string, number>>>(enChargement());
   protected readonly comptes = signal<Etat<Comptes>>(enChargement());
+  /** Fiches entreprise pas encore validées (isPartner = false) : leur compte peut être déjà actif. */
+  protected readonly entreprisesEnAttente = signal<Etat<number>>(enChargement());
 
   protected readonly specialites = signal<string[]>([]);
   protected readonly annee = signal('');
@@ -144,6 +148,7 @@ export class TableauDeBord implements OnInit {
   protected readonly totalComptes = computed(() => somme(this.parRole().donnees));
   protected readonly actifs = computed(() => this.parStatut().donnees?.['ACTIF'] ?? 0);
   protected readonly enAttente = computed(() => this.parStatut().donnees?.['EN_ATTENTE'] ?? 0);
+  protected readonly nbEntreprisesEnAttente = computed(() => this.entreprisesEnAttente().donnees ?? 0);
   private readonly recents = computed(() => parDateDecroissante(this.comptes().donnees?.liste ?? []));
   /** Comptes lus mais pas tous : les chiffres par date (nouveaux comptes, séries) ne sont pas affichés. */
   protected readonly partiel = computed(() => this.comptes().statut === 'ok' && !this.comptes().donnees?.complet);
@@ -207,7 +212,7 @@ export class TableauDeBord implements OnInit {
     { chemin: '/administration/utilisateurs', parametres: A_VALIDER, titre: 'Valider les comptes', detail: `${this.siCharge(this.parStatut(), this.enAttente())} en attente`, icone: ICONES.valider, fond: 'var(--attention-fond)', encre: 'var(--wa)' },
     { chemin: '/administration/utilisateurs', titre: 'Gérer les utilisateurs', detail: `${this.siCharge(this.parRole(), this.totalComptes())} comptes`, icone: ICONES.ajouter, fond: 'var(--g1)', encre: 'var(--g6)' },
     { chemin: '/administration/promotions', titre: 'Promotions', detail: 'Créer et organiser les promotions', icone: ICONES.promotions, fond: 'var(--g8-pale)', encre: 'var(--g8)' },
-    { chemin: '/administration/entreprises', titre: 'Entreprises partenaires', detail: `${this.stats().donnees?.companyCount ?? '—'} entreprises`, icone: ICONES.ENTREPRISE, fond: 'var(--ac-pale)', encre: 'var(--ac-encre)' },
+    { chemin: '/administration/entreprises', titre: 'Entreprises partenaires', detail: this.nbEntreprisesEnAttente() > 0 ? `${this.nbEntreprisesEnAttente()} fiche${this.nbEntreprisesEnAttente() > 1 ? 's' : ''} à valider` : `${this.stats().donnees?.companyCount ?? '—'} entreprises`, icone: ICONES.ENTREPRISE, fond: 'var(--ac-pale)', encre: 'var(--ac-encre)' },
   ]);
 
   // --- Rapports --------------------------------------------------------------------------------
@@ -269,6 +274,7 @@ export class TableauDeBord implements OnInit {
     }
     this.chargerStats();
     this.chargerRepartitions();
+    this.chargerEntreprisesEnAttente();
     this.chargerComptes();
     this.chargerInsertion();
     this.chargerCompetences();
@@ -278,6 +284,14 @@ export class TableauDeBord implements OnInit {
   protected chargerRepartitions(): void {
     this.compter(this.parRole, Object.values(RoleName), (r) => this.utilisateurs.listUsers(r as RoleName, undefined, 0, 1));
     this.compter(this.parStatut, Object.values(UserStatus), (s) => this.utilisateurs.listUsers(undefined, s as UserStatus, 0, 1));
+  }
+
+  protected chargerEntreprisesEnAttente(): void {
+    this.entreprisesEnAttente.set(enChargement());
+    this.entreprises.searchCompanies(undefined, false, 0, 1).subscribe({
+      next: (r) => this.entreprisesEnAttente.set({ statut: 'ok', donnees: r.totalElements ?? r.content?.length ?? 0 }),
+      error: (e) => this.entreprisesEnAttente.set({ statut: 'erreur', message: messageErreur(e) }),
+    });
   }
 
   /** Lit toutes les pages de comptes (dans la limite de PAGES_COMPTES_MAX) pour dater les inscriptions. */
