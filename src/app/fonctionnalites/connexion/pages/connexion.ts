@@ -48,7 +48,8 @@ export class Connexion {
       },
       error: (e: ErreurApi) => {
         this.chargement.set(false);
-        this.compteNonActive.set(e.statut === 403);
+        // compte en attente de validation : renvoyer l'email de confirmation ne servirait à rien
+        this.compteNonActive.set(e.statut === 403 && e.code !== 'ACCOUNT_PENDING_APPROVAL');
         this.erreur.set(
           messageErreur(e, {
             401: 'Email ou mot de passe incorrect.',

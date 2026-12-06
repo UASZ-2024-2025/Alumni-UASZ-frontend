@@ -7,15 +7,18 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-
-
 import { Gender } from './gender';
 
-export interface UserUpdateRequest {
+
+export interface UserUpdateRequest { 
     lastName?: string;
     firstName?: string;
     email?: string;
     phone?: string;
-    gender?: Gender;
+    gender?: Gender | null;
     birthDate?: string;
 }
+export namespace UserUpdateRequest {
+}
+
+

@@ -18,9 +18,12 @@
           <app-champ libelle="Année de diplôme" formControlName="graduationYear" type="number" placeholder="Ex. 2023"
             [erreur]="formulaire.controls.graduationYear.touched && formulaire.controls.graduationYear.invalid ? 'Saisissez une année entre 2000 et 2100.' : null" />
           <app-champ libelle="Spécialité" formControlName="specialty" placeholder="Ex. Génie Logiciel" />
-          <app-champ libelle="Entreprise actuelle" formControlName="currentCompany" placeholder="Ex. Orange Sonatel" />
-          <app-champ libelle="Poste actuel" formControlName="currentPosition" placeholder="Ex. Ingénieur DevOps" />
         </div>
+        <p class="poste-actuel">
+          <strong>Poste actuel :</strong>
+          @if (posteActuel(); as e) { {{ e.position }} · {{ e.companyName }} }
+          @else { aucun. Cochez « C'est mon poste actuel » sur une expérience de votre parcours. }
+        </p>
         <app-champ libelle="Profil LinkedIn" formControlName="linkedinUrl" placeholder="https://www.linkedin.com/in/votre-profil"
             [erreur]="formulaire.controls.linkedinUrl.touched && formulaire.controls.linkedinUrl.invalid ? 'Saisissez une adresse commençant par http:// ou https://.' : null" />
         <div class="actions">
@@ -44,6 +47,15 @@
               <strong>{{ e.position }} · {{ e.companyName }}</strong>
               <p class="periode">{{ periode(e.startDate ?? '', e.isCurrent ? '' : (e.endDate ?? ''), 'Français') }}@if (e.isCurrent) { · poste actuel }</p>
               @if (e.description) { <p>{{ e.description }}</p> }
+              @if (e.id) {
+                <div class="actions-experience">
+                  <app-bouton variante="secondaire" (clic)="modifier(e)">Modifier</app-bouton>
+                  @if (e.isCurrent) {
+                    <app-bouton variante="secondaire" [chargement]="operation() === e.id" (clic)="terminer(e)">J'ai quitté ce poste</app-bouton>
+                  }
+                  <app-bouton variante="danger" [chargement]="operation() === e.id" (clic)="supprimer(e)">Supprimer</app-bouton>
+                </div>
+              }
             </li>
           }
         </ol>
@@ -54,9 +66,9 @@
     <form [formGroup]="experience" (ngSubmit)="ajouterExperience()" novalidate>
       <app-carte class="fiche">
 <div class="corps">
-        <h2>Ajouter une expérience</h2>
+        <h2>{{ edition() ? "Modifier l'expérience" : 'Ajouter une expérience' }}</h2>
         @if (erreurExperience()) { <app-alerte>{{ erreurExperience() }}</app-alerte> }
-        @if (succesExperience()) { <app-alerte type="succes">Expérience ajoutée.</app-alerte> }
+        @if (succesExperience(); as message) { <app-alerte type="succes">{{ message }}</app-alerte> }
         <div class="grille">
           <app-champ libelle="Poste" formControlName="position" placeholder="Ingénieur logiciel"
             [erreur]="experience.controls.position.touched && experience.controls.position.invalid ? 'Le poste est obligatoire.' : null" />
@@ -70,7 +82,10 @@
         @if (experience.errors?.['datesIncoherentes']) { <span class="invalide">La date de fin précède la date de début.</span> }
         <app-champ libelle="Description" type="textarea" formControlName="description" placeholder="Vos missions et réalisations" />
         <div class="actions">
-          <app-bouton type="submit" [chargement]="ajout()">{{ ajout() ? 'Ajout…' : "Ajouter l'expérience" }}</app-bouton>
+          <app-bouton type="submit" [chargement]="ajout()">
+            {{ ajout() ? 'Enregistrement…' : (edition() ? 'Enregistrer les modifications' : "Ajouter l'expérience") }}
+          </app-bouton>
+          @if (edition()) { <app-bouton variante="secondaire" (clic)="annulerEdition()">Annuler</app-bouton> }
         </div>
       </div>
 </app-carte>

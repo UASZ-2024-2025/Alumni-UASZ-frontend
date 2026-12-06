@@ -1,10 +1,10 @@
 .gitignore
-.openapi-generator-ignore
 README.md
 api.base.service.ts
 api.module.ts
 api/api.ts
 api/auth.service.ts
+api/internal.service.ts
 api/roles.service.ts
 api/users.service.ts
 configuration.ts
@@ -12,9 +12,11 @@ encoder.ts
 git_push.sh
 index.ts
 model/authResponse.ts
+model/changePasswordRequest.ts
 model/confirmEmailRequest.ts
 model/errorResponse.ts
 model/forgotPasswordRequest.ts
+model/gender.ts
 model/loginRequest.ts
 model/logoutRequest.ts
 model/messageResponse.ts
@@ -26,6 +28,8 @@ model/resetPasswordRequest.ts
 model/role.ts
 model/roleName.ts
 model/user.ts
+model/userCompanyLinkRequest.ts
+model/userCreateRequest.ts
 model/userPagedResponse.ts
 model/userStatus.ts
 model/userStatusUpdateRequest.ts

@@ -31,7 +31,11 @@ export function datesCoherentes(g: AbstractControl): ValidationErrors | null {
   imports: [ReactiveFormsModule, Alerte, Bouton, EntetePage, Carte, CaseACocher, Champ, EtatVide, Spinner],
   templateUrl: './profil-alumni.html',
   styleUrls: ['../../profil-etudiant/pages/profil-etudiant.scss', '../../annuaire/annuaire.scss'],
-  styles: `.page-pleine { max-width: 760px; } /* aligné à gauche comme les autres pages, sans le centrage de .page */`,
+  styles: `
+    .page-pleine { max-width: 760px; } /* aligné à gauche comme les autres pages, sans le centrage de .page */
+    .poste-actuel { margin: 0.5rem 0 1rem; color: var(--g8); }
+    .actions-experience { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  `,
 })
 export class ProfilAlumni implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -47,14 +51,18 @@ export class ProfilAlumni implements OnInit {
   protected readonly erreur = signal<string | null>(null);
   protected readonly erreurExperience = signal<string | null>(null);
   protected readonly succes = signal(false);
-  protected readonly succesExperience = signal(false);
+  protected readonly succesExperience = signal<string | null>(null);
+  /** Expérience en cours de modification (le formulaire du bas sert à l'ajout et à la modification). */
+  protected readonly edition = signal<WorkExperience | null>(null);
+  /** Expérience dont la fin ou la suppression est en cours d'envoi. */
+  protected readonly operation = signal<string | null>(null);
+  /** Le poste actuel découle du parcours : c'est l'expérience cochée « poste actuel » (ALUM-271). */
+  protected readonly posteActuel = computed(() => this.experiences().find((e) => e.isCurrent) ?? null);
   protected readonly periode = periode;
 
   protected readonly formulaire = this.fb.group({
     graduationYear: ['', [Validators.min(2000), Validators.max(2100)]],
     specialty: ['', Validators.maxLength(150)],
-    currentCompany: ['', Validators.maxLength(150)],
-    currentPosition: ['', Validators.maxLength(150)],
     linkedinUrl: ['', [Validators.maxLength(300), Validators.pattern(/^$|^https?:\/\/\S+$/i)]],
   });
 
@@ -88,8 +96,6 @@ export class ProfilAlumni implements OnInit {
         this.formulaire.patchValue({
           graduationYear: profil.graduationYear == null ? '' : String(profil.graduationYear),
           specialty: profil.specialty ?? '',
-          currentCompany: profil.currentCompany ?? '',
-          currentPosition: profil.currentPosition ?? '',
           linkedinUrl: profil.linkedinUrl ?? '',
         });
         this.experiences.set(trierExperiences(experiences.length ? experiences : (profil.experiences ?? [])));
@@ -115,8 +121,6 @@ export class ProfilAlumni implements OnInit {
       .updateAlumniProfile(this.id(), {
         graduationYear: v.graduationYear ? Number(v.graduationYear) : undefined,
         specialty: v.specialty.trim() || undefined,
-        currentCompany: v.currentCompany.trim() || undefined,
-        currentPosition: v.currentPosition.trim() || undefined,
         linkedinUrl: v.linkedinUrl.trim() || undefined,
       })
       .subscribe({
@@ -138,29 +142,110 @@ export class ProfilAlumni implements OnInit {
       return;
     }
     const v = this.experience.getRawValue();
+    const requete = {
+      companyName: v.companyName.trim(),
+      position: v.position.trim(),
+      startDate: v.startDate,
+      endDate: v.isCurrent || !v.endDate ? undefined : v.endDate,
+      isCurrent: v.isCurrent,
+      description: v.description.trim() || undefined,
+    };
+    const enEdition = this.edition();
     this.erreurExperience.set(null);
-    this.succesExperience.set(false);
+    this.succesExperience.set(null);
     this.ajout.set(true);
+    const envoi = enEdition?.id
+      ? this.api.updateAlumniExperience(this.id(), enEdition.id, requete)
+      : this.api.addAlumniExperience(this.id(), requete);
+    envoi.subscribe({
+      next: (e) => {
+        this.remplacer(e, enEdition?.id);
+        this.experience.reset();
+        this.edition.set(null);
+        this.ajout.set(false);
+        this.succesExperience.set(enEdition ? 'Expérience modifiée.' : 'Expérience ajoutée.');
+      },
+      error: (e) => {
+        this.ajout.set(false);
+        this.erreurExperience.set(messageErreur(e, { 400: "L'expérience est invalide : vérifiez les champs.", 403: 'Action non autorisée.', 404: 'Expérience introuvable.' }));
+      },
+    });
+  }
+
+  protected modifier(e: WorkExperience): void {
+    this.edition.set(e);
+    this.succesExperience.set(null);
+    this.erreurExperience.set(null);
+    this.experience.reset({
+      companyName: e.companyName ?? '',
+      position: e.position ?? '',
+      startDate: e.startDate ?? '',
+      endDate: e.endDate ?? '',
+      isCurrent: !!e.isCurrent,
+      description: e.description ?? '',
+    });
+  }
+
+  protected annulerEdition(): void {
+    this.edition.set(null);
+    this.experience.reset();
+  }
+
+  /** Fin du poste actuel : date de fin = aujourd'hui, le profil n'a plus de poste actuel. */
+  protected terminer(e: WorkExperience): void {
+    if (!e.id || !e.companyName || !e.position || !e.startDate) return;
+    this.operation.set(e.id);
+    this.erreurExperience.set(null);
     this.api
-      .addAlumniExperience(this.id(), {
-        companyName: v.companyName.trim(),
-        position: v.position.trim(),
-        startDate: v.startDate,
-        endDate: v.isCurrent || !v.endDate ? undefined : v.endDate,
-        isCurrent: v.isCurrent,
-        description: v.description.trim() || undefined,
+      .updateAlumniExperience(this.id(), e.id, {
+        companyName: e.companyName,
+        position: e.position,
+        startDate: e.startDate,
+        endDate: aujourdhui(),
+        isCurrent: false,
+        description: e.description,
       })
       .subscribe({
-        next: (e) => {
-          this.experiences.set(trierExperiences([...this.experiences(), e]));
-          this.experience.reset();
-          this.ajout.set(false);
-          this.succesExperience.set(true);
+        next: (maj) => {
+          this.remplacer(maj, e.id);
+          this.operation.set(null);
+          this.succesExperience.set('Poste terminé : il reste dans votre parcours.');
         },
-        error: (e) => {
-          this.ajout.set(false);
-          this.erreurExperience.set(messageErreur(e, { 400: "L'expérience est invalide : vérifiez les champs.", 403: 'Action non autorisée.' }));
+        error: (err) => {
+          this.operation.set(null);
+          this.erreurExperience.set(messageErreur(err, { 400: 'Impossible de terminer ce poste.', 403: 'Action non autorisée.' }));
         },
       });
   }
+
+  protected supprimer(e: WorkExperience): void {
+    if (!e.id) return;
+    const id = e.id;
+    this.operation.set(id);
+    this.erreurExperience.set(null);
+    this.api.deleteAlumniExperience(this.id(), id).subscribe({
+      next: () => {
+        this.experiences.set(this.experiences().filter((x) => x.id !== id));
+        if (this.edition()?.id === id) this.annulerEdition();
+        this.operation.set(null);
+        this.succesExperience.set('Expérience supprimée.');
+      },
+      error: (err) => {
+        this.operation.set(null);
+        this.erreurExperience.set(messageErreur(err, { 403: 'Action non autorisée.', 404: 'Expérience introuvable.' }));
+      },
+    });
+  }
+
+  /** Une seule expérience courante : le serveur décoche les autres, on fait de même à l'écran. */
+  private remplacer(e: WorkExperience, ancienId?: string): void {
+    let liste = this.experiences().filter((x) => x.id !== (ancienId ?? e.id));
+    if (e.isCurrent) liste = liste.map((x) => (x.isCurrent ? { ...x, isCurrent: false } : x));
+    this.experiences.set(trierExperiences([...liste, e]));
+  }
+}
+
+function aujourdhui(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }

@@ -13,6 +13,11 @@ export const FICHE_ENTREPRISE_ROUTES: Routes = [
         title: 'Ma fiche entreprise',
         loadComponent: () => import('./pages/ma-fiche-entreprise').then((m) => m.MaFicheEntreprise),
       },
+      {
+        path: 'recommandations',
+        title: 'Recommandations reçues',
+        loadComponent: () => import('./pages/recommandations-recues').then((m) => m.RecommandationsRecues),
+      },
     ],
   },
 ];

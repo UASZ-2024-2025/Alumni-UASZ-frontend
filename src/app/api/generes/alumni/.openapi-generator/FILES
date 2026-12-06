@@ -31,11 +31,13 @@ model/cvRequest.ts
 model/cvResponse.ts
 model/errorResponse.ts
 model/models.ts
+model/platformStats.ts
 model/profileProvisioningRequest.ts
 model/profileProvisioningResponse.ts
 model/promotion.ts
 model/promotionCreateRequest.ts
 model/provisionedProfileType.ts
+model/receivedRecommendation.ts
 model/recommendationRequest.ts
 model/recommendationResponse.ts
 model/studentPagedResponse.ts

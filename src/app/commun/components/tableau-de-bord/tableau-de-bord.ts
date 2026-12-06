@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, OnInit, signal, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -84,6 +84,7 @@ interface Comptes {
 @Component({
   selector: 'app-tableau-de-bord',
   imports: [
+    NgTemplateOutlet,
     DatePipe, FormsModule, RouterLink, Alerte, Badge, Bouton, Carte, Champ, EntetePage, EtatVide, GraphiqueAnneau, GraphiqueBarres,
     GraphiqueColonnes, Icone, Tableau, BandeauAccueil, CarteKpi, GraphiqueInscriptions, JaugeInsertion, Raccourcis, RepartitionStatuts,
   ],
@@ -268,7 +269,8 @@ export class TableauDeBord implements OnInit {
 
   ngOnInit(): void {
     if (!this.admin()) {
-      // Enseignant : écart de compétences uniquement (ALUM-268)
+      // Enseignant : rapport d'insertion (ALUM-271) et écart de compétences (ALUM-268)
+      this.chargerInsertion();
       this.chargerCompetences();
       return;
     }

@@ -3,6 +3,12 @@
   <app-bouton actions (clic)="ouvrirCreation()">Créer un utilisateur</app-bouton>
 </app-entete-page>
 
+<form class="filtres filtres--barre" (submit)="$event.preventDefault(); rechercher()">
+  <app-champ libelle="Rechercher" name="recherche" placeholder="Nom, prénom ou email"
+    [ngModel]="recherche()" (ngModelChange)="recherche.set($event ?? '')" />
+  <app-bouton type="submit" variante="secondaire">Rechercher</app-bouton>
+</form>
+
 <div class="filtres filtres--barre">
   <app-champ libelle="Rôle" type="select" [options]="optionsFiltreRole" name="role" [ngModel]="role() ?? ''" (ngModelChange)="filtrerRole($event)" />
   <app-onglets [onglets]="ongletsStatut" [actif]="statut() ?? ''" (actifChange)="filtrerStatut($event)" />

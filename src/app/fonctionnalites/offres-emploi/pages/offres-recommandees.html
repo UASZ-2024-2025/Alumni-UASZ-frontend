@@ -4,6 +4,8 @@
   }
 </app-entete-page>
 
+<p class="explication">{{ explication }}</p>
+
 <form class="filtres" (submit)="$event.preventDefault()">
   <app-champ libelle="Score minimum" type="select" name="scoreMin" [options]="optionsScore"
     [(ngModel)]="scoreMin" (ngModelChange)="charger()" />
@@ -37,6 +39,7 @@
                   </h2>
                   <p class="meta">{{ o.companyName || 'Entreprise non renseignée' }}</p>
                 </div>
+                @if (o.offerId && dejaPostule().has(o.offerId)) { <app-badge ton="ok">Déjà candidaté</app-badge> }
               </div>
               <app-barre-score [valeur]="o.matchScore ?? 0" libelle="Compatibilité" />
               <app-puces-competences libelle="Compétences que vous avez" [lectureSeule]="true"

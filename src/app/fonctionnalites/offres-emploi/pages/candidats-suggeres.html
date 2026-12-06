@@ -5,6 +5,8 @@
   <app-bouton actions variante="secondaire" [lien]="'/offres-emploi/mes-offres'">Retour à mes offres</app-bouton>
 </app-entete-page>
 
+<p class="explication">{{ explication }}</p>
+
 <form class="filtres" (submit)="$event.preventDefault()">
   <app-champ libelle="Score minimum" type="select" name="scoreMin" [options]="optionsScore"
     [(ngModel)]="scoreMin" (ngModelChange)="charger()" />
@@ -38,6 +40,10 @@
               <app-puces-competences libelle="Compétences en commun avec l'offre" [lectureSeule]="true"
                 [ngModel]="c.matchingSkills ?? []" [ngModelOptions]="{ standalone: true }"
                 texteVide="Aucune compétence en commun" />
+              @if (c.studentId) {
+                <app-proposer-offre [etudiantId]="c.studentId" [nomEtudiant]="c.studentName || 'cet étudiant'"
+                  [offreId]="offreId" variante="secondaire" />
+              }
             </div>
           </app-carte>
         </li>

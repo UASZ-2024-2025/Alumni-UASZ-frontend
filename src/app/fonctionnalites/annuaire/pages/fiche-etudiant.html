@@ -21,10 +21,13 @@
       }
     </div>
 
-    @if (estAlumni()) {
+    @if (estAlumni() || peutProposer()) {
       <section class="fiche">
-        <h2>Soutenir ce profil</h2>
-        <app-recommander [etudiantId]="p.id ?? ''" [nomEtudiant]="nom()" />
+        <h2>{{ estAlumni() ? 'Soutenir ce profil' : 'Proposer une opportunité' }}</h2>
+        @if (estAlumni()) { <app-recommander [etudiantId]="p.id ?? ''" [nomEtudiant]="nom()" /> }
+        @if (peutProposer()) {
+          <app-proposer-offre [etudiantId]="p.id ?? ''" [nomEtudiant]="nom()" [variante]="estAlumni() ? 'secondaire' : 'principal'" />
+        }
       </section>
     }
 

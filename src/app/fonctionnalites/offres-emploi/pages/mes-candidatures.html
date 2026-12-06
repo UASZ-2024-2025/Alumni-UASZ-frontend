@@ -23,8 +23,16 @@
         <app-tableau [colonnes]="colonnes" [lignes]="candidatures.elements()" legende="Mes candidatures">
           <ng-template #cellule let-c let-cle="cle">
             @switch (cle) {
-              @case ('offre') { <strong>{{ c.offerTitle || '—' }}</strong> }
+              @case ('offre') {
+                @if (c.offerId) { <a [routerLink]="['/offres-emploi', c.offerId]"><strong>{{ c.offerTitle || 'Offre' }}</strong></a> }
+                @else { <strong>{{ c.offerTitle || '—' }}</strong> }
+              }
               @case ('date') { {{ c.createdAt ? (c.createdAt | date: 'dd/MM/yyyy') : '—' }} }
+              @case ('actions') {
+                @if (retirable(c.status)) {
+                  <app-bouton variante="discret" [chargement]="retrait() === c.id" (clic)="retirer(c)">Retirer</app-bouton>
+                }
+              }
               @default { <app-badge [ton]="tonCandidature(c.status)">{{ libelleCandidature(c.status) }}</app-badge> }
             }
           </ng-template>

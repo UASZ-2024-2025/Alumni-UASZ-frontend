@@ -118,11 +118,19 @@ export const MISE_EN_PAGE_CV = { largeur: 210, hauteur: 297, colonneGauche: 64, 
 
 /** Initiales affichées en tête de la colonne gauche. */
 export function initialesCv(d: Pick<DonneesCv, 'prenom' | 'nom'>): string {
-  return [d.prenom, d.nom].map((v) => v.trim().charAt(0).toUpperCase()).join('') || 'CV';
+  // lettres seulement : un prénom saisi « (Awa) » ou « 1Awa » ne donne pas « ( » ni « 1 » (ALUM-271)
+  return [d.prenom, d.nom].map((v) => (v.match(/\p{L}/u)?.[0] ?? '').toLocaleUpperCase('fr')).join('') || 'CV';
 }
 
 export function titresSections(langue: string): TitresSections {
   return TITRES_SECTIONS[langue] ?? TITRES_SECTIONS['Français'];
+}
+
+/** Accord selon le genre du compte ; forme inclusive s'il n'est pas renseigné (ALUM-271). */
+export function titreEtudiant(utilisateur: User | null): string {
+  if (utilisateur?.gender === 'FEMALE') return 'Étudiante';
+  if (utilisateur?.gender === 'MALE') return 'Étudiant';
+  return 'Étudiant(e)';
 }
 
 /** CV vide pré-rempli avec ce que l'on sait déjà de l'étudiant (profil et compte). */
@@ -133,7 +141,7 @@ export function cvInitial(utilisateur: User | null, profil: StudentProfile | nul
     email: profil?.email ?? utilisateur?.email ?? '',
     telephone: utilisateur?.phone ?? '',
     specialite: profil?.specialty ?? '',
-    titre: profil?.specialty ? `Étudiant en ${profil.specialty}` : '',
+    titre: profil?.specialty ? `${titreEtudiant(utilisateur)} en ${profil.specialty}` : '',
     langue: 'Français',
     modele: MODELE_PAR_DEFAUT,
     resume: profil?.bio ?? '',

@@ -1,7 +1,13 @@
 export * from './applications.service';
 import { ApplicationsService } from './applications.service';
+export * from './companyHome.service';
+import { CompanyHomeService } from './companyHome.service';
+export * from './internal.service';
+import { InternalService } from './internal.service';
 export * from './offers.service';
 import { OffersService } from './offers.service';
 export * from './proposals.service';
 import { ProposalsService } from './proposals.service';
-export const APIS = [ApplicationsService, OffersService, ProposalsService];
+export * from './studentHome.service';
+import { StudentHomeService } from './studentHome.service';
+export const APIS = [ApplicationsService, CompanyHomeService, InternalService, OffersService, ProposalsService, StudentHomeService];

@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { ApplicationsService } from '../../../api/generes/offres-emploi/api/applications.service';
@@ -15,10 +16,10 @@ const enAttente: Proposal = { id: 'p1', offerTitle: 'Dev Angular', recruiterName
 const expiree: Proposal = { id: 'p2', offerTitle: 'Stage data', recruiterName: 'Awa Diop', status: 'EXPIRED', createdAt: '2026-11-05T09:00:00Z' };
 
 describe('MesCandidatures', () => {
-  let candidaturesApi: { listMyApplications: ReturnType<typeof vi.fn> };
+  let candidaturesApi: { listMyApplications: ReturnType<typeof vi.fn>; withdrawApplication: ReturnType<typeof vi.fn> };
   let propositionsApi: { listProposals: ReturnType<typeof vi.fn>; updateProposalStatus: ReturnType<typeof vi.fn> };
   let confirmation: { demander: ReturnType<typeof vi.fn> };
-  let toast: { succes: ReturnType<typeof vi.fn> };
+  let toast: { succes: ReturnType<typeof vi.fn>; erreur: ReturnType<typeof vi.fn> };
   let fixture: ComponentFixture<MesCandidatures>;
   let el: HTMLElement;
 
@@ -34,15 +35,19 @@ describe('MesCandidatures', () => {
   };
 
   beforeEach(() => {
-    candidaturesApi = { listMyApplications: vi.fn(() => of({ content: [candidature], totalElements: 1 })) };
+    candidaturesApi = {
+      listMyApplications: vi.fn(() => of({ content: [candidature], totalElements: 1 })),
+      withdrawApplication: vi.fn(() => of(undefined)),
+    };
     propositionsApi = {
       listProposals: vi.fn(() => of([expiree, enAttente])),
       updateProposalStatus: vi.fn((id: string, { status }: { status: string }) => of({ ...enAttente, status })),
     };
     confirmation = { demander: vi.fn(() => Promise.resolve(true)) };
-    toast = { succes: vi.fn() };
+    toast = { succes: vi.fn(), erreur: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         { provide: ApplicationsService, useValue: candidaturesApi },
         { provide: ProposalsService, useValue: propositionsApi },
         { provide: ConfirmationService, useValue: confirmation },
@@ -70,6 +75,14 @@ describe('MesCandidatures', () => {
     expect(candidaturesApi.listMyApplications).toHaveBeenLastCalledWith('etu-1', 'ACCEPTED', 0, 10);
   });
 
+  it('retire une candidature non décidée après confirmation (ALUM-271)', async () => {
+    [...el.querySelectorAll<HTMLButtonElement>('tbody button')].find((b) => b.textContent?.includes('Retirer'))!.click();
+    await attendre();
+    expect(confirmation.demander).toHaveBeenCalledWith(expect.objectContaining({ danger: true }));
+    expect(candidaturesApi.withdrawApplication).toHaveBeenCalledWith(candidature.id);
+    expect(toast.succes).toHaveBeenCalledWith('Candidature à « Stage Java » retirée.');
+  });
+
   it("indique dans l'onglet le nombre de propositions en attente", () => {
     expect(el.querySelectorAll('[role="tab"]')[1].textContent).toContain('Propositions reçues (1)');
   });
@@ -86,7 +99,9 @@ describe('MesCandidatures', () => {
     bouton('Accepter').click();
     await attendre();
     expect(propositionsApi.updateProposalStatus).toHaveBeenCalledWith('p1', { status: 'ACCEPTED' });
-    expect(toast.succes).toHaveBeenCalledWith('Proposition « Dev Angular » acceptée.');
+    expect(toast.succes).toHaveBeenCalledWith('Proposition « Dev Angular » acceptée : votre candidature a été envoyée.');
+    // la candidature créée par l'acceptation apparaît dans le suivi (ALUM-271)
+    expect(candidaturesApi.listMyApplications).toHaveBeenCalledTimes(2);
     expect(el.textContent).toContain('Acceptée');
     expect(el.querySelector('.proposition .actions')).toBeNull();
   });

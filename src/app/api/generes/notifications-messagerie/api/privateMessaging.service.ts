@@ -383,7 +383,7 @@ export class PrivateMessagingService extends BaseService {
 
     /**
      * Envoyer un message privé à un utilisateur
-     * Texte, sticker ou pièce jointe (voir &#x60;SendMessageRequest&#x60;). 503 &#x60;ATTACHMENTS_DISABLED&#x60; pour une pièce jointe quand le stockage n\&#39;est pas configuré. 
+     * Texte, sticker ou pièce jointe (voir &#x60;SendMessageRequest&#x60;). 503 &#x60;ATTACHMENTS_DISABLED&#x60; pour une pièce jointe quand le stockage n\&#39;est pas configuré. 404 &#x60;RECIPIENT_NOT_FOUND&#x60; si le destinataire n\&#39;a pas de compte (vérifié auprès de user-service ; si user-service ne répond pas, le message part quand même). Le destinataire reçoit une notification &#x60;MESSAGE_RECEIVED&#x60; pour le premier message non lu d\&#39;une conversation. 
      * @endpoint post /messages/conversations/{recipientId}
      * @param recipientId 
      * @param sendMessageRequest 

@@ -31,3 +31,4 @@ export * from './privateMessagePagedResponse';
 export * from './sendMessageRequest';
 export * from './sendNotificationRequest';
 export * from './unreadCountResponse';
+export * from './userUnreadCounts';

@@ -7,11 +7,12 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { Gender } from './gender';
 import { RoleName } from './roleName';
+import { Gender } from './gender';
 import { UserStatus } from './userStatus';
 
-export interface User {
+
+export interface User { 
     id?: string;
     lastName?: string;
     firstName?: string;
@@ -19,11 +20,15 @@ export interface User {
     role?: RoleName;
     status?: UserStatus;
     createdAt?: string;
-    phone?: string;
-    gender?: Gender;
-    birthDate?: string;
+    phone?: string | null;
+    gender?: Gender | null;
+    birthDate?: string | null;
     /**
-     * Fiche entreprise rattachée au compte (comptes ENTREPRISE uniquement). Absent tant que le compte n'est pas rattaché. Également présent dans le jeton d'accès (claim `companyId`).
+     * Fiche entreprise rattachée au compte (comptes ENTREPRISE uniquement). Null tant que le compte n\'est pas rattaché. Également présent dans le jeton d\'accès (claim `companyId`). 
      */
-    companyId?: string;
+    companyId?: string | null;
 }
+export namespace User {
+}
+
+

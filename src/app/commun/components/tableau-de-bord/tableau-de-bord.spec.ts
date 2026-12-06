@@ -228,15 +228,15 @@ describe('TableauDeBord', () => {
     expect(el.querySelector('app-bandeau-accueil')).toBeNull();
   });
 
-  it("pour l'enseignant : affiche uniquement l'écart de compétences sans appeler les API administrateur", () => {
+  it("pour l'enseignant : rapport d'insertion et écart de compétences, sans les API administrateur (ALUM-271)", () => {
     const { el } = monter({ admin: false });
     expect(el.querySelector('h1')!.textContent).toBe('Statistiques');
     expect(el.textContent).toContain('Écart de compétences');
     expect(el.textContent).toContain('Angular');
-    expect(el.textContent).not.toContain("Rapport d'insertion");
+    expect(el.textContent).toContain("Rapport d'insertion");
     expect(el.querySelector('app-carte-kpi')).toBeNull();
     expect(dashboard.getDashboardStats).not.toHaveBeenCalled();
-    expect(rapports.getInsertionReport).not.toHaveBeenCalled();
+    expect(rapports.getInsertionReport).toHaveBeenCalledTimes(1);
     expect(rapports.getSkillsGapReport).toHaveBeenCalledTimes(1);
     expect(utilisateurs.listUsers).not.toHaveBeenCalled();
   });

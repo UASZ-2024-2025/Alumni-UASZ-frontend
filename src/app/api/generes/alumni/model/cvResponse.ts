@@ -28,7 +28,7 @@ export interface CvResponse {
      */
     fileUrl?: string;
     /**
-     * Vrai si l\'étudiant a une photo que l\'appelant peut lire (lui-même ou un administrateur) ; elle se lit avec `GET /students/{id}/cv/photo`. 
+     * Vrai si l\'étudiant a une photo que l\'appelant peut lire (mêmes lecteurs que le CV) ; elle se lit avec `GET /students/{id}/cv/photo`. 
      */
     hasPhoto?: boolean;
 }

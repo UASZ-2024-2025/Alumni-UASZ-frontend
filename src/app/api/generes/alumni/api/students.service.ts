@@ -109,6 +109,7 @@ export class StudentsService extends BaseService {
 
     /**
      * Télécharger le CV d\&#39;un étudiant en PDF
+     * Mêmes lecteurs que &#x60;GET /students/{id}/cv&#x60;. Le PDF reprend l\&#39;e-mail et, s\&#39;il est renseigné, le téléphone du compte de l\&#39;étudiant. 
      * @endpoint get /students/{id}/cv/pdf
      * @param id 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -158,6 +159,7 @@ export class StudentsService extends BaseService {
 
     /**
      * Obtenir le profil détaillé d\&#39;un étudiant
+     * Un compte ENTREPRISE n\&#39;y accède qu\&#39;une fois sa fiche validée par l\&#39;administration (&#x60;isPartner&#x60;) : 403 sinon. 
      * @endpoint get /students/{id}
      * @param id 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -217,6 +219,7 @@ export class StudentsService extends BaseService {
 
     /**
      * Obtenir le CV détaillé d\&#39;un étudiant
+     * Lecture réservée à l\&#39;étudiant concerné, à l\&#39;administrateur, aux enseignants, aux Alumni et aux entreprises dont la fiche est validée (&#x60;isPartner&#x60;) : 403 pour les autres (autres étudiants, entreprise non validée). 
      * @endpoint get /students/{id}/cv
      * @param id 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -276,7 +279,7 @@ export class StudentsService extends BaseService {
 
     /**
      * Obtenir la photo du CV d\&#39;un étudiant
-     * Renvoie l\&#39;image (JPEG ou PNG) telle qu\&#39;elle a été envoyée. Réservé à l\&#39;étudiant concerné et à l\&#39;administrateur (403 pour les autres rôles). &#x60;id&#x60; est l\&#39;identifiant du profil étudiant ou celui de son compte. 404 &#x60;PHOTO_NOT_FOUND&#x60; si l\&#39;étudiant n\&#39;a pas de photo. 
+     * Renvoie l\&#39;image (JPEG ou PNG) telle qu\&#39;elle a été envoyée. Mêmes lecteurs que le CV : l\&#39;étudiant concerné, l\&#39;administrateur, les enseignants, les Alumni et les entreprises validées (403 pour les autres). &#x60;id&#x60; est l\&#39;identifiant du profil étudiant ou celui de son compte. 404 &#x60;PHOTO_NOT_FOUND&#x60; si l\&#39;étudiant n\&#39;a pas de photo. 
      * @endpoint get /students/{id}/cv/photo
      * @param id 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -327,7 +330,7 @@ export class StudentsService extends BaseService {
 
     /**
      * Recherche et liste des étudiants
-     * Permet de rechercher des étudiants par spécialité, année de promotion, compétences ou disponibilité.
+     * Permet de rechercher des étudiants par spécialité, année de promotion, compétences ou disponibilité. Un compte ENTREPRISE n\&#39;y accède qu\&#39;une fois sa fiche validée par l\&#39;administration (&#x60;isPartner&#x60;) : 403 sinon. 
      * @endpoint get /students
      * @param query Terme de recherche (nom, prénom, compétences)
      * @param specialty Filtrer par spécialité (ex. Génie Logiciel)
@@ -446,6 +449,7 @@ export class StudentsService extends BaseService {
 
     /**
      * Créer ou mettre à jour le CV d\&#39;un étudiant
+     * Réservé à l\&#39;étudiant concerné et à l\&#39;administrateur. &#x60;template&#x60; : MODERN_BLUE, UASZ_VERT ou CLASSIC ; &#x60;language&#x60; : Français ou Anglais (400 sinon). Une expérience renseignée doit avoir une entreprise et un poste, et ne peut pas commencer dans le futur (400). 
      * @endpoint put /students/{id}/cv
      * @param id 
      * @param cvRequest 

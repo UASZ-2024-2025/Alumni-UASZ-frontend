@@ -25,3 +25,6 @@ blockquote { margin: 0; padding: .6rem .9rem; border-left: 3px solid var(--g7); 
   h1 { font-size: 1.625rem; }
   .actions app-bouton { flex: 1 1 0; }
 }
+
+/* Explication du score de compatibilité (ALUM-271) */
+.explication { color: var(--mu); margin: 0 0 1rem; max-width: 70ch; }

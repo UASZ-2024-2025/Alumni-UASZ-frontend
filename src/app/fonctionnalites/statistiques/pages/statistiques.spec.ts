@@ -50,16 +50,16 @@ describe('Statistiques', () => {
     expect(users.listUsers).toHaveBeenCalled();
   });
 
-  it("affiche uniquement le rapport d'écart de compétences à l'enseignant", () => {
+  it("affiche à l'enseignant le rapport d'insertion et l'écart de compétences (ALUM-271)", () => {
     const el = monter(false);
     expect(el.querySelector('h1')!.textContent).toBe('Statistiques');
     expect(el.textContent).toContain('Écart de compétences');
     expect(el.textContent).toContain('Java');
-    expect(el.textContent).not.toContain("Rapport d'insertion");
+    expect(el.textContent).toContain("Rapport d'insertion");
     expect(el.textContent).not.toContain('Statistiques bientôt disponibles');
     expect(rapports.getSkillsGapReport).toHaveBeenCalledTimes(1);
     expect(dashboard.getDashboardStats).not.toHaveBeenCalled();
-    expect(rapports.getInsertionReport).not.toHaveBeenCalled();
+    expect(rapports.getInsertionReport).toHaveBeenCalledTimes(1);
     expect(users.listUsers).not.toHaveBeenCalled();
   });
 });

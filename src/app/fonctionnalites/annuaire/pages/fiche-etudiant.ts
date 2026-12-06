@@ -19,11 +19,12 @@ import { ApercuCv } from '../../profil-etudiant/composants/apercu-cv';
 import { cvInitial, depuisCvEnregistre, DonneesCv, formaterDate, LIBELLES_DISPONIBILITE } from '../../profil-etudiant/modeles/cv.modele';
 import { CvPdfService } from '../../profil-etudiant/services/cv-pdf.service';
 import { Recommander } from '../composants/recommander';
+import { ProposerOffre } from '../../offres-emploi/composants/proposer-offre';
 import { nomComplet } from '../modeles/cartes';
 
 @Component({
   selector: 'app-fiche-etudiant',
-  imports: [RouterLink, Alerte, ApercuCv, Recommander, Avatar, Badge, Bouton, PucesCompetences, Spinner, FormsModule],
+  imports: [RouterLink, Alerte, ApercuCv, Recommander, ProposerOffre, Avatar, Badge, Bouton, PucesCompetences, Spinner, FormsModule],
   templateUrl: './fiche-etudiant.html',
   styleUrls: ['../../profil-etudiant/pages/profil-etudiant.scss', '../annuaire.scss'],
 })
@@ -47,9 +48,17 @@ export class FicheEtudiant implements OnInit {
   protected readonly nom = computed(() => (this.profil() ? nomComplet(this.profil()!) : ''));
   protected readonly estProprietaire = computed(() => this.auth.utilisateur()?.id === this.profil()?.userId);
   protected readonly estAlumni = computed(() => this.auth.role() === 'ALUMNI');
-  /** Même règle que le backend : propriétaire, Alumni, enseignant ou administrateur. */
+  /**
+   * Lecteurs du CV : propriétaire, Alumni, enseignant, administrateur, et entreprise dont la fiche est validée
+   * (le serveur vérifie la validation et répond 403 sinon, ALUM-271).
+   */
   protected readonly peutVoirCv = computed(
-    () => this.estProprietaire() || ['ALUMNI', 'ENSEIGNANT', 'ADMINISTRATEUR'].includes(this.auth.role() ?? ''),
+    () =>
+      this.estProprietaire() || ['ALUMNI', 'ENSEIGNANT', 'ADMINISTRATEUR', 'ENTREPRISE'].includes(this.auth.role() ?? ''),
+  );
+  /** Proposer une offre (ALUM-271) : entreprise, Alumni ou administrateur, jamais sur sa propre fiche. */
+  protected readonly peutProposer = computed(
+    () => !this.estProprietaire() && ['ALUMNI', 'ENTREPRISE', 'ADMINISTRATEUR'].includes(this.auth.role() ?? ''),
   );
   protected readonly donneesCv = computed<DonneesCv | null>(() => {
     const p = this.profil();
@@ -78,7 +87,15 @@ export class FicheEtudiant implements OnInit {
             tap(() => this.chargerCv(id)),
             catchError((e) => {
               this.profil.set(null);
-              this.erreur.set(messageErreur(e, { 404: 'Étudiant introuvable.', 403: 'Accès refusé.' }));
+              this.erreur.set(
+                messageErreur(e, {
+                  404: 'Étudiant introuvable.',
+                  // entreprise non validée : l'annuaire des étudiants s'ouvre après validation (ALUM-271)
+                  403: this.auth.role() === 'ENTREPRISE'
+                    ? 'Les profils étudiants sont visibles une fois votre entreprise validée par un administrateur.'
+                    : 'Accès refusé.',
+                }),
+              );
               this.chargement.set(false);
               return of(null);
             }),
@@ -95,7 +112,15 @@ export class FicheEtudiant implements OnInit {
       next: (cv) => this.cv.set(cv),
       error: (e) => {
         // 404 = pas encore de CV : ce n'est pas une erreur à afficher en rouge.
-        if (!(e instanceof ErreurApi && e.statut === 404)) this.erreurCv.set(messageErreur(e, { 403: 'Accès au CV refusé.' }));
+        if (!(e instanceof ErreurApi && e.statut === 404)) {
+          this.erreurCv.set(
+            messageErreur(e, {
+              403: this.auth.role() === 'ENTREPRISE'
+                ? 'Le CV est visible une fois votre entreprise validée par un administrateur.'
+                : 'Accès au CV refusé.',
+            }),
+          );
+        }
       },
     });
   }
