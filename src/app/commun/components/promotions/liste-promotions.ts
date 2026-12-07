@@ -4,6 +4,7 @@ import { PromotionsService } from '../../../api/generes/alumni/api/promotions.se
 import { Promotion } from '../../../api/generes/alumni/model/promotion';
 import { StudentProfile } from '../../../api/generes/alumni/model/studentProfile';
 import { ErreurApi } from '../../modeles/erreur-api.model';
+import { ConfirmationService } from '../../services/confirmation.service';
 import { ToastService } from '../../services/toast.service';
 import { messageErreur } from '../../utilitaires/messages-erreur';
 import { Alerte } from '../alerte/alerte';
@@ -27,6 +28,7 @@ export class ListePromotions {
   private readonly api = inject(PromotionsService);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly toast = inject(ToastService);
+  private readonly confirmation = inject(ConfirmationService);
 
   /** En mode lecture seule (espace enseignant), la création est masquée ; seule la consultation des promotions et de leurs diplômés reste active. */
   readonly lectureSeule = input(false);
@@ -42,6 +44,9 @@ export class ListePromotions {
   protected readonly erreur = signal<string | null>(null);
   protected readonly formulaireOuvert = signal(false);
   protected readonly envoi = signal(false);
+  /** Promotion modifiée dans la modale (ALUM-271) ; null pour une création. */
+  protected readonly enEdition = signal<Promotion | null>(null);
+  protected readonly suppression = signal<string | null>(null);
 
   protected readonly consultee = signal<Promotion | null>(null);
   protected readonly diplomes = signal<StudentProfile[]>([]);
@@ -87,13 +92,47 @@ export class ListePromotions {
 
   protected ajouter(): void {
     this.erreur.set(null);
+    this.enEdition.set(null);
     this.formulaire.reset();
+    this.formulaireOuvert.set(true);
+  }
+
+  protected modifier(p: Promotion): void {
+    this.erreur.set(null);
+    this.enEdition.set(p);
+    this.formulaire.reset({ academicYear: p.academicYear ?? null, specialty: p.specialty ?? '' });
     this.formulaireOuvert.set(true);
   }
 
   protected annuler(): void {
     this.formulaireOuvert.set(false);
+    this.enEdition.set(null);
     this.formulaire.reset();
+  }
+
+  protected async supprimer(p: Promotion): Promise<void> {
+    if (!p.id) return;
+    const nom = `${p.academicYear} · ${p.specialty}`;
+    const ok = await this.confirmation.demander({
+      titre: 'Supprimer la promotion',
+      message: `Supprimer la promotion ${nom} ? Les profils des diplômés ne sont pas modifiés.`,
+      libelleConfirmer: 'Supprimer',
+      danger: true,
+    });
+    if (!ok) return;
+    const id = p.id;
+    this.suppression.set(id);
+    this.api.deletePromotion(id).subscribe({
+      next: () => {
+        this.suppression.set(null);
+        this.promotions.update((l) => l.filter((x) => x.id !== id));
+        this.toast.succes(`Promotion ${nom} supprimée.`);
+      },
+      error: (e) => {
+        this.suppression.set(null);
+        this.erreur.set(this.formaterErreur(e, { 404: "Cette promotion n'existe plus." }));
+      },
+    });
   }
 
   protected enregistrer(): void {
@@ -104,10 +143,13 @@ export class ListePromotions {
     const { academicYear, specialty } = this.formulaire.getRawValue();
     this.envoi.set(true);
     this.erreur.set(null);
-    this.api.createPromotion({ academicYear: Number(academicYear), specialty: specialty.trim() }).subscribe({
+    const requete = { academicYear: Number(academicYear), specialty: specialty.trim() };
+    const edition = this.enEdition();
+    const envoi = edition?.id ? this.api.updatePromotion(edition.id, requete) : this.api.createPromotion(requete);
+    envoi.subscribe({
       next: (p) => {
         this.envoi.set(false);
-        this.toast.succes(`Promotion ${p.academicYear} · ${p.specialty} créée.`);
+        this.toast.succes(`Promotion ${p.academicYear} · ${p.specialty} ${edition ? 'modifiée' : 'créée'}.`);
         this.annuler();
         this.charger();
       },

@@ -1,5 +1,5 @@
 <div class="puces">
-  <label [attr.for]="id">{{ libelle() }}</label>
+  <label [attr.for]="id">{{ libelle() }}@if (requis()) { <span aria-hidden="true"> *</span> }</label>
   <ul>
     @for (c of valeur(); track c) {
       <li>

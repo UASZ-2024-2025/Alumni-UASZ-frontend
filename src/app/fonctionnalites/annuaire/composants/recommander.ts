@@ -68,7 +68,8 @@ export class Recommander {
     this.erreur.set(null);
     this.ouvert.set(true);
     if (this.entreprises().length === 0) {
-      this.entreprisesApi.searchCompanies(undefined, undefined, 0, 100).subscribe({
+      // seules les entreprises validées reçoivent des recommandations (ALUM-271)
+      this.entreprisesApi.searchCompanies(undefined, true, 0, 100).subscribe({
         next: (r) => this.entreprises.set(r.content ?? []),
         error: (e) => this.erreur.set(messageErreur(e)),
       });

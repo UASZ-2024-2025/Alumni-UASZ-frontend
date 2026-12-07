@@ -22,7 +22,8 @@ const motsDePasseIdentiques: ValidatorFn = (g) =>
       @if (emailInscrit(); as email) {
         <section class="carte">
           <h1>Vérifiez votre email</h1>
-          <app-alerte type="succes">Votre compte est créé. Un email de confirmation a été envoyé à {{ email }}.</app-alerte>
+          <app-alerte type="succes">Demande enregistrée. Si l'adresse {{ email }} peut être inscrite, un email de confirmation vient d'y être envoyé.
+            Si elle a déjà un compte, l'email vous l'indique.</app-alerte>
           <p class="lien">Pas reçu ?
             <a routerLink="/renvoi-confirmation" [queryParams]="{ email }">Renvoyer l'email</a></p>
           <p class="lien"><a routerLink="/connexion">Retour à la connexion</a></p>
@@ -100,7 +101,6 @@ export class Inscription {
         this.erreur.set(
           messageErreur(e, {
             400: 'Certaines informations sont invalides. Vérifiez les champs.',
-            409: 'Cette adresse email est déjà utilisée. Connectez-vous ou réinitialisez votre mot de passe.',
             422: 'Le mot de passe ne respecte pas la politique de sécurité.',
           }),
         );

@@ -27,11 +27,11 @@ export interface DashboardStats {
      */
     insertionRate?: number;
     /**
-     * Nombre total de stages publiés
+     * Nombre de stages ouverts (statut OPEN, date limite non dépassée)
      */
     internshipCount?: number;
     /**
-     * Nombre total d\'offres d\'emploi publiées
+     * Nombre d\'offres d\'emploi ouvertes (statut OPEN, date limite non dépassée)
      */
     jobOfferCount?: number;
     updatedAt?: string;

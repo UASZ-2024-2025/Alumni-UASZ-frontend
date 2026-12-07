@@ -61,6 +61,8 @@ export interface DonneesCv {
   nom: string;
   email: string;
   telephone: string;
+  /** Afficher le téléphone du compte sur le CV (aperçu et PDF) ; vrai par défaut (ALUM-271). */
+  afficherTelephone: boolean;
   specialite: string;
   titre: string;
   langue: string;
@@ -118,11 +120,19 @@ export const MISE_EN_PAGE_CV = { largeur: 210, hauteur: 297, colonneGauche: 64, 
 
 /** Initiales affichées en tête de la colonne gauche. */
 export function initialesCv(d: Pick<DonneesCv, 'prenom' | 'nom'>): string {
-  return [d.prenom, d.nom].map((v) => v.trim().charAt(0).toUpperCase()).join('') || 'CV';
+  // lettres seulement : un prénom saisi « (Awa) » ou « 1Awa » ne donne pas « ( » ni « 1 » (ALUM-271)
+  return [d.prenom, d.nom].map((v) => (v.match(/\p{L}/u)?.[0] ?? '').toLocaleUpperCase('fr')).join('') || 'CV';
 }
 
 export function titresSections(langue: string): TitresSections {
   return TITRES_SECTIONS[langue] ?? TITRES_SECTIONS['Français'];
+}
+
+/** Accord selon le genre du compte ; forme inclusive s'il n'est pas renseigné (ALUM-271). */
+export function titreEtudiant(utilisateur: User | null): string {
+  if (utilisateur?.gender === 'FEMALE') return 'Étudiante';
+  if (utilisateur?.gender === 'MALE') return 'Étudiant';
+  return 'Étudiant(e)';
 }
 
 /** CV vide pré-rempli avec ce que l'on sait déjà de l'étudiant (profil et compte). */
@@ -132,8 +142,9 @@ export function cvInitial(utilisateur: User | null, profil: StudentProfile | nul
     nom: profil?.lastName ?? utilisateur?.lastName ?? '',
     email: profil?.email ?? utilisateur?.email ?? '',
     telephone: utilisateur?.phone ?? '',
+    afficherTelephone: true,
     specialite: profil?.specialty ?? '',
-    titre: profil?.specialty ? `Étudiant en ${profil.specialty}` : '',
+    titre: profil?.specialty ? `${titreEtudiant(utilisateur)} en ${profil.specialty}` : '',
     langue: 'Français',
     modele: MODELE_PAR_DEFAUT,
     resume: profil?.bio ?? '',
@@ -151,6 +162,7 @@ export function depuisCvEnregistre(cv: CvResponse, base: DonneesCv): DonneesCv {
   return {
     ...base,
     titre: cv.title ?? base.titre,
+    afficherTelephone: cv.showPhone ?? true,
     langue: cv.language ?? base.langue,
     modele: modeleCv(cv.template ?? base.modele).code,
     resume: cv.summary ?? '',
@@ -194,6 +206,7 @@ export function versRequeteCv(brut: DonneesCv) {
     title: d.titre.trim(),
     template: d.modele,
     language: d.langue,
+    showPhone: d.afficherTelephone,
     summary: vide(d.resume),
     skills: d.competences,
     experiences: d.experiences
@@ -251,4 +264,9 @@ export function nomFichierPdf(d: DonneesCv): string {
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^A-Za-z0-9]+/g, '_');
   return `${base || 'CV'}.pdf`;
+}
+
+/** Moyens de contact affichés sur le CV : le téléphone seulement si l'étudiant le montre (ALUM-271). */
+export function contactsCv(d: Pick<DonneesCv, 'email' | 'telephone' | 'afficherTelephone'>): string[] {
+  return [d.email, d.afficherTelephone ? d.telephone : ''].filter(Boolean);
 }

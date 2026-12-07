@@ -26,7 +26,7 @@ const offre: JobOffer = {
 
 describe('DetailOffre', () => {
   let api: { getOfferById: ReturnType<typeof vi.fn> };
-  let candidaturesApi: { submitApplication: ReturnType<typeof vi.fn> };
+  let candidaturesApi: { submitApplication: ReturnType<typeof vi.fn>; listMyApplications: ReturnType<typeof vi.fn> };
   let toast: { succes: ReturnType<typeof vi.fn> };
   let role: string;
   let el: HTMLElement;
@@ -52,7 +52,10 @@ describe('DetailOffre', () => {
 
   beforeEach(() => {
     api = { getOfferById: vi.fn(() => of(offre)) };
-    candidaturesApi = { submitApplication: vi.fn(() => of({ id: 'a1', status: 'SUBMITTED' })) };
+    candidaturesApi = {
+      submitApplication: vi.fn(() => of({ id: 'a1', status: 'SUBMITTED' })),
+      listMyApplications: vi.fn(() => of({ content: [] })),
+    };
     toast = { succes: vi.fn() };
     role = 'ETUDIANT';
   });
@@ -85,6 +88,14 @@ describe('DetailOffre', () => {
   it('affiche le bouton Postuler à un étudiant sur une offre ouverte (ALUM-204)', () => {
     creer();
     expect(boutonPostuler()).toBeDefined();
+  });
+
+  it("remplace Postuler par le suivi quand l'étudiant a déjà postulé (ALUM-271)", () => {
+    candidaturesApi.listMyApplications.mockReturnValue(of({ content: [{ id: 'a1', offerId: 'o1' }] }));
+    creer();
+    expect(candidaturesApi.listMyApplications).toHaveBeenCalledWith('etu-1', undefined, 0, 100);
+    expect(boutonPostuler()).toBeUndefined();
+    expect(el.textContent).toContain('Mes candidatures');
   });
 
   it("n'affiche pas le bouton Postuler aux autres rôles", () => {

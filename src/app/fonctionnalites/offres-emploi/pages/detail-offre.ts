@@ -2,6 +2,8 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { catchError, of } from 'rxjs';
+import { ApplicationsService } from '../../../api/generes/offres-emploi/api/applications.service';
 import { OffersService } from '../../../api/generes/offres-emploi/api/offers.service';
 import { JobOffer } from '../../../api/generes/offres-emploi/model/jobOffer';
 import { Application } from '../../../api/generes/offres-emploi/model/application';
@@ -34,6 +36,7 @@ import { MODES, STATUTS, TYPES } from '../offres-libelles';
 })
 export class DetailOffre {
   private readonly api = inject(OffersService);
+  private readonly candidatures = inject(ApplicationsService);
   private readonly auth = inject(AuthentificationService);
   private readonly toast = inject(ToastService);
 
@@ -65,11 +68,24 @@ export class DetailOffre {
         next: (offre) => {
           this.offre.set(offre);
           this.chargement.set(false);
+          this.verifierCandidature(id);
         },
         error: (e) => {
           this.erreur.set(messageErreur(e, { 404: 'Cette offre est introuvable.' }));
           this.chargement.set(false);
         },
+      });
+  }
+
+  /** Déjà candidat : « Postuler » laisse la place au lien vers le suivi (ALUM-271). */
+  private verifierCandidature(offreId: string): void {
+    const etudiant = this.etudiantId();
+    if (!etudiant) return;
+    this.candidatures
+      .listMyApplications(etudiant, undefined, 0, 100)
+      .pipe(catchError(() => of(null)))
+      .subscribe((page) => {
+        if (page?.content?.some((c) => c.offerId === offreId)) this.candidature.set('deja');
       });
   }
 

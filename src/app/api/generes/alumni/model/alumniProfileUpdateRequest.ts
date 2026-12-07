@@ -9,11 +9,12 @@
  */
 
 
+/**
+ * L\'entreprise et le poste actuels ne se saisissent pas ici : ils viennent de l\'expérience courante du parcours (`/alumni/{id}/experiences`). `graduationYear` est compris entre 1900 et l\'année en cours (400 sinon). 
+ */
 export interface AlumniProfileUpdateRequest { 
     graduationYear?: number;
     specialty?: string;
-    currentCompany?: string;
-    currentPosition?: string;
     linkedinUrl?: string;
 }
 

@@ -53,6 +53,7 @@ export class OffersService extends BaseService {
 
     /**
      * Publier une nouvelle offre d\&#39;emploi ou de stage
+     * Réservé aux rôles ENTREPRISE, ALUMNI et ADMINISTRATEUR. L\&#39;appelant doit être le gestionnaire de la fiche &#x60;companyId&#x60; (sauf ADMINISTRATEUR) ; pour un compte ENTREPRISE rattaché, &#x60;companyId&#x60; doit être celui de son compte (claim &#x60;companyId&#x60; du jeton). L\&#39;entreprise doit être validée (&#x60;isPartner&#x60;), sinon la publication est refusée (403, code &#x60;COMPANY_NOT_VALIDATED&#x60;). &#x60;publisherId&#x60; est l\&#39;appelant. La date limite ne peut pas être passée. 
      * @endpoint post /offers
      * @param jobOfferCreateRequest 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -122,6 +123,7 @@ export class OffersService extends BaseService {
 
     /**
      * Supprimer ou archiver une offre
+     * Réservé à l\&#39;auteur de l\&#39;offre ou à un ADMINISTRATEUR. Une offre qui a reçu des candidatures est **archivée** (statut ARCHIVED) pour conserver l\&#39;historique ; sinon elle est supprimée. Dans les deux cas : 204. 
      * @endpoint delete /offers/{id}
      * @param id 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -181,6 +183,7 @@ export class OffersService extends BaseService {
 
     /**
      * Obtenir les détails d\&#39;une offre
+     * Une offre ouverte est publique. Une offre clôturée ou archivée reste lisible par son auteur, l\&#39;administrateur et les étudiants qui y ont postulé ou à qui elle a été proposée (avec leur jeton) ; 404 pour les autres. 
      * @endpoint get /offers/{id}
      * @param id 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -237,6 +240,7 @@ export class OffersService extends BaseService {
 
     /**
      * Recherche et liste des offres d\&#39;emplois et de stages
+     * Consultation publique. Sans paramètre &#x60;status&#x60;, seules les offres **OPEN** dont la date limite n\&#39;est pas dépassée sont renvoyées. Les offres CLOSED ou ARCHIVED ne sont visibles que de leur auteur (ou d\&#39;un ADMINISTRATEUR) : un autre appelant obtient une liste vide. 
      * @endpoint get /offers
      * @param query Terme de recherche (intitulé, mots-clés, entreprise)
      * @param type Type d\&#39;offre (STAGE ou EMPLOI)
@@ -372,6 +376,7 @@ export class OffersService extends BaseService {
 
     /**
      * Mettre à jour une offre d\&#39;emploi/stage
+     * Mise à jour partielle (les champs absents sont conservés ; &#x60;companyId&#x60; ne change pas). Réservée à l\&#39;auteur de l\&#39;offre ou à un ADMINISTRATEUR (403 sinon). Une offre ARCHIVED n\&#39;est plus modifiable (400). 
      * @endpoint put /offers/{id}
      * @param id 
      * @param jobOfferUpdateRequest 
@@ -445,6 +450,7 @@ export class OffersService extends BaseService {
 
     /**
      * Changer le statut d\&#39;une offre (ex. Clôturer l\&#39;offre)
+     * Réservé à l\&#39;auteur de l\&#39;offre ou à un ADMINISTRATEUR. Transitions : OPEN vers CLOSED ou ARCHIVED, CLOSED vers OPEN (si la date limite n\&#39;est pas dépassée) ou ARCHIVED ; ARCHIVED est définitif (400 sinon). Une offre OPEN passe automatiquement à CLOSED le lendemain de sa date limite. 
      * @endpoint patch /offers/{id}/status
      * @param id 
      * @param jobOfferStatusUpdateRequest 

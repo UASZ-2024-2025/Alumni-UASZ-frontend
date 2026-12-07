@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { DonneesCv, initialesCv, periode, titresSections } from '../modeles/cv.modele';
+import { contactsCv, DonneesCv, initialesCv, periode, titresSections } from '../modeles/cv.modele';
 
 /** Aperçu du CV, fidèle à la mise en page du PDF généré par CvPdfService. */
 @Component({
@@ -87,7 +87,7 @@ export class ApercuCv {
   protected readonly t = computed(() => titresSections(this.donnees().langue));
   protected readonly nomComplet = computed(() => `${this.donnees().prenom} ${this.donnees().nom}`.trim() || 'Nom Prénom');
   protected readonly initiales = computed(() => initialesCv(this.donnees()));
-  protected readonly contacts = computed(() => [this.donnees().email, this.donnees().telephone].filter(Boolean));
+  protected readonly contacts = computed(() => contactsCv(this.donnees()));
   protected readonly languesListe = computed(() => this.donnees().langues.filter((l) => l.language.trim()));
 
   protected readonly periode = periode;

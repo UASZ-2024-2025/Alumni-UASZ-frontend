@@ -45,6 +45,7 @@ export class ProposalsService extends BaseService {
 
     /**
      * Proposer directement une offre à un étudiant (par un Alumni ou Entreprise)
+     * Une entreprise propose ses propres offres ; un Alumni peut proposer toute offre ouverte (il la recommande à l\&#39;étudiant) ; l\&#39;administrateur, toute offre. 409 &#x60;STUDENT_ALREADY_APPLIED&#x60; si l\&#39;étudiant a déjà postulé. 
      * @endpoint post /proposals
      * @param proposalCreateRequest 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -202,6 +203,7 @@ export class ProposalsService extends BaseService {
 
     /**
      * Accepter ou refuser une proposition d\&#39;offre (par l\&#39;étudiant)
+     * Accepter une proposition dépose la candidature de l\&#39;étudiant sur l\&#39;offre (statut SUBMITTED, sans lettre), que l\&#39;auteur de l\&#39;offre reçoit comme toute candidature. Si l\&#39;étudiant a déjà postulé, rien n\&#39;est créé en plus. 400 &#x60;OFFER_NOT_OPEN&#x60; si l\&#39;offre n\&#39;accepte plus de candidatures. 
      * @endpoint patch /proposals/{id}/status
      * @param id 
      * @param proposalStatusUpdateRequest 

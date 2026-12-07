@@ -4,7 +4,9 @@ import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { MatchingsService } from '../../../api/generes/analyses-correspondances/api/matchings.service';
 import { OfferMatchResult } from '../../../api/generes/analyses-correspondances/model/offerMatchResult';
+import { ApplicationsService } from '../../../api/generes/offres-emploi/api/applications.service';
 import { Alerte } from '../../../commun/components/alerte/alerte';
+import { Badge } from '../../../commun/components/badge/badge';
 import { BarreScore } from '../../../commun/components/barre-score/barre-score';
 import { Carte } from '../../../commun/components/carte/carte';
 import { Champ } from '../../../commun/components/champ/champ';
@@ -14,7 +16,7 @@ import { PucesCompetences } from '../../../commun/components/puces-competences/p
 import { Spinner } from '../../../commun/components/spinner/spinner';
 import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
 import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
-import { SCORE_MINIMUM_PAR_DEFAUT, SCORES_MINIMUM } from './scores-minimum';
+import { EXPLICATION_SCORE, SCORE_MINIMUM_PAR_DEFAUT, SCORES_MINIMUM } from './scores-minimum';
 
 const ERREURS: Record<number, string> = {
   401: 'Votre session a expiré. Reconnectez-vous.',
@@ -24,12 +26,13 @@ const ERREURS: Record<number, string> = {
 /** ALUM-186 : « Offres recommandées pour vous », avec le score et les compétences manquantes de chaque offre. */
 @Component({
   selector: 'app-offres-recommandees',
-  imports: [FormsModule, RouterLink, Alerte, BarreScore, Carte, Champ, EntetePage, EtatVide, PucesCompetences, Spinner],
+  imports: [FormsModule, RouterLink, Alerte, Badge, BarreScore, Carte, Champ, EntetePage, EtatVide, PucesCompetences, Spinner],
   templateUrl: './offres-recommandees.html',
   styleUrl: '../offres-emploi.scss',
 })
 export class OffresRecommandees implements OnInit {
   private readonly api = inject(MatchingsService);
+  private readonly candidatures = inject(ApplicationsService);
   private readonly etudiantId = inject(AuthentificationService).utilisateur()?.id ?? '';
   private requete?: Subscription;
 
@@ -38,9 +41,18 @@ export class OffresRecommandees implements OnInit {
   protected readonly offres = signal<OfferMatchResult[]>([]);
   protected readonly chargement = signal(true);
   protected readonly erreur = signal<string | null>(null);
+  protected readonly explication = EXPLICATION_SCORE;
+  /** Offres où l'étudiant a déjà postulé : badge « Déjà candidaté » (ALUM-271). */
+  protected readonly dejaPostule = signal<ReadonlySet<string>>(new Set());
 
   ngOnInit(): void {
     this.charger();
+    if (this.etudiantId) {
+      this.candidatures.listMyApplications(this.etudiantId, undefined, 0, 100).subscribe({
+        next: (page) => this.dejaPostule.set(new Set((page.content ?? []).flatMap((c) => (c.offerId ? [c.offerId] : [])))),
+        error: () => undefined, // badge de confort : sans la liste, la page reste utilisable
+      });
+    }
   }
 
   protected charger(): void {

@@ -15,7 +15,8 @@ import { PucesCompetences } from '../../../commun/components/puces-competences/p
 import { Spinner } from '../../../commun/components/spinner/spinner';
 import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
 import { OffresEntrepriseService } from '../services/offres-entreprise.service';
-import { SCORE_MINIMUM_PAR_DEFAUT, SCORES_MINIMUM } from './scores-minimum';
+import { EXPLICATION_SCORE, SCORE_MINIMUM_PAR_DEFAUT, SCORES_MINIMUM } from './scores-minimum';
+import { ProposerOffre } from '../composants/proposer-offre';
 
 const ERREURS: Record<number, string> = {
   401: 'Votre session a expiré. Reconnectez-vous.',
@@ -26,14 +27,15 @@ const ERREURS: Record<number, string> = {
 /** ALUM-186 : « Candidats suggérés » pour une offre, avec le score et les compétences en commun. */
 @Component({
   selector: 'app-candidats-suggeres',
-  imports: [FormsModule, Alerte, BarreScore, Bouton, Carte, Champ, EntetePage, EtatVide, PucesCompetences, Spinner],
+  imports: [FormsModule, Alerte, BarreScore, ProposerOffre, Bouton, Carte, Champ, EntetePage, EtatVide, PucesCompetences, Spinner],
   templateUrl: './candidats-suggeres.html',
   styleUrl: '../offres-emploi.scss',
 })
 export class CandidatsSuggeres implements OnInit {
   private readonly api = inject(MatchingsService);
   private readonly offresService = inject(OffresEntrepriseService);
-  private readonly offreId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
+  protected readonly offreId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
+  protected readonly explication = EXPLICATION_SCORE;
   private requete?: Subscription;
 
   protected readonly optionsScore = SCORES_MINIMUM;

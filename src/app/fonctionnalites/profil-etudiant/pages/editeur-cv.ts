@@ -1,3 +1,4 @@
+import { CaseACocher } from '../../../commun/components/case-a-cocher/case-a-cocher';
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -31,7 +32,7 @@ import { PhotoCvService, TAILLE_MAX_PHOTO_MO, verifierPhoto } from '../services/
 
 @Component({
   selector: 'app-editeur-cv',
-  imports: [ReactiveFormsModule, Alerte, ApercuCv, Bouton, EntetePage, Carte, Champ, ChampFichier, PucesCompetences, SelecteurModeleCv, Spinner],
+  imports: [ReactiveFormsModule, Alerte, ApercuCv, Bouton, CaseACocher, EntetePage, Carte, Champ, ChampFichier, PucesCompetences, SelecteurModeleCv, Spinner],
   templateUrl: './editeur-cv.html',
   styleUrls: ['./profil-etudiant.scss', './editeur-cv.scss'],
 })
@@ -50,6 +51,7 @@ export class EditeurCv implements OnInit {
     titre: ['', [Validators.required, Validators.maxLength(150)]],
     modele: [MODELE_PAR_DEFAUT as string, Validators.required],
     langue: ['Français', Validators.required],
+    afficherTelephone: [true],
     resume: ['', Validators.maxLength(2000)],
     competences: [[] as string[]],
     experiences: this.fb.array<FormGroup>([]),
@@ -82,6 +84,7 @@ export class EditeurCv implements OnInit {
       titre: v.titre,
       modele: v.modele,
       langue: v.langue,
+      afficherTelephone: v.afficherTelephone,
       resume: v.resume,
       competences: v.competences,
       experiences: v.experiences as DonneesCv['experiences'],
@@ -238,7 +241,14 @@ export class EditeurCv implements OnInit {
   }
 
   private appliquer(d: DonneesCv): void {
-    this.formulaire.patchValue({ titre: d.titre, modele: d.modele, langue: d.langue, resume: d.resume, competences: d.competences });
+    this.formulaire.patchValue({
+      titre: d.titre,
+      modele: d.modele,
+      langue: d.langue,
+      afficherTelephone: d.afficherTelephone,
+      resume: d.resume,
+      competences: d.competences,
+    });
     this.experiences.clear();
     d.experiences.forEach((e) => this.experiences.push(this.groupeExperience(e)));
     this.formations.clear();

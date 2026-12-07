@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { CompaniesService } from '../../../api/generes/alumni/api/companies.service';
 import { AnalyticsReportsService } from '../../../api/generes/analyses-correspondances/api/analyticsReports.service';
 import { DashboardService } from '../../../api/generes/analyses-correspondances/api/dashboard.service';
 import { UsersService } from '../../../api/generes/utilisateurs/api/users.service';
@@ -41,6 +42,7 @@ const insertionAvecDelais = {
 describe('TableauDeBord', () => {
   let dashboard: { getDashboardStats: ReturnType<typeof vi.fn> };
   let utilisateurs: { listUsers: ReturnType<typeof vi.fn> };
+  let entreprises: { searchCompanies: ReturnType<typeof vi.fn> };
   let rapports: { getInsertionReport: ReturnType<typeof vi.fn>; getSkillsGapReport: ReturnType<typeof vi.fn> };
 
   /** listUsers : page de taille 1 = décompte (5 par rôle et par statut) ; sinon les comptes, paginés. */
@@ -63,6 +65,7 @@ describe('TableauDeBord', () => {
   beforeEach(() => {
     utilisateurs = { listUsers: vi.fn(listeParDefaut) };
     dashboard = { getDashboardStats: vi.fn(() => of(stats)) };
+    entreprises = { searchCompanies: vi.fn(() => of({ content: [], totalElements: 0 })) };
     rapports = { getInsertionReport: vi.fn(() => of(insertion)), getSkillsGapReport: vi.fn(() => of(competences)) };
     TestBed.configureTestingModule({
       providers: [
@@ -70,6 +73,7 @@ describe('TableauDeBord', () => {
         { provide: DashboardService, useValue: dashboard },
         { provide: AnalyticsReportsService, useValue: rapports },
         { provide: UsersService, useValue: utilisateurs },
+        { provide: CompaniesService, useValue: entreprises },
         { provide: AuthentificationService, useValue: { utilisateur: signal({ firstName: 'Fatou' }) } },
       ],
     });
@@ -81,6 +85,19 @@ describe('TableauDeBord', () => {
     expect(el.textContent).toContain('lundi 30 novembre 2026');
     expect(el.textContent).toContain('68.4 %');
     expect(el.textContent).toContain('2 comptes attendent votre validation');
+  });
+
+  it('signale aussi les fiches entreprise en attente de validation', () => {
+    utilisateurs.listUsers.mockImplementation((role?: string, statut?: string, page = 0, taille = 20) =>
+      taille === 1 ? of({ content: [], totalElements: statut === 'EN_ATTENTE' ? 0 : 5 }) : of({ content: [], totalElements: 0 }),
+    );
+    entreprises.searchCompanies.mockReturnValue(of({ content: [], totalElements: 2 }));
+    const { el } = monter();
+    expect(entreprises.searchCompanies).toHaveBeenCalledWith(undefined, false, 0, 1);
+    expect(el.textContent).toContain('2 fiches entreprise');
+    expect(el.textContent).toContain('attendent votre validation');
+    expect(el.textContent).not.toContain("Aucun compte n'attend de validation");
+    expect(el.textContent).toContain('2 fiches à valider');
   });
 
   it('affiche les 4 indicateurs avec les nouveaux comptes sur 30 jours', () => {
@@ -211,15 +228,15 @@ describe('TableauDeBord', () => {
     expect(el.querySelector('app-bandeau-accueil')).toBeNull();
   });
 
-  it("pour l'enseignant : affiche uniquement l'écart de compétences sans appeler les API administrateur", () => {
+  it("pour l'enseignant : rapport d'insertion et écart de compétences, sans les API administrateur (ALUM-271)", () => {
     const { el } = monter({ admin: false });
     expect(el.querySelector('h1')!.textContent).toBe('Statistiques');
     expect(el.textContent).toContain('Écart de compétences');
     expect(el.textContent).toContain('Angular');
-    expect(el.textContent).not.toContain("Rapport d'insertion");
+    expect(el.textContent).toContain("Rapport d'insertion");
     expect(el.querySelector('app-carte-kpi')).toBeNull();
     expect(dashboard.getDashboardStats).not.toHaveBeenCalled();
-    expect(rapports.getInsertionReport).not.toHaveBeenCalled();
+    expect(rapports.getInsertionReport).toHaveBeenCalledTimes(1);
     expect(rapports.getSkillsGapReport).toHaveBeenCalledTimes(1);
     expect(utilisateurs.listUsers).not.toHaveBeenCalled();
   });

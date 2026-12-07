@@ -125,6 +125,70 @@ export class AlumniService extends BaseService {
     }
 
     /**
+     * Supprimer une expérience professionnelle
+     * Réservé au propriétaire du profil (rôle ALUMNI). Supprimer l\&#39;expérience courante efface &#x60;currentCompany&#x60; et &#x60;currentPosition&#x60; du profil. 
+     * @endpoint delete /alumni/{id}/experiences/{experienceId}
+     * @param id 
+     * @param experienceId 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public deleteAlumniExperience(id: string, experienceId: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any>;
+    public deleteAlumniExperience(id: string, experienceId: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
+    public deleteAlumniExperience(id: string, experienceId: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
+    public deleteAlumniExperience(id: string, experienceId: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling deleteAlumniExperience.');
+        }
+        if (experienceId === null || experienceId === undefined) {
+            throw new Error('Required parameter experienceId was null or undefined when calling deleteAlumniExperience.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (bearerAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('bearerAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/alumni/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}/experiences/${this.configuration.encodeParam({name: "experienceId", value: experienceId, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<any>('delete', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
      * Obtenir le profil détaillé d\&#39;un Alumni
      * @endpoint get /alumni/{id}
      * @param id 
@@ -300,6 +364,7 @@ export class AlumniService extends BaseService {
 
     /**
      * Recommander un candidat/étudiant auprès d\&#39;une entreprise ou opportunité
+     * Réservé au rôle ALUMNI. &#x60;studentId&#x60; : identifiant du profil étudiant ou de son compte (400 &#x60;STUDENT_NOT_FOUND&#x60; s\&#39;il n\&#39;existe pas). L\&#39;entreprise doit exister et être validée (400 &#x60;COMPANY_NOT_VALIDATED&#x60; sinon). L\&#39;étudiant et le gestionnaire de la fiche entreprise sont notifiés ; l\&#39;entreprise lit ses recommandations avec &#x60;GET /companies/me/recommendations&#x60;. 
      * @endpoint post /alumni/recommendations
      * @param recommendationRequest 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -475,6 +540,84 @@ export class AlumniService extends BaseService {
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Modifier une expérience professionnelle
+     * Réservé au propriétaire du profil (rôle ALUMNI). Remplace tous les champs de l\&#39;expérience : pour déclarer la fin d\&#39;un emploi, renvoyer l\&#39;expérience avec &#x60;isCurrent&#x60; à false et une &#x60;endDate&#x60;. Mêmes règles que l\&#39;ajout : au plus une expérience courante, qui donne &#x60;currentCompany&#x60; et &#x60;currentPosition&#x60; du profil (effacés s\&#39;il n\&#39;y en a plus). 
+     * @endpoint put /alumni/{id}/experiences/{experienceId}
+     * @param id 
+     * @param experienceId 
+     * @param workExperienceRequest 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public updateAlumniExperience(id: string, experienceId: string, workExperienceRequest: WorkExperienceRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<WorkExperience>;
+    public updateAlumniExperience(id: string, experienceId: string, workExperienceRequest: WorkExperienceRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<WorkExperience>>;
+    public updateAlumniExperience(id: string, experienceId: string, workExperienceRequest: WorkExperienceRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<WorkExperience>>;
+    public updateAlumniExperience(id: string, experienceId: string, workExperienceRequest: WorkExperienceRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling updateAlumniExperience.');
+        }
+        if (experienceId === null || experienceId === undefined) {
+            throw new Error('Required parameter experienceId was null or undefined when calling updateAlumniExperience.');
+        }
+        if (workExperienceRequest === null || workExperienceRequest === undefined) {
+            throw new Error('Required parameter workExperienceRequest was null or undefined when calling updateAlumniExperience.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (bearerAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('bearerAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/alumni/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}/experiences/${this.configuration.encodeParam({name: "experienceId", value: experienceId, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<WorkExperience>('put', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: workExperienceRequest,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

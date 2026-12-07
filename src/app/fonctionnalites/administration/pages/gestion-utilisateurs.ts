@@ -48,6 +48,8 @@ export class GestionUtilisateurs {
   protected readonly total = signal(0);
   protected readonly page = signal(0);
   protected readonly role = signal<RoleName | undefined>(undefined);
+  /** Texte cherché dans le nom, le prénom et l'email (ALUM-271). */
+  protected readonly recherche = signal('');
   /** Filtre de statut initial lu dans l'URL (?statut=EN_ATTENTE), pour les liens « Traiter les validations ». */
   protected readonly statut = signal<UserStatus | undefined>(statutDepuisUrl(inject(ActivatedRoute).snapshot.queryParamMap.get('statut')));
   protected readonly chargement = signal(false);
@@ -90,7 +92,11 @@ export class GestionUtilisateurs {
   protected charger(): void {
     this.chargement.set(true);
     this.erreur.set(null);
-    this.api.listUsers(this.role(), this.statut(), this.page(), this.taille).subscribe({
+    const texte = this.recherche().trim();
+    const requete = texte
+      ? this.api.listUsers(this.role(), this.statut(), this.page(), this.taille, texte)
+      : this.api.listUsers(this.role(), this.statut(), this.page(), this.taille);
+    requete.subscribe({
       next: (r) => {
         this.utilisateurs.set(r.content ?? []);
         this.total.set(r.totalElements ?? 0);
@@ -101,6 +107,11 @@ export class GestionUtilisateurs {
         this.chargement.set(false);
       },
     });
+  }
+
+  protected rechercher(): void {
+    this.page.set(0);
+    this.charger();
   }
 
   protected filtrerRole(valeur: string): void {

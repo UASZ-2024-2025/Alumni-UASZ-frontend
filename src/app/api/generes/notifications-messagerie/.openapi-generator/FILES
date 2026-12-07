@@ -4,12 +4,19 @@ api.base.service.ts
 api.module.ts
 api/api.ts
 api/groupMessaging.service.ts
+api/internal.service.ts
+api/messageAttachments.service.ts
 api/notifications.service.ts
 api/privateMessaging.service.ts
 configuration.ts
 encoder.ts
 git_push.sh
 index.ts
+model/attachmentKind.ts
+model/attachmentSettings.ts
+model/attachmentUpload.ts
+model/attachmentUploadRequest.ts
+model/attachmentUploadTicket.ts
 model/conversationSummary.ts
 model/editMessageRequest.ts
 model/errorResponse.ts
@@ -27,6 +34,7 @@ model/groupPreferencesUpdateRequest.ts
 model/groupSettings.ts
 model/groupSummary.ts
 model/groupUpdateRequest.ts
+model/messageAttachment.ts
 model/models.ts
 model/muteDuration.ts
 model/notification.ts
@@ -38,6 +46,7 @@ model/privateMessagePagedResponse.ts
 model/sendMessageRequest.ts
 model/sendNotificationRequest.ts
 model/unreadCountResponse.ts
+model/userUnreadCounts.ts
 param.ts
 provide-api.ts
 query.params.ts

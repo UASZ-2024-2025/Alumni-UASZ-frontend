@@ -2,7 +2,7 @@
 
 Microservice de gestion des utilisateurs et de l\'authentification pour la plateforme de gestion des Alumni du Master Informatique (UASZ). 
 
-The version of the OpenAPI document: 1.0.0
+The version of the OpenAPI document: 1.39.0
 
 ## Building
 

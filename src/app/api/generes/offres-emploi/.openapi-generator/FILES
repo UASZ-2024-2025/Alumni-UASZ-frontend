@@ -1,12 +1,14 @@
 .gitignore
-.openapi-generator-ignore
 README.md
 api.base.service.ts
 api.module.ts
 api/api.ts
 api/applications.service.ts
+api/companyHome.service.ts
+api/internal.service.ts
 api/offers.service.ts
 api/proposals.service.ts
+api/studentHome.service.ts
 configuration.ts
 encoder.ts
 git_push.sh
@@ -15,7 +17,10 @@ model/application.ts
 model/applicationCreateRequest.ts
 model/applicationPagedResponse.ts
 model/applicationStatus.ts
+model/applicationStatusCounts.ts
 model/applicationStatusUpdateRequest.ts
+model/companyHomeSummary.ts
+model/companyRenameRequest.ts
 model/errorResponse.ts
 model/jobOffer.ts
 model/jobOfferCreateRequest.ts
@@ -23,6 +28,7 @@ model/jobOfferPagedResponse.ts
 model/jobOfferStatusUpdateRequest.ts
 model/jobOfferUpdateRequest.ts
 model/models.ts
+model/offerApplicationsCount.ts
 model/offerStatus.ts
 model/offerType.ts
 model/proposal.ts
@@ -30,6 +36,7 @@ model/proposalCreateRequest.ts
 model/proposalStatus.ts
 model/proposalStatusUpdateRequest.ts
 model/remoteType.ts
+model/studentHomeSummary.ts
 param.ts
 provide-api.ts
 query.params.ts

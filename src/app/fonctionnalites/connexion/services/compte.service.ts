@@ -3,13 +3,13 @@ import { Observable } from 'rxjs';
 import { AuthService as AuthApi } from '../../../api/generes/utilisateurs/api/auth.service';
 import { MessageResponse } from '../../../api/generes/utilisateurs/model/messageResponse';
 import { RegisterRequest } from '../../../api/generes/utilisateurs/model/registerRequest';
-import { User } from '../../../api/generes/utilisateurs/model/user';
 
 @Injectable({ providedIn: 'root' })
 export class CompteService {
   private readonly api = inject(AuthApi);
 
-  inscrire(donnees: RegisterRequest): Observable<User> {
+  /** 202 dans tous les cas : si l'adresse a déjà un compte, son titulaire est prévenu par email (ALUM-271). */
+  inscrire(donnees: RegisterRequest): Observable<MessageResponse> {
     return this.api.registerUser(donnees);
   }
   confirmerEmail(token: string): Observable<MessageResponse> {

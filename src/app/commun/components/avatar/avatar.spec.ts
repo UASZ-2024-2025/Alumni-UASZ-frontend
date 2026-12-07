@@ -9,7 +9,7 @@ describe('Avatar', () => {
     return f.nativeElement.textContent.trim();
   };
 
-  it.each([['Awa Diop', 'AD'], ['  moussa  ', 'M'], ['', '?'], ['Jean Pierre Martin', 'JP']])('« %s » → %s', (nom, attendu) => {
+  it.each([['Awa Diop', 'AD'], ['  moussa  ', 'M'], ['', '?'], ['Jean Pierre Martin', 'JP'], ['(Awa) Diop', 'AD'], ['2024 Diop', 'D'], ['élodie ndiaye', 'ÉN'], ['!!!', '?']])('« %s » → %s', (nom, attendu) => {
     expect(rendu(nom)).toBe(attendu);
   });
 });

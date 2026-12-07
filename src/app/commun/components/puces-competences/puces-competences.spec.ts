@@ -39,6 +39,12 @@ describe('PucesCompetences', () => {
     expect(f.componentInstance.controle.value).toEqual(['Java', 'Angular']);
   });
 
+  it('une liste collée donne une puce par élément', () => {
+    const { f, ajouter } = creer();
+    ajouter('Spring Boot, java ; SQL');
+    expect(f.componentInstance.controle.value).toEqual(['Java', 'Spring Boot', 'SQL']);
+  });
+
   it('retire une compétence', () => {
     const { f, el } = creer();
     el.querySelector('li button')!.dispatchEvent(new Event('click'));

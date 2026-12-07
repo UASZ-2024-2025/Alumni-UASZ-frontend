@@ -67,7 +67,7 @@ const LIBELLES_CHAMPS: Record<string, string> = {
         <app-champ libelle="Description" type="textarea" [lignes]="6" [requis]="true" formControlName="description"
           [erreur]="erreurDe(formulaire.controls.description, 'La description est obligatoire.')" />
 
-        <app-puces-competences libelle="Compétences requises" formControlName="requiredSkills"
+        <app-puces-competences libelle="Compétences requises" [requis]="true" formControlName="requiredSkills"
           (focusout)="ajouterSaisieEnCours()" />
         <small class="aide">Tapez une compétence : elle est ajoutée dès que vous passez au champ suivant (ou avec Entrée).</small>
         @if (formulaire.controls.requiredSkills.touched && formulaire.controls.requiredSkills.invalid) {
@@ -158,12 +158,15 @@ export class PublierOffre {
    */
   protected ajouterSaisieEnCours(): void {
     const champ = this.puces()?.nativeElement.querySelector('input') as HTMLInputElement | null;
-    const texte = champ?.value.trim();
-    if (!champ || !texte) return;
+    if (!champ || !champ.value.trim()) return;
 
+    // Une liste collée (« Java, Spring ; SQL ») donne une compétence par élément
     const controle = this.formulaire.controls.requiredSkills;
-    const dejaPresente = controle.value.some((c) => c.toLowerCase() === texte.toLowerCase());
-    if (!dejaPresente) controle.setValue([...controle.value, texte]);
+    const liste = [...controle.value];
+    for (const texte of champ.value.split(/[,;\n]/).map((t) => t.trim()).filter((t) => t)) {
+      if (!liste.some((c) => c.toLowerCase() === texte.toLowerCase())) liste.push(texte);
+    }
+    controle.setValue(liste);
     controle.markAsTouched();
 
     champ.value = '';

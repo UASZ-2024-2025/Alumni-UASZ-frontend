@@ -12,6 +12,13 @@ import { Component, computed, input } from '@angular/core';
 export class Avatar {
   readonly nom = input('');
   protected readonly initiales = computed(() =>
-    this.nom().split(/\s+/).filter(Boolean).slice(0, 2).map((m) => m[0]).join('').toUpperCase() || '?',
+    // première lettre de chaque mot : « (Awa) D. Diop » ou « 2024 Diop » ne donnent ni « ( » ni « 2 » (ALUM-271)
+    this.nom()
+      .split(/\s+/)
+      .map((m) => m.match(/\p{L}/u)?.[0] ?? '')
+      .filter(Boolean)
+      .slice(0, 2)
+      .join('')
+      .toLocaleUpperCase('fr') || '?',
   );
 }

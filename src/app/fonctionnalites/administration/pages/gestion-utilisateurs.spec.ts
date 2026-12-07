@@ -93,6 +93,16 @@ describe('GestionUtilisateurs', () => {
     expect(el.querySelectorAll('tbody tr').length).toBe(1);
   });
 
+  it('cherche par nom ou email (ALUM-271)', async () => {
+    monter();
+    await fixture.whenStable();
+    const champ = el.querySelector<HTMLInputElement>('input[placeholder="Nom, prénom ou email"]')!;
+    champ.value = ' diop ';
+    champ.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLFormElement>('form.filtres')!.dispatchEvent(new Event('submit'));
+    expect(api.listUsers).toHaveBeenLastCalledWith(undefined, undefined, 0, 20, 'diop');
+  });
+
   it('remet la page à 0 et filtre par rôle', () => {
     monter();
     const select = el.querySelectorAll('select')[0] as HTMLSelectElement;

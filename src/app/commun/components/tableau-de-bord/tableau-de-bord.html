@@ -1,5 +1,42 @@
+<ng-template #carteInsertion>
+  <app-carte titre="Rapport d'insertion" sousTitre="Situation professionnelle par promotion et spécialité">
+    <form class="filtres" (submit)="$event.preventDefault(); filtrer()">
+      <app-champ libelle="Promotion" type="number" name="annee" placeholder="ex. 2022" [ngModel]="annee()" (ngModelChange)="annee.set($event ?? '')" />
+      <app-champ libelle="Spécialité" type="select" name="specialite" [options]="optionsSpecialites()" [ngModel]="specialite()" (ngModelChange)="specialite.set($event)" />
+      <app-bouton type="submit"><app-icone [trace]="icones.recherche" />Générer</app-bouton>
+    </form>
+    @switch (insertion().statut) {
+      @case ('chargement') { <p class="vide" aria-busy="true">Chargement…</p> }
+      @case ('erreur') {
+        <app-alerte>
+          {{ insertion().message }}
+          <app-bouton variante="secondaire" [petit]="true" (clic)="filtrer()">Réessayer</app-bouton>
+        </app-alerte>
+      }
+      @default {
+        @if (lignesInsertion().length === 0) {
+          <app-etat-vide titre="Aucune donnée d'insertion">Choisissez une autre promotion ou spécialité puis cliquez sur Générer.</app-etat-vide>
+        } @else {
+          <p class="note">
+            Taux global : <strong>{{ insertion().donnees?.overallInsertionRate }} %</strong>
+            ({{ totauxInsertion().emplois }} en emploi sur {{ totauxInsertion().diplomes }} diplômés)
+          </p>
+          @if (colonnesInsertion().length > 1) {
+            <h3 class="sous-titre">Par promotion</h3>
+            <app-graphique-colonnes [colonnes]="colonnesInsertion()" />
+            <h3 class="sous-titre">Par promotion et spécialité</h3>
+          }
+          <app-graphique-barres [lignes]="lignesInsertion()" />
+        }
+      }
+    }
+  </app-carte>
+</ng-template>
+
 @if (!admin()) {
   <app-entete-page [titre]="titre() ?? 'Statistiques'" />
+  <!-- enseignant : rapport d'insertion (ALUM-271) et écart de compétences (ALUM-268) -->
+  <ng-container [ngTemplateOutlet]="carteInsertion" />
   <app-carte titre="Écart de compétences">
     @switch (competences().statut) {
       @case ('chargement') { <p aria-busy="true">Chargement…</p> }
@@ -30,7 +67,12 @@
         Le réseau compte {{ actifs() }} membre{{ actifs() > 1 ? 's' : '' }} actif{{ actifs() > 1 ? 's' : '' }}.
         @if (enAttente() > 0) {
           {{ enAttente() }} compte{{ enAttente() > 1 ? 's attendent' : ' attend' }} votre validation.
-        } @else {
+        }
+        @if (nbEntreprisesEnAttente() > 0) {
+          {{ nbEntreprisesEnAttente() }} fiche{{ nbEntreprisesEnAttente() > 1 ? 's' : '' }} entreprise
+          {{ nbEntreprisesEnAttente() > 1 ? 'attendent' : 'attend' }} votre validation.
+        }
+        @if (enAttente() === 0 && entreprisesEnAttente().statut === 'ok' && nbEntreprisesEnAttente() === 0) {
           Aucun compte n'attend de validation.
         }
       } @else {
@@ -165,38 +207,7 @@
 </app-carte>
 
 <div class="grille grille-deux">
-  <app-carte titre="Rapport d'insertion" sousTitre="Situation professionnelle par promotion et spécialité">
-    <form class="filtres" (submit)="$event.preventDefault(); filtrer()">
-      <app-champ libelle="Promotion" type="number" name="annee" placeholder="ex. 2022" [ngModel]="annee()" (ngModelChange)="annee.set($event ?? '')" />
-      <app-champ libelle="Spécialité" type="select" name="specialite" [options]="optionsSpecialites()" [ngModel]="specialite()" (ngModelChange)="specialite.set($event)" />
-      <app-bouton type="submit"><app-icone [trace]="icones.recherche" />Générer</app-bouton>
-    </form>
-    @switch (insertion().statut) {
-      @case ('chargement') { <p class="vide" aria-busy="true">Chargement…</p> }
-      @case ('erreur') {
-        <app-alerte>
-          {{ insertion().message }}
-          <app-bouton variante="secondaire" [petit]="true" (clic)="filtrer()">Réessayer</app-bouton>
-        </app-alerte>
-      }
-      @default {
-        @if (lignesInsertion().length === 0) {
-          <app-etat-vide titre="Aucune donnée d'insertion">Choisissez une autre promotion ou spécialité puis cliquez sur Générer.</app-etat-vide>
-        } @else {
-          <p class="note">
-            Taux global : <strong>{{ insertion().donnees?.overallInsertionRate }} %</strong>
-            ({{ totauxInsertion().emplois }} en emploi sur {{ totauxInsertion().diplomes }} diplômés)
-          </p>
-          @if (colonnesInsertion().length > 1) {
-            <h3 class="sous-titre">Par promotion</h3>
-            <app-graphique-colonnes [colonnes]="colonnesInsertion()" />
-            <h3 class="sous-titre">Par promotion et spécialité</h3>
-          }
-          <app-graphique-barres [lignes]="lignesInsertion()" />
-        }
-      }
-    }
-  </app-carte>
+  <ng-container [ngTemplateOutlet]="carteInsertion" />
 
   <app-carte titre="Écart de compétences" sousTitre="Compétences demandées dans les offres vs. profils des diplômés">
     @switch (competences().statut) {

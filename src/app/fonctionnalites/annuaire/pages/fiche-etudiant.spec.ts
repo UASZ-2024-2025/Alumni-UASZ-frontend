@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { NEVER, of } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
+import { ErreurApi } from '../../../commun/modeles/erreur-api.model';
 import { StudentsService } from '../../../api/generes/alumni/api/students.service';
 import { StudentProfile } from '../../../api/generes/alumni/model/studentProfile';
 import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
@@ -43,5 +44,46 @@ describe('FicheEtudiant : bouton Contacter', () => {
   it("masque le bouton quand le profil n'a pas de userId", () => {
     creer({});
     expect(el.textContent).not.toContain('Contacter');
+  });
+});
+
+describe('FicheEtudiant : entreprise (ALUM-271)', () => {
+  const creer = (role: string, profil: () => unknown, cv: () => unknown) => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: 's1' })) } },
+        { provide: AuthentificationService, useValue: { utilisateur: () => ({ id: 'rh-1' }), role: () => role } },
+        { provide: StudentsService, useValue: { getStudentById: vi.fn(profil), getStudentCv: vi.fn(cv) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(FicheEtudiant);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  };
+  const etudiant = () => of({ id: 's1', userId: 'u-1', firstName: 'Awa', lastName: 'Diop' } as StudentProfile);
+  const refus = () => throwError(() => new ErreurApi(403, 'COMPANY_NOT_VALIDATED', 'x'));
+
+  it("une entreprise non validée est invitée à attendre la validation pour voir l'étudiant", () => {
+    expect(creer('ENTREPRISE', refus, () => NEVER).textContent).toContain('visibles une fois votre entreprise validée');
+  });
+
+  it('une entreprise non validée ne voit pas le CV, avec la raison', () => {
+    expect(creer('ENTREPRISE', etudiant, refus).textContent).toContain('Le CV est visible une fois votre entreprise validée');
+  });
+
+  it("un refus d'accès au CV reste générique pour les autres rôles, et l'absence de CV n'est pas une erreur", () => {
+    expect(creer('ALUMNI', etudiant, refus).textContent).toContain('Accès au CV refusé.');
+    TestBed.resetTestingModule();
+    const el = creer('ALUMNI', etudiant, () => throwError(() => new ErreurApi(404, 'CV_NOT_FOUND', 'x')));
+    expect(el.textContent).not.toContain('refusé');
+  });
+
+  it('une entreprise peut proposer une offre à l’étudiant', () => {
+    expect(creer('ENTREPRISE', etudiant, () => NEVER).querySelector('app-proposer-offre')).not.toBeNull();
+  });
+
+  it('un étudiant ne propose pas d’offre', () => {
+    expect(creer('ETUDIANT', etudiant, () => NEVER).querySelector('app-proposer-offre')).toBeNull();
   });
 });
