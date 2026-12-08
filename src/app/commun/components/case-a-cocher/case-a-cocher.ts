@@ -6,7 +6,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   selector: 'app-case-a-cocher',
   template: `
     <label>
-      <input type="checkbox" [checked]="valeur()" [disabled]="desactive()" (change)="changer($any($event.target).checked)" (blur)="contact()" />
+      <input type="checkbox" [checked]="valeur()" [disabled]="desactive()" (change)="changer($any($event.target))" (blur)="contact()" />
       {{ libelle() }}
     </label>
   `,
@@ -28,8 +28,11 @@ export class CaseACocher implements ControlValueAccessor {
   registerOnTouched(fn: () => void): void { this.contact = fn; }
   setDisabledState(d: boolean): void { this.desactive.set(d); }
 
-  protected changer(v: boolean): void {
-    this.valeur.set(v);
-    this.surChangement(v);
+  protected changer(caseHtml: HTMLInputElement): void {
+    this.valeur.set(caseHtml.checked);
+    this.surChangement(caseHtml.checked);
+    // Le formulaire a pu annuler le changement (refus du serveur) : la liaison [checked] ne voit alors aucune
+    // différence et laisserait la case cochée à l'écran ; on remet la case sur la valeur du formulaire.
+    caseHtml.checked = this.valeur();
   }
 }

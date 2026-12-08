@@ -12,13 +12,14 @@ import { PucesCompetences } from '../../../commun/components/puces-competences/p
 import { Spinner } from '../../../commun/components/spinner/spinner';
 import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
 import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
+import { GestionCv } from '../composants/gestion-cv';
 import { LIBELLES_DISPONIBILITE } from '../modeles/cv.modele';
 
 const SPECIALITES = ['Génie Logiciel', 'Réseaux et Télécommunications', 'Informatique de Gestion', 'Intelligence Artificielle', 'Cybersécurité'];
 
 @Component({
   selector: 'app-profil-etudiant',
-  imports: [ReactiveFormsModule, Alerte, Bouton, EntetePage, Carte, Champ, PucesCompetences, Spinner],
+  imports: [ReactiveFormsModule, Alerte, Bouton, EntetePage, Carte, Champ, GestionCv, PucesCompetences, Spinner],
   templateUrl: './profil-etudiant.html',
   styleUrl: './profil-etudiant.scss',
 })

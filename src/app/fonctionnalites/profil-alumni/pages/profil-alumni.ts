@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { GestionCv } from '../../profil-etudiant/composants/gestion-cv';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -28,7 +29,7 @@ export function datesCoherentes(g: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-profil-alumni',
-  imports: [ReactiveFormsModule, Alerte, Bouton, EntetePage, Carte, CaseACocher, Champ, EtatVide, Spinner],
+  imports: [ReactiveFormsModule, Alerte, Bouton, EntetePage, Carte, CaseACocher, Champ, EtatVide, GestionCv, Spinner],
   templateUrl: './profil-alumni.html',
   styleUrls: ['../../profil-etudiant/pages/profil-etudiant.scss', '../../annuaire/annuaire.scss'],
   styles: `
