@@ -18,8 +18,8 @@ describe('cheminNotification', () => {
     expect(cheminNotification('NEW_JOB_PROPOSAL', 'ENTREPRISE')).toBe('/propositions');
   });
 
-  it('envoie l’étudiant vers ses correspondances, les autres vers les offres', () => {
-    expect(cheminNotification('NEW_MATCHING_OFFER', 'ETUDIANT')).toBe('/correspondances');
+  it('envoie l’étudiant vers ses recommandations, les autres vers les offres', () => {
+    expect(cheminNotification('NEW_MATCHING_OFFER', 'ETUDIANT')).toBe('/recommandations');
     expect(cheminNotification('NEW_MATCHING_OFFER', 'ALUMNI')).toBe('/offres-emploi');
   });
 

@@ -16,12 +16,25 @@ const commun: ElementMenu[] = dans(COMMUNAUTE, [{ libelle: 'Messagerie', chemin:
 /** Groupes de discussion : étudiants, Alumni, enseignants (et administrateur), pas les entreprises. */
 const groupes: ElementMenu = { libelle: 'Groupes', chemin: '/groupes', section: COMMUNAUTE };
 
+/**
+ * Profil de chaque rôle : il s'ouvre d'un clic sur le nom et l'avatar de l'en-tête (ALUM-277), il ne figure donc pas
+ * dans la barre latérale.
+ */
+export const PROFILS: Record<RoleApplicatif, string> = {
+  ALUMNI: '/espace-alumni/profil',
+  ETUDIANT: '/mon-espace/profil',
+  ENSEIGNANT: '/profil',
+  ENTREPRISE: '/entreprise/ma-fiche',
+  ADMINISTRATEUR: '/profil',
+};
+
 export const MENUS: Record<RoleApplicatif, ElementMenu[]> = {
   ALUMNI: [
     ...dans('Mon espace', [
+      { libelle: 'Mon CV', chemin: '/espace-alumni/cv' },
       { libelle: 'Annuaire', chemin: '/annuaire' },
-      { libelle: 'Profil Alumni', chemin: '/espace-alumni/profil' },
       { libelle: 'Offres', chemin: '/offres-emploi' },
+      { libelle: 'Mes candidatures', chemin: '/candidatures' },
       { libelle: 'Propositions envoyées', chemin: '/propositions' },
     ]),
     groupes,
@@ -29,12 +42,11 @@ export const MENUS: Record<RoleApplicatif, ElementMenu[]> = {
   ],
   ETUDIANT: [
     ...dans('Mon espace', [
-      { libelle: 'Profil étudiant', chemin: '/mon-espace/profil' },
       { libelle: 'Mon CV', chemin: '/mon-espace/cv' },
       { libelle: 'Annuaire', chemin: '/annuaire' },
       { libelle: 'Offres', chemin: '/offres-emploi' },
       { libelle: 'Mes candidatures', chemin: '/candidatures' },
-      { libelle: 'Correspondances', chemin: '/correspondances' },
+      { libelle: 'Recommandations', chemin: '/recommandations' },
     ]),
     groupes,
     ...commun,

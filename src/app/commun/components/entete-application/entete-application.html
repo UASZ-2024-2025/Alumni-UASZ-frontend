@@ -5,9 +5,16 @@
   <div class="droite">
     <ng-content />
     <span class="separateur" aria-hidden="true"></span>
-    <div class="profil">
-      <app-avatar [nom]="nom()" />
-      <span class="identite"><b>{{ nom() }}</b><small>{{ role() }}</small></span>
-    </div>
+    @if (lienProfil(); as lien) {
+      <a class="profil" [routerLink]="lien" title="Mon profil" aria-label="Ouvrir mon profil">
+        <app-avatar [nom]="nom()" />
+        <span class="identite"><b>{{ nom() }}</b><small>{{ role() }}</small></span>
+      </a>
+    } @else {
+      <div class="profil">
+        <app-avatar [nom]="nom()" />
+        <span class="identite"><b>{{ nom() }}</b><small>{{ role() }}</small></span>
+      </div>
+    }
   </div>
 </header>
