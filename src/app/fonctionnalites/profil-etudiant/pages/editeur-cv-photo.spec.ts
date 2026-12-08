@@ -25,9 +25,7 @@ describe('EditeurCv : photo du CV (ALUM-256)', () => {
   let fixture: ReturnType<typeof TestBed.createComponent<EditeurCv>>;
 
   const ouvrir = async (cv: CvResponse | null) => {
-    api['getStudentCv'].mockReturnValue(
-      cv ? of(cv) : throwError(() => new ErreurApi(404, 'CV_NOT_FOUND', 'Pas de CV')),
-    );
+    api['listStudentCvs'].mockReturnValue(of(cv ? [cv] : []));
     fixture = TestBed.createComponent(EditeurCv);
     fixture.detectChanges();
     await attendre();
@@ -56,7 +54,7 @@ describe('EditeurCv : photo du CV (ALUM-256)', () => {
       getStudentById: vi.fn(() =>
         of({ id: 's-1', userId: 'u-1', firstName: 'Awa', lastName: 'Diop' }),
       ),
-      getStudentCv: vi.fn(),
+      listStudentCvs: vi.fn(),
       getStudentCvPhoto: vi.fn(() => of(new Blob(['x'], { type: 'image/png' }))),
       updateStudentCvPhoto: vi.fn(() => of(null)),
       deleteStudentCvPhoto: vi.fn(() => of(null)),
@@ -67,7 +65,7 @@ describe('EditeurCv : photo du CV (ALUM-256)', () => {
         { provide: StudentsService, useValue: api },
         {
           provide: AuthentificationService,
-          useValue: { utilisateur: () => ({ id: 'u-1', firstName: 'Awa', lastName: 'Diop' }) },
+          useValue: { role: () => 'ETUDIANT', utilisateur: () => ({ id: 'u-1', firstName: 'Awa', lastName: 'Diop' }) },
         },
         { provide: PhotoCvService, useValue: { carree: vi.fn(async () => APERCU) } },
       ],

@@ -1,16 +1,30 @@
 <div class="page">
   <app-entete-page titre="Mon CV">
-    <p>Remplissez votre CV, vérifiez l'aperçu, puis téléchargez-le en PDF.</p>
-    <app-bouton actions variante="secondaire" [lien]="['/mon-espace/profil']">Mon profil</app-bouton>
+    <p>Deux CV distincts, en français et en anglais : remplissez chaque version, vérifiez l'aperçu, puis téléchargez-la en PDF (une page A4).</p>
+    <app-bouton actions variante="secondaire" [lien]="[lienProfil]">Mon profil</app-bouton>
   </app-entete-page>
 
   @if (chargement()) {
     <app-spinner libelle="Chargement de votre CV…" />
   } @else {
+    <app-onglets [onglets]="onglets" [actif]="langue()" (actifChange)="changerLangue($event)" />
+
     @if (erreur()) { <app-alerte>{{ erreur() }}</app-alerte> }
-    @if (succes()) { <app-alerte type="succes">CV enregistré.</app-alerte> }
+    @if (succes(); as s) { <app-alerte type="succes">{{ s }}</app-alerte> }
+    @if (tropLong()) {
+      <app-alerte type="attention">Ce CV dépasse une page A4 : le PDF est réduit, et la fin est coupée. Raccourcissez le résumé ou les descriptions.</app-alerte>
+    }
     @if (nouveau() && !erreur()) {
-      <app-alerte type="succes">Vous n'avez pas encore de CV : nous avons pré-rempli celui-ci avec votre profil.</app-alerte>
+      <div class="version-absente" role="status">
+        @if (preRempli()) {
+          <p>Version {{ nomVersion[langue()] }} pré-remplie à partir de la version {{ nomVersion[autreLangue()] }} : relisez et traduisez avant d'enregistrer.</p>
+        } @else {
+          <p>Vous n'avez pas encore de CV {{ nomCv[langue()] }} : celui-ci est pré-rempli avec votre profil.</p>
+          @if (autreDisponible()) {
+            <app-bouton variante="secondaire" [petit]="true" (clic)="creerDepuisAutre()">Créer la version {{ nomVersion[langue()] }} à partir de la version {{ nomVersion[autreLangue()] }}</app-bouton>
+          }
+        }
+      </div>
     }
 
     <div class="disposition">
@@ -21,16 +35,31 @@
           <p class="lecture-seule">Nom, email et téléphone proviennent de votre compte.</p>
           <app-champ libelle="Titre du CV" formControlName="titre" [requis]="true" placeholder="Ex. Développeur Fullstack Java/React"
             [erreur]="formulaire.controls.titre.touched && formulaire.controls.titre.invalid ? 'Le titre est obligatoire.' : null" />
-          <app-selecteur-modele-cv libelle="Modèle" formControlName="modele" />
+          <app-selecteur-modele-cv libelle="Modèle" formControlName="modele" [langue]="langue()" />
           @if (modeleAEnregistrer()) {
             <p class="lecture-seule" role="status">Enregistrez le CV pour retrouver ce modèle à votre prochaine visite.</p>
           }
-          <div class="grille">
-            <app-champ libelle="Langue du CV" type="select" formControlName="langue" [options]="languesCv" />
-          </div>
           <app-case-a-cocher libelle="Afficher mon téléphone sur le CV" formControlName="afficherTelephone" />
-          <app-champ libelle="Résumé" type="textarea" formControlName="resume" [lignes]="4" placeholder="Présentez-vous en quelques lignes." />
+          @if (anglais()) {
+            <app-champ libelle="Professional Summary" type="textarea" formControlName="resume" [lignes]="4"
+              placeholder="Two or three sentences: who you are, what you do best, what you are looking for." />
+          } @else {
+            <app-champ libelle="Profil" type="textarea" formControlName="resume" [lignes]="4" placeholder="Présentez-vous en quelques lignes." />
+          }
         </div>
+</app-carte>
+
+        @if (!anglais()) {
+          <app-carte class="fiche">
+<div class="corps">
+            <h2>Informations personnelles</h2>
+            <p class="lecture-seule">Facultatives, sur le CV français seulement. La date de naissance est affichée sous forme d'âge.</p>
+            <div class="grille">
+              <app-champ libelle="Date de naissance" type="date" formControlName="dateNaissance" />
+              <app-champ libelle="Nationalité" formControlName="nationalite" placeholder="Sénégalaise" />
+              <app-champ libelle="Permis de conduire" formControlName="permis" placeholder="Permis B" />
+            </div>
+          </div>
 </app-carte>
 
         <app-carte class="fiche">
@@ -56,6 +85,7 @@
           </div>
         </div>
 </app-carte>
+        }
 
         <app-carte class="fiche">
 <div class="corps">
@@ -76,7 +106,12 @@
                 <app-champ libelle="Fin" formControlName="endDate" type="date" />
               </div>
               @if (datesInvalides(g)) { <span class="invalide">La date de fin précède la date de début.</span> }
-              <app-champ libelle="Description" type="textarea" formControlName="description" />
+              @if (anglais()) {
+                <app-champ libelle="Achievements (one per line, shown as bullet points)" type="textarea" formControlName="description"
+                  placeholder="Built a REST API used by 3 teams&#10;Cut page load time by 40%" />
+              } @else {
+                <app-champ libelle="Description" type="textarea" formControlName="description" />
+              }
               <app-bouton variante="danger" [petit]="true" class="btn-ligne" (clic)="retirer(experiences, i)">Supprimer cette expérience</app-bouton>
             </div>
           }
@@ -123,10 +158,10 @@
 
         <div class="barre-actions">
           <app-bouton type="submit" [chargement]="enregistrement()">
-            {{ enregistrement() ? 'Enregistrement…' : 'Enregistrer le CV' }}
+            {{ enregistrement() ? 'Enregistrement…' : 'Enregistrer le CV ' + nomCv[langue()] }}
           </app-bouton>
           <app-bouton variante="secondaire" [chargement]="telechargement()" (clic)="telecharger()">
-            {{ telechargement() ? 'Génération…' : 'Télécharger en PDF' }}
+            {{ telechargement() ? 'Génération…' : 'Télécharger le CV ' + nomCv[langue()] + ' (PDF)' }}
           </app-bouton>
         </div>
       </form>

@@ -1,11 +1,12 @@
-import { Component, forwardRef, input, signal } from '@angular/core';
+import { Component, computed, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { MODELES_CV } from '../modeles/cv.modele';
+import { modelesDeLangue } from '../modeles/cv.modele';
 
 /**
  * Choix du modèle de CV, avec une miniature par modèle (couleurs de la charte) :
  * <app-selecteur-modele-cv libelle="Modèle" formControlName="modele" />
- * La valeur est le code du modèle (MODELES_CV). L'aperçu du CV se met à jour dès que la valeur change.
+ * La valeur est le code du modèle (MODELES_CV). Seuls les modèles de la langue du CV sont proposés (ALUM-272).
+ * L'aperçu du CV se met à jour dès que la valeur change.
  */
 @Component({
   selector: 'app-selecteur-modele-cv',
@@ -13,10 +14,10 @@ import { MODELES_CV } from '../modeles/cv.modele';
     <fieldset [disabled]="desactive()">
       <legend>{{ libelle() }}</legend>
       <div class="choix">
-        @for (m of modeles; track m.code) {
+        @for (m of modeles(); track m.code) {
           <label [class.actif]="m.code === valeur()" [style.--accent]="'var(' + m.accent + ')'">
             <input type="radio" [name]="nom" [value]="m.code" [checked]="m.code === valeur()" (change)="choisir(m.code)" (blur)="contact()" />
-            <span class="mini" [class.pleine]="m.colonnePleine" aria-hidden="true">
+            <span class="mini" [class.pleine]="m.colonnePleine" [class.une-colonne]="m.langue === 'Anglais'" aria-hidden="true">
               <span class="colonne"></span>
               <span class="page"><i></i><i></i><i></i><i></i></span>
             </span>
@@ -60,6 +61,8 @@ import { MODELES_CV } from '../modeles/cv.modele';
     }
     .colonne { background: var(--g0); }
     .pleine .colonne { background: var(--accent); }
+    .une-colonne { grid-template-columns: 1fr; }
+    .une-colonne .colonne { display: none; }
     .page { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.3rem; }
     .page i { display: block; height: 3px; border-radius: 2px; background: var(--mu); opacity: 0.35; }
     .page i:first-child { width: 70%; height: 5px; background: var(--accent); opacity: 1; }
@@ -72,7 +75,8 @@ export class SelecteurModeleCv implements ControlValueAccessor {
   private static prochainNom = 0;
 
   readonly libelle = input.required<string>();
-  protected readonly modeles = MODELES_CV;
+  readonly langue = input<string>('Français');
+  protected readonly modeles = computed(() => modelesDeLangue(this.langue()));
   protected readonly nom = `modele-cv-${SelecteurModeleCv.prochainNom++}`;
   protected readonly valeur = signal('');
   protected readonly desactive = signal(false);

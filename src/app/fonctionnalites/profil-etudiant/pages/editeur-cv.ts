@@ -2,14 +2,16 @@ import { CaseACocher } from '../../../commun/components/case-a-cocher/case-a-coc
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { catchError, map, of, startWith, switchMap, throwError } from 'rxjs';
+import { catchError, firstValueFrom, forkJoin, map, of, startWith } from 'rxjs';
 import { StudentsService } from '../../../api/generes/alumni/api/students.service';
+import { CvResponse } from '../../../api/generes/alumni/model/cvResponse';
 import { Alerte } from '../../../commun/components/alerte/alerte';
 import { Bouton } from '../../../commun/components/bouton/bouton';
 import { EntetePage } from '../../../commun/components/entete-page/entete-page';
 import { Carte } from '../../../commun/components/carte/carte';
 import { Champ } from '../../../commun/components/champ/champ';
 import { ChampFichier } from '../../../commun/components/champ-fichier/champ-fichier';
+import { Onglets } from '../../../commun/components/onglets/onglets';
 import { PucesCompetences } from '../../../commun/components/puces-competences/puces-competences';
 import { Spinner } from '../../../commun/components/spinner/spinner';
 import { ErreurApi } from '../../../commun/modeles/erreur-api.model';
@@ -18,21 +20,34 @@ import { AuthentificationService } from '../../../socle/authentification/service
 import { ApercuCv } from '../composants/apercu-cv';
 import { SelecteurModeleCv } from '../composants/selecteur-modele-cv';
 import {
+  autreVersion,
   cvInitial,
   depuisCvEnregistre,
   DonneesCv,
-  LANGUES_CV,
-  MODELE_PAR_DEFAUT,
-  NIVEAUX_LANGUE,
   ignorerLignesVides,
+  langueCv,
+  modeleCv,
+  NIVEAUX_LANGUE,
+  nomFichierPdf,
   versRequeteCv,
+  VersionCv,
 } from '../modeles/cv.modele';
 import { CvPdfService } from '../services/cv-pdf.service';
 import { PhotoCvService, TAILLE_MAX_PHOTO_MO, verifierPhoto } from '../services/photo-cv.service';
 
+/** « la version française », « le CV français » : accords de chaque langue dans les textes. */
+const NOM_VERSION: Record<VersionCv, string> = { Français: 'française', Anglais: 'anglaise' };
+const NOM_CV: Record<VersionCv, string> = { Français: 'français', Anglais: 'anglais' };
+
+/**
+ * Éditeur du CV (ALUM-109), en deux versions distinctes (ALUM-272) : un CV français et un CV anglais, enregistrés
+ * séparément, chacun avec ses modèles. La version manquante peut être pré-remplie à partir de l'autre ; rien n'est
+ * enregistré avant que l'auteur ne relise et n'enregistre. Le PDF vient du serveur (une page A4).
+ * Ouvert aux étudiants et aux Alumni (ALUM-273).
+ */
 @Component({
   selector: 'app-editeur-cv',
-  imports: [ReactiveFormsModule, Alerte, ApercuCv, Bouton, CaseACocher, EntetePage, Carte, Champ, ChampFichier, PucesCompetences, SelecteurModeleCv, Spinner],
+  imports: [ReactiveFormsModule, Alerte, ApercuCv, Bouton, CaseACocher, EntetePage, Carte, Champ, ChampFichier, Onglets, PucesCompetences, SelecteurModeleCv, Spinner],
   templateUrl: './editeur-cv.html',
   styleUrls: ['./profil-etudiant.scss', './editeur-cv.scss'],
 })
@@ -44,14 +59,22 @@ export class EditeurCv implements OnInit {
   private readonly photos = inject(PhotoCvService);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly languesCv = LANGUES_CV.map((l) => ({ valeur: l, libelle: l }));
   protected readonly niveaux = NIVEAUX_LANGUE.map((n) => ({ valeur: n, libelle: n }));
+  protected readonly onglets = [
+    { cle: 'Français', libelle: 'CV français' },
+    { cle: 'Anglais', libelle: 'CV anglais' },
+  ];
+  protected readonly nomVersion = NOM_VERSION;
+  protected readonly nomCv = NOM_CV;
+  protected readonly lienProfil = this.auth.role() === 'ALUMNI' ? '/espace-alumni/profil' : '/mon-espace/profil';
 
   protected readonly formulaire = this.fb.group({
     titre: ['', [Validators.required, Validators.maxLength(150)]],
-    modele: [MODELE_PAR_DEFAUT as string, Validators.required],
-    langue: ['Français', Validators.required],
+    modele: [modeleCv(null).code as string, Validators.required],
     afficherTelephone: [true],
+    dateNaissance: [''],
+    nationalite: ['', Validators.maxLength(80)],
+    permis: ['', Validators.maxLength(50)],
     resume: ['', Validators.maxLength(2000)],
     competences: [[] as string[]],
     experiences: this.fb.array<FormGroup>([]),
@@ -60,7 +83,14 @@ export class EditeurCv implements OnInit {
   });
   private readonly identite = signal<DonneesCv>(cvInitial(null, null));
 
-  // ----- Photo du CV (ALUM-256) : enregistrée dès qu'elle est choisie, à part du reste du CV -----
+  /** Langue de la version affichée ; les deux versions sont indépendantes. */
+  protected readonly langue = signal<VersionCv>('Français');
+  /** Versions enregistrées, par langue. */
+  private readonly versions = signal<Partial<Record<VersionCv, CvResponse>>>({});
+  /** Saisie non enregistrée de l'autre onglet, gardée le temps de la visite. */
+  private readonly brouillons: Partial<Record<VersionCv, DonneesCv>> = {};
+
+  // ----- Photo du CV (ALUM-256) : enregistrée dès qu'elle est choisie, à part du reste du CV ; CV français seulement -----
   protected readonly taillePhotoMo = TAILLE_MAX_PHOTO_MO;
   protected readonly champPhoto = new FormControl<File | null>(null);
   protected readonly photo = signal<string | null>(null);
@@ -76,38 +106,59 @@ export class EditeurCv implements OnInit {
     { initialValue: this.formulaire.getRawValue() },
   );
 
-  /** Données pour l'aperçu et le PDF : identité du compte + contenu du formulaire. */
+  /** Données pour l'aperçu : identité du compte + contenu du formulaire. */
   protected readonly donnees = computed<DonneesCv>(() => {
     const v = this.valeurs();
+    const francais = this.langue() === 'Français';
     return ignorerLignesVides({
       ...this.identite(),
       titre: v.titre,
       modele: v.modele,
-      langue: v.langue,
+      langue: this.langue(),
       afficherTelephone: v.afficherTelephone,
+      dateNaissance: francais ? v.dateNaissance : '',
+      nationalite: francais ? v.nationalite : '',
+      permis: francais ? v.permis : '',
       resume: v.resume,
       competences: v.competences,
       experiences: v.experiences as DonneesCv['experiences'],
       formations: v.formations as DonneesCv['formations'],
       langues: v.langues as DonneesCv['langues'],
-      photo: this.photo(),
+      // ni photo ni centres d'intérêt dans un CV anglais
+      interets: francais ? this.identite().interets : [],
+      photo: francais ? this.photo() : null,
     });
   });
+
+  protected readonly anglais = computed(() => this.langue() === 'Anglais');
+  protected readonly autreLangue = computed<VersionCv>(() => (this.anglais() ? 'Français' : 'Anglais'));
+  /** La version affichée n'est pas encore enregistrée. */
+  protected readonly nouveau = computed(() => !this.versions()[this.langue()]);
+  /** L'autre version existe (enregistrée ou en cours de saisie) : elle peut servir de point de départ. */
+  protected readonly autreDisponible = computed(() => {
+    this.versions();
+    return !!this.versions()[this.autreLangue()] || !!this.brouillons[this.autreLangue()];
+  });
+  /** Le CV enregistré dépasse une page : le PDF sera réduit puis coupé (ALUM-272). */
+  protected readonly tropLong = computed(() => this.versions()[this.langue()]?.onePage === false);
 
   protected readonly chargement = signal(true);
   protected readonly enregistrement = signal(false);
   protected readonly telechargement = signal(false);
   protected readonly erreur = signal<string | null>(null);
-  protected readonly succes = signal(false);
-  protected readonly nouveau = signal(false);
-  /** Modèle enregistré avec le CV (celui qu'on retrouvera à la prochaine visite) ; le modèle par défaut tant que rien n'est enregistré. */
-  private readonly modeleEnregistre = signal<string>(MODELE_PAR_DEFAUT);
-  /** Vrai quand le modèle choisi n'est pas encore celui qui sera retrouvé à la prochaine visite. */
+  protected readonly succes = signal<string | null>(null);
+  protected readonly preRempli = signal(false);
+  /** Modèle enregistré avec la version affichée (celui qu'on retrouvera à la prochaine visite). */
+  private readonly modeleEnregistre = computed(() => this.versions()[this.langue()]?.template ?? modeleCv(null, this.langue()).code);
   protected readonly modeleAEnregistrer = computed(() => this.donnees().modele !== this.modeleEnregistre());
 
   get experiences(): FormArray<FormGroup> { return this.formulaire.controls.experiences; }
   get formations(): FormArray<FormGroup> { return this.formulaire.controls.formations; }
   get langues(): FormArray<FormGroup> { return this.formulaire.controls.langues; }
+
+  private get id(): string | undefined {
+    return this.auth.utilisateur()?.id;
+  }
 
   ngOnInit(): void {
     const utilisateur = this.auth.utilisateur();
@@ -118,34 +169,27 @@ export class EditeurCv implements OnInit {
       return;
     }
 
-    this.api
-      .getStudentById(id)
-      .pipe(
-        switchMap((profil) =>
-          this.api.getStudentCv(id).pipe(
-            map((cv) => ({ profil, cv })),
-            // Pas encore de CV : on part d'un CV pré-rempli avec le profil.
-            catchError((e) => (e instanceof ErreurApi && e.statut === 404 ? of({ profil, cv: null }) : throwError(() => e))),
-          ),
-        ),
-      )
-      .subscribe({
-        next: ({ profil, cv }) => {
-          const base = cvInitial(utilisateur, profil);
-          this.identite.set(base);
-          this.nouveau.set(!cv);
-          const charge = cv ? depuisCvEnregistre(cv, base) : base;
-          this.modeleEnregistre.set(charge.modele);
-          this.appliquer(charge);
-          this.chargement.set(false);
-          // Sans CV enregistré, une photo peut déjà exister : on la demande quand même.
-          if (!cv || cv.hasPhoto) this.chargerPhoto(id);
-        },
-        error: (e) => {
-          this.erreur.set(messageErreur(e, { 404: 'Profil introuvable.', 403: 'Accès refusé.' }));
-          this.chargement.set(false);
-        },
-      });
+    forkJoin({
+      profil: this.api.getStudentById(id),
+      cvs: this.api.listStudentCvs(id).pipe(catchError((e) => (e instanceof ErreurApi && e.statut === 404 ? of([]) : Promise.reject(e)))),
+    }).subscribe({
+      next: ({ profil, cvs }) => {
+        this.identite.set(cvInitial(utilisateur, profil));
+        const versions: Partial<Record<VersionCv, CvResponse>> = {};
+        for (const cv of cvs) versions[langueCv(cv.language)] = cv;
+        this.versions.set(versions);
+        // on ouvre la version française, sinon l'anglaise si c'est la seule
+        this.langue.set(!versions['Français'] && versions['Anglais'] ? 'Anglais' : 'Français');
+        this.afficherVersion();
+        this.chargement.set(false);
+        // Sans CV enregistré, une photo peut déjà exister : on la demande quand même.
+        if (!versions['Français'] || versions['Français'].hasPhoto) this.chargerPhoto(id);
+      },
+      error: (e) => {
+        this.erreur.set(messageErreur(e, { 404: 'Profil introuvable.', 403: 'Accès refusé.' }));
+        this.chargement.set(false);
+      },
+    });
   }
 
   constructor() {
@@ -159,6 +203,38 @@ export class EditeurCv implements OnInit {
       .subscribe((fichier) => {
         if (fichier) void this.envoyerPhoto(fichier);
       });
+  }
+
+  /** Passe à l'autre version ; la saisie en cours est gardée pour le retour. */
+  protected changerLangue(cle: string): void {
+    const vers = langueCv(cle);
+    if (vers === this.langue()) return;
+    if (this.formulaire.dirty) this.brouillons[this.langue()] = this.donnees();
+    this.langue.set(vers);
+    this.erreur.set(null);
+    this.succes.set(null);
+    this.afficherVersion();
+  }
+
+  /** Affiche le brouillon de la langue, sinon la version enregistrée, sinon un CV pré-rempli avec le profil. */
+  private afficherVersion(): void {
+    const langue = this.langue();
+    const enregistre = this.versions()[langue];
+    const base = { ...this.identite(), langue, modele: modeleCv(null, langue).code };
+    const brouillon = this.brouillons[langue];
+    this.preRempli.set(false);
+    this.appliquer(brouillon ?? (enregistre ? depuisCvEnregistre(enregistre, base) : base));
+    if (brouillon) this.formulaire.markAsDirty();
+    else this.formulaire.markAsPristine();
+  }
+
+  /** Création assistée (ALUM-272) : pré-remplit cette version à partir de l'autre, sans rien enregistrer. */
+  protected creerDepuisAutre(): void {
+    const autre = this.autreLangue();
+    const source = this.brouillons[autre] ?? depuisCvEnregistre(this.versions()[autre]!, { ...this.identite(), langue: autre });
+    this.appliquer(autreVersion({ ...source, photo: this.photo() }, this.langue()));
+    this.formulaire.markAsDirty();
+    this.preRempli.set(true);
   }
 
   /** Photo déjà enregistrée : en cas d'échec, le CV garde simplement les initiales. */
@@ -179,7 +255,7 @@ export class EditeurCv implements OnInit {
 
   /** Aperçu immédiat, puis enregistrement ; en cas de refus, l'ancienne photo revient. */
   private async envoyerPhoto(fichier: File): Promise<void> {
-    const id = this.auth.utilisateur()?.id;
+    const id = this.id;
     this.erreurPhoto.set(null);
     this.succesPhoto.set(null);
     const refus = verifierPhoto(fichier);
@@ -222,7 +298,7 @@ export class EditeurCv implements OnInit {
   }
 
   protected supprimerPhoto(): void {
-    const id = this.auth.utilisateur()?.id;
+    const id = this.id;
     if (!id) return;
     this.erreurPhoto.set(null);
     this.succesPhoto.set(null);
@@ -243,9 +319,11 @@ export class EditeurCv implements OnInit {
   private appliquer(d: DonneesCv): void {
     this.formulaire.patchValue({
       titre: d.titre,
-      modele: d.modele,
-      langue: d.langue,
+      modele: modeleCv(d.modele, this.langue()).code,
       afficherTelephone: d.afficherTelephone,
+      dateNaissance: d.dateNaissance,
+      nationalite: d.nationalite,
+      permis: d.permis,
       resume: d.resume,
       competences: d.competences,
     });
@@ -284,7 +362,10 @@ export class EditeurCv implements OnInit {
   protected ajouterExperience(): void { this.experiences.push(this.groupeExperience()); }
   protected ajouterFormation(): void { this.formations.push(this.groupeFormation()); }
   protected ajouterLangue(): void { this.langues.push(this.groupeLangue()); }
-  protected retirer(tableau: FormArray<FormGroup>, index: number): void { tableau.removeAt(index); }
+  protected retirer(tableau: FormArray<FormGroup>, index: number): void {
+    tableau.removeAt(index);
+    this.formulaire.markAsDirty();
+  }
 
   /** Dates incohérentes : la fin précède le début. */
   protected datesInvalides(g: FormGroup): boolean {
@@ -307,34 +388,44 @@ export class EditeurCv implements OnInit {
   }
 
   protected enregistrer(): void {
-    const id = this.auth.utilisateur()?.id;
-    this.erreur.set(null);
-    this.succes.set(false);
-    if (!id || !this.versionValide()) return;
-
-    this.enregistrement.set(true);
-    this.api.updateStudentCv(id, versRequeteCv(this.donnees())).subscribe({
-      next: () => {
-        this.enregistrement.set(false);
-        this.nouveau.set(false);
-        this.modeleEnregistre.set(this.donnees().modele);
-        this.succes.set(true);
-      },
-      error: (e) => {
-        this.enregistrement.set(false);
-        this.erreur.set(messageErreur(e, { 400: 'Certaines informations du CV sont invalides.', 403: 'Vous ne pouvez modifier que votre propre CV.' }));
-      },
-    });
+    void this.sauvegarder();
   }
 
-  protected async telecharger(): Promise<void> {
+  /** Enregistre la version affichée ; vrai si elle l'est. */
+  private async sauvegarder(): Promise<boolean> {
+    const id = this.id;
     this.erreur.set(null);
-    if (!this.versionValide()) return;
+    this.succes.set(null);
+    if (!id || !this.versionValide()) return false;
+
+    const langue = this.langue();
+    this.enregistrement.set(true);
+    try {
+      const cv = await firstValueFrom(this.api.updateStudentCv(id, versRequeteCv(this.donnees())));
+      this.versions.update((v) => ({ ...v, [langue]: cv }));
+      delete this.brouillons[langue];
+      this.formulaire.markAsPristine();
+      this.preRempli.set(false);
+      this.succes.set(`CV ${NOM_CV[langue]} enregistré.`);
+      return true;
+    } catch (e) {
+      this.erreur.set(messageErreur(e, { 400: 'Certaines informations du CV sont invalides.', 403: 'Vous ne pouvez modifier que votre propre CV.' }));
+      return false;
+    } finally {
+      this.enregistrement.set(false);
+    }
+  }
+
+  /** Le PDF est produit par le serveur à partir de la version enregistrée : on enregistre d'abord si besoin. */
+  protected async telecharger(): Promise<void> {
+    const id = this.id;
+    if (!id) return;
+    if ((this.formulaire.dirty || this.nouveau()) && !(await this.sauvegarder())) return;
     this.telechargement.set(true);
     try {
-      await this.pdf.telecharger(this.donnees());
+      await this.pdf.telecharger(id, this.langue(), nomFichierPdf(this.donnees()));
     } catch {
-      this.erreur.set('Impossible de générer le PDF. Réessayez.');
+      this.erreur.set('Impossible de télécharger le PDF. Réessayez.');
     } finally {
       this.telechargement.set(false);
     }
