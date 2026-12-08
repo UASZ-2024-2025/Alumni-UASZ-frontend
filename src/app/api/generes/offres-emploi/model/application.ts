@@ -17,6 +17,10 @@ export interface Application {
     studentId?: string;
     studentName?: string;
     cvId?: string;
+    /**
+     * CV importé en PDF (ALUM-273), à lire avec `GET /cv-files/{id}` d\'alumni-student-company-service.
+     */
+    cvFileId?: string;
     coverLetter?: string;
     status?: ApplicationStatus;
     createdAt?: string;

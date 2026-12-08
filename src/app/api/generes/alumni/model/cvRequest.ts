@@ -21,6 +21,18 @@ export interface CvRequest {
      * Afficher le téléphone du compte sur le CV. Absent : le choix enregistré est gardé (affiché par défaut). 
      */
     showPhone?: boolean;
+    /**
+     * CV français seulement (l\'âge est affiché, pas la date).
+     */
+    birthDate?: string;
+    /**
+     * CV français seulement.
+     */
+    nationality?: string;
+    /**
+     * CV français seulement.
+     */
+    drivingLicence?: string;
     skills?: Array<string>;
     experiences?: Array<CvExperience>;
     educations?: Array<CvEducation>;

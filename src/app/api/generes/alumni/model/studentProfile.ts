@@ -23,6 +23,10 @@ export interface StudentProfile {
     skills?: Array<string>;
     availabilityStatus?: AvailabilityStatus;
     availabilityDate?: string;
+    /**
+     * Le CV est caché aux autres (« Je suis inséré », ALUM-275).
+     */
+    cvHidden?: boolean;
 }
 export namespace StudentProfile {
 }

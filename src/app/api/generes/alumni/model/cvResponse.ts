@@ -35,5 +35,21 @@ export interface CvResponse {
      * Vrai si l\'étudiant a une photo que l\'appelant peut lire (mêmes lecteurs que le CV) ; elle se lit avec `GET /students/{id}/cv/photo`. 
      */
     hasPhoto?: boolean;
+    /**
+     * CV français seulement (l\'âge est affiché, pas la date).
+     */
+    birthDate?: string;
+    /**
+     * CV français seulement.
+     */
+    nationality?: string;
+    /**
+     * CV français seulement.
+     */
+    drivingLicence?: string;
+    /**
+     * Vrai si le PDF tient sur une page sans rien couper ; faux si le CV est trop long et sera coupé en bas de page (ALUM-272). 
+     */
+    onePage?: boolean;
 }
 

@@ -11,7 +11,14 @@
 
 export interface ApplicationCreateRequest { 
     studentId: string;
+    /**
+     * Version du CV de la plateforme jointe (française ou anglaise).
+     */
     cvId?: string;
+    /**
+     * CV importé en PDF (ALUM-273). Exclusif avec `cvId`.
+     */
+    cvFileId?: string;
     coverLetter?: string;
 }
 
