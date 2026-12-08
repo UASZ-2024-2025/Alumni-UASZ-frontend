@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { MatchingsService } from '../../../api/generes/analyses-correspondances/api/matchings.service';
@@ -27,7 +28,7 @@ const ERREURS: Record<number, string> = {
 /** ALUM-186 : « Candidats suggérés » pour une offre, avec le score et les compétences en commun. */
 @Component({
   selector: 'app-candidats-suggeres',
-  imports: [FormsModule, Alerte, BarreScore, ProposerOffre, Bouton, Carte, Champ, EntetePage, EtatVide, PucesCompetences, Spinner],
+  imports: [FormsModule, RouterLink, Alerte, BarreScore, ProposerOffre, Bouton, Carte, Champ, EntetePage, EtatVide, PucesCompetences, Spinner],
   templateUrl: './candidats-suggeres.html',
   styleUrl: '../offres-emploi.scss',
 })

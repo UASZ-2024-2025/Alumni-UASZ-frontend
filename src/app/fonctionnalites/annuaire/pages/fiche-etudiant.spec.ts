@@ -20,7 +20,7 @@ describe('FicheEtudiant : bouton Contacter', () => {
           provide: StudentsService,
           useValue: {
             getStudentById: vi.fn(() => of({ id: 's1', ...profil } as StudentProfile)),
-            getStudentCv: vi.fn(() => NEVER),
+            listStudentCvs: vi.fn(() => NEVER),
           },
         },
       ],
@@ -54,7 +54,7 @@ describe('FicheEtudiant : entreprise (ALUM-271)', () => {
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: 's1' })) } },
         { provide: AuthentificationService, useValue: { utilisateur: () => ({ id: 'rh-1' }), role: () => role } },
-        { provide: StudentsService, useValue: { getStudentById: vi.fn(profil), getStudentCv: vi.fn(cv) } },
+        { provide: StudentsService, useValue: { getStudentById: vi.fn(profil), listStudentCvs: vi.fn(cv) } },
       ],
     });
     const fixture = TestBed.createComponent(FicheEtudiant);
@@ -85,5 +85,55 @@ describe('FicheEtudiant : entreprise (ALUM-271)', () => {
 
   it('un étudiant ne propose pas d’offre', () => {
     expect(creer('ETUDIANT', etudiant, () => NEVER).querySelector('app-proposer-offre')).toBeNull();
+  });
+});
+
+describe('FicheEtudiant : CV français et anglais (ALUM-274, ALUM-275)', () => {
+  const FR = { id: 'cv-fr', title: 'Développeuse', language: 'Français', skills: [] };
+  const EN = { id: 'cv-en', title: 'Developer', language: 'Anglais', skills: [] };
+  const creer = (role: string, cvs: unknown[], profil: Partial<StudentProfile> = {}, moi = 'rh-1') => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: 's1' })) } },
+        { provide: AuthentificationService, useValue: { utilisateur: () => ({ id: moi }), role: () => role } },
+        {
+          provide: StudentsService,
+          useValue: {
+            getStudentById: vi.fn(() => of({ id: 's1', userId: 'u-1', firstName: 'Awa', lastName: 'Diop', ...profil } as StudentProfile)),
+            listStudentCvs: vi.fn(() => of(cvs)),
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(FicheEtudiant);
+    fixture.detectChanges();
+    return { fixture, el: fixture.nativeElement as HTMLElement };
+  };
+
+  it('une entreprise voit les deux versions et télécharge chacune', () => {
+    const { fixture, el } = creer('ENTREPRISE', [FR, EN]);
+    expect(el.textContent).toContain('Télécharger le CV français (PDF)');
+    [...el.querySelectorAll<HTMLButtonElement>('app-onglets button')].find((b) => b.textContent?.includes('CV anglais'))!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('app-apercu-cv')!.textContent).toContain('Developer');
+    expect(el.textContent).toContain('Télécharger le CV anglais (PDF)');
+  });
+
+  it("explique qu'un CV masqué n'est plus consultable", () => {
+    const { el } = creer('ENTREPRISE', [], { cvHidden: true });
+    expect(el.querySelector('app-apercu-cv')).toBeNull();
+    expect(el.textContent).toContain("Ce CV n'est plus consultable");
+  });
+
+  it('son auteur voit toujours son CV masqué, avec un rappel', () => {
+    const { el } = creer('ALUMNI', [FR], { cvHidden: true }, 'u-1');
+    expect(el.querySelector('app-apercu-cv')).not.toBeNull();
+    expect(el.textContent).toContain('Votre CV est masqué');
+  });
+
+  it("un étudiant ne voit pas le CV d'un autre étudiant", () => {
+    const { el } = creer('ETUDIANT', [FR]);
+    expect(el.querySelector('app-apercu-cv')).toBeNull();
   });
 });

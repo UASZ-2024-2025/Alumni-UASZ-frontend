@@ -28,3 +28,6 @@ blockquote { margin: 0; padding: .6rem .9rem; border-left: 3px solid var(--g7); 
 
 /* Explication du score de compatibilité (ALUM-271) */
 .explication { color: var(--mu); margin: 0 0 1rem; max-width: 70ch; }
+
+// Candidats suggérés (ALUM-274) : accès au profil et au CV.
+.actions-candidat { margin: 8px 0; }
