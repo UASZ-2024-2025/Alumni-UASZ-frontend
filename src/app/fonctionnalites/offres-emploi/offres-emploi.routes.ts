@@ -30,8 +30,9 @@ const fournisseursMatching: Provider[] = [
   MatchingsService,
 ];
 
-const estEtudiant: CanMatchFn = () =>
-  inject(AuthentificationService).role() === 'ETUDIANT';
+/** Les étudiants et les Alumni postulent et suivent leurs candidatures (ALUM-273). */
+const estCandidat: CanMatchFn = () =>
+  ['ETUDIANT', 'ALUMNI'].includes(inject(AuthentificationService).role() ?? '');
 
 /** Squelette (AL-49) : remplacer chaque enConstruction par la vraie page. */
 export const OFFRES_EMPLOI_ROUTES: Routes = [
@@ -46,7 +47,7 @@ export const OFFRES_EMPLOI_ROUTES: Routes = [
   {
     path: 'candidatures',
     title: 'Mes candidatures',
-    canMatch: [estEtudiant],
+    canMatch: [estCandidat],
     providers: fournisseursOffres,
     loadComponent: () => import('./pages/mes-candidatures').then((m) => m.MesCandidatures),
   },
@@ -75,7 +76,8 @@ export const OFFRES_EMPLOI_ROUTES: Routes = [
     path: 'offres-emploi/:id/candidats-suggeres',
     title: 'Candidats suggérés',
     canActivate: [roleGuard],
-    data: { roles: ['ENTREPRISE'], titre: 'Candidats suggérés', ticket: 'ALUM-186' },
+    // l'auteur de l'offre : entreprise, ou Alumni qui publie (ALUM-274)
+    data: { roles: ['ENTREPRISE', 'ALUMNI'], titre: 'Candidats suggérés', ticket: 'ALUM-186' },
     providers: fournisseursMatching,
     loadComponent: () => import('./pages/candidats-suggeres').then((m) => m.CandidatsSuggeres),
   },
@@ -103,11 +105,13 @@ export const OFFRES_EMPLOI_ROUTES: Routes = [
     loadComponent: () => import('./pages/propositions-envoyees').then((m) => m.PropositionsEnvoyees),
   },
   {
-    path: 'correspondances',
-    title: 'Correspondances',
+    path: 'recommandations',
+    title: 'Recommandations',
     canActivate: [roleGuard],
-    data: { roles: ['ETUDIANT'], titre: 'Correspondances', ticket: 'ALUM-186' },
+    data: { roles: ['ETUDIANT'], titre: 'Recommandations', ticket: 'ALUM-186' },
     providers: fournisseursMatching,
     loadComponent: () => import('./pages/offres-recommandees').then((m) => m.OffresRecommandees),
   },
+  // Ancienne adresse (avant ALUM-277) : les liens déjà envoyés restent valables.
+  { path: 'correspondances', pathMatch: 'full', redirectTo: 'recommandations' },
 ];

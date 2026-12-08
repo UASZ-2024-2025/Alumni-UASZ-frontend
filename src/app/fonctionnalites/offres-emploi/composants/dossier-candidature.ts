@@ -11,13 +11,15 @@ import { Spinner } from '../../../commun/components/spinner/spinner';
 import { ErreurApi } from '../../../commun/modeles/erreur-api.model';
 import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
 import { ApercuCv } from '../../profil-etudiant/composants/apercu-cv';
+import { nomFichierPdf } from '../../profil-etudiant/modeles/cv.modele';
 import { CvPdfService } from '../../profil-etudiant/services/cv-pdf.service';
 import { libelleCandidature, tonCandidature } from '../libelles';
-import { CvCandidat, chargerCvCandidat } from '../services/cv-candidat';
+import { CvCandidat, chargerCvsCandidat } from '../services/cv-candidat';
 
 /**
  * ALUM-259 : dossier d'une candidature reçue, lu par le recruteur dans une modale.
- * Onglet « Lettre de motivation » et onglet « CV » (même rendu que l'éditeur de l'étudiant, téléchargeable en PDF).
+ * Onglet « Lettre de motivation » et onglet « CV » : la version du CV de la plateforme choisie par le candidat
+ * (même rendu que l'éditeur, PDF du serveur), ou le PDF qu'il a importé (ALUM-273).
  * Le CV n'est chargé qu'à la première ouverture de son onglet.
  */
 @Component({
@@ -49,7 +51,15 @@ import { CvCandidat, chargerCvCandidat } from '../services/cv-candidat';
       </section>
     } @else {
       <section aria-label="CV du candidat" [attr.aria-busy]="chargementCv()">
-        @if (!c.cvId) {
+        @if (c.cvFileId) {
+          <div class="importe">
+            <p><strong>CV importé en PDF</strong><br />Le candidat a joint son propre fichier.</p>
+            <app-bouton variante="secondaire" [petit]="true" [chargement]="telechargement()" (clic)="telechargerImporte()">
+              Télécharger le CV (PDF)
+            </app-bouton>
+          </div>
+          @if (erreurCv(); as message) { <app-alerte>{{ message }}</app-alerte> }
+        } @else if (!c.cvId) {
           <p class="vide">Aucun CV n'est joint à cette candidature.</p>
         } @else if (chargementCv()) {
           <app-spinner libelle="Chargement du CV…" />
@@ -58,7 +68,7 @@ import { CvCandidat, chargerCvCandidat } from '../services/cv-candidat';
           <app-bouton variante="secondaire" [petit]="true" (clic)="chargerCv()">Réessayer</app-bouton>
         } @else if (dossier(); as d) {
           <div class="barre-cv">
-            <p class="meta">{{ d.cv.title }}</p>
+            <p class="meta">{{ d.cv.title }} · CV {{ d.cv.language === 'Anglais' ? 'anglais' : 'français' }}</p>
             <app-bouton variante="secondaire" [petit]="true" [chargement]="telechargement()" (clic)="telecharger()">
               Télécharger le CV (PDF)
             </app-bouton>
@@ -84,6 +94,9 @@ import { CvCandidat, chargerCvCandidat } from '../services/cv-candidat';
     .barre-cv { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
     .barre-cv .meta { margin: 0; font-weight: 600; color: var(--tx); }
     .apercu { max-width: 760px; margin: 0 auto; }
+    .importe { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px;
+      border: 1px solid var(--bd); border-radius: var(--rayon-m); background: var(--g0); }
+    .importe p { margin: 0; color: var(--tx); }
     app-alerte { display: block; margin-bottom: 8px; }
     @media (max-width: 600px) { .lettre { padding: 18px; } }
   `,
@@ -116,16 +129,19 @@ export class DossierCandidature {
     if (!c.cvId || !c.studentId) return;
     this.chargementCv.set(true);
     this.erreurCv.set(null);
-    chargerCvCandidat(this.api, c.studentId, { nomAffiche: c.studentName }).subscribe({
-      next: (d) => {
+    chargerCvsCandidat(this.api, c.studentId, { nomAffiche: c.studentName }).subscribe({
+      next: (versions) => {
+        // la version jointe ; si l'auteur l'a remplacée depuis, celle de la même langue n'existe plus : on prend la première
+        const d = versions.find((v) => v.cv.id === c.cvId) ?? versions[0] ?? null;
         this.dossier.set(d);
         this.chargementCv.set(false);
+        if (!d) this.erreurCv.set("Ce CV n'est plus consultable : le candidat l'a retiré ou masqué.");
       },
       error: (e) => {
         this.chargementCv.set(false);
         this.erreurCv.set(
           e instanceof ErreurApi && e.statut === 404
-            ? "Le candidat a retiré son CV de la plateforme."
+            ? "Ce CV n'est plus consultable : le candidat l'a retiré ou masqué."
             : messageErreur(e, { 403: 'Accès au CV refusé.' }),
         );
       },
@@ -134,12 +150,29 @@ export class DossierCandidature {
 
   protected async telecharger(): Promise<void> {
     const d = this.dossier();
-    if (!d) return;
+    const id = this.candidature().studentId;
+    if (!d || !id) return;
+    await this.telechargerAvec(() => this.pdf.telecharger(id, d.cv.language ?? 'Français', nomFichierPdf(d.donnees)));
+  }
+
+  protected async telechargerImporte(): Promise<void> {
+    const c = this.candidature();
+    if (!c.cvFileId) return;
+    const nom = `CV_${(c.studentName || 'candidat').trim().replace(/\s+/g, '_')}.pdf`;
+    await this.telechargerAvec(() => this.pdf.telechargerImporte(c.cvFileId!, nom));
+  }
+
+  private async telechargerAvec(action: () => Promise<void>): Promise<void> {
+    this.erreurCv.set(null);
     this.telechargement.set(true);
     try {
-      await this.pdf.telecharger(d.donnees);
-    } catch {
-      this.erreurCv.set('Impossible de générer le PDF. Réessayez.');
+      await action();
+    } catch (e) {
+      this.erreurCv.set(
+        e instanceof ErreurApi && e.statut === 404
+          ? "Ce CV n'est plus consultable : le candidat l'a retiré ou masqué."
+          : 'Impossible de télécharger le PDF. Réessayez.',
+      );
     } finally {
       this.telechargement.set(false);
     }

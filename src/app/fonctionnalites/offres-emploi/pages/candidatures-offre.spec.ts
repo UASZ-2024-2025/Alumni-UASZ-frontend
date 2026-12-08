@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { Observable, of, Subject, throwError } from 'rxjs';
+import { DossierCandidature } from '../composants/dossier-candidature';
+import { CvPdfService } from '../../profil-etudiant/services/cv-pdf.service';
 import { StudentsService } from '../../../api/generes/alumni/api/students.service';
 import { Application } from '../../../api/generes/offres-emploi/model/application';
 import { ErreurApi } from '../../../commun/modeles/erreur-api.model';
@@ -26,7 +28,7 @@ describe('CandidaturesOffre', () => {
   };
   let confirmation: { demander: ReturnType<typeof vi.fn> };
   let toast: { succes: ReturnType<typeof vi.fn> };
-  let etudiants: { getStudentCv: ReturnType<typeof vi.fn>; getStudentById: ReturnType<typeof vi.fn> };
+  let etudiants: { listStudentCvs: ReturnType<typeof vi.fn>; getStudentById: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     service = {
@@ -37,7 +39,7 @@ describe('CandidaturesOffre', () => {
     confirmation = { demander: vi.fn(() => Promise.resolve(true)) };
     toast = { succes: vi.fn() };
     etudiants = {
-      getStudentCv: vi.fn(() => of({ id: 'cv-1', studentId: 'e1', title: 'Développeur Angular junior', skills: ['Angular'] })),
+      listStudentCvs: vi.fn(() => of([{ id: 'cv-1', studentId: 'e1', title: 'Développeur Angular junior', language: 'Français', skills: ['Angular'] }])),
       getStudentById: vi.fn(() => of({ firstName: 'Moussa', lastName: 'Ndiaye', email: 'moussa@exemple.sn' })),
     };
     TestBed.configureTestingModule({
@@ -104,7 +106,7 @@ describe('CandidaturesOffre', () => {
       fixture.detectChanges();
       expect(el.querySelector('app-modale h2')!.textContent).toContain('Candidature de Moussa Ndiaye');
       expect(el.querySelector('.lettre')!.textContent).toContain('Très motivé par ce poste.');
-      expect(etudiants.getStudentCv).not.toHaveBeenCalled();
+      expect(etudiants.listStudentCvs).not.toHaveBeenCalled();
     });
 
     it("affiche l'aperçu du CV du candidat dans l'onglet CV", () => {
@@ -113,7 +115,7 @@ describe('CandidaturesOffre', () => {
       fixture.detectChanges();
       onglet(el, 'CV').click();
       fixture.detectChanges();
-      expect(etudiants.getStudentCv).toHaveBeenCalledWith('e1');
+      expect(etudiants.listStudentCvs).toHaveBeenCalledWith('e1');
       const apercu = el.querySelector('app-apercu-cv')!;
       expect(apercu.textContent).toContain('Moussa Ndiaye');
       expect(apercu.textContent).toContain('Développeur Angular junior');
@@ -128,7 +130,7 @@ describe('CandidaturesOffre', () => {
       onglet(el, 'CV').click();
       fixture.detectChanges();
       expect(el.querySelector('.vide')!.textContent).toContain("Aucun CV n'est joint");
-      expect(etudiants.getStudentCv).not.toHaveBeenCalled();
+      expect(etudiants.listStudentCvs).not.toHaveBeenCalled();
     });
 
     it('affiche le CV même si le profil du candidat ne se charge pas', () => {
@@ -142,13 +144,13 @@ describe('CandidaturesOffre', () => {
     });
 
     it('signale un CV retiré (404) et ferme le dossier', () => {
-      etudiants.getStudentCv.mockReturnValue(throwError(() => new ErreurApi(404, 'CV_NOT_FOUND', 'Absent')));
+      etudiants.listStudentCvs.mockReturnValue(throwError(() => new ErreurApi(404, 'STUDENT_NOT_FOUND', 'Absent')));
       const { fixture, el } = monter(of([RECUE]));
       ouvrir(el, 0);
       fixture.detectChanges();
       onglet(el, 'CV').click();
       fixture.detectChanges();
-      expect(el.textContent).toContain('Le candidat a retiré son CV de la plateforme.');
+      expect(el.textContent).toContain("Ce CV n'est plus consultable : le candidat l'a retiré ou masqué.");
       el.querySelector<HTMLButtonElement>('app-modale .croix')!.click();
       fixture.detectChanges();
       expect(el.querySelector('app-modale h2')).toBeNull();
@@ -265,5 +267,24 @@ describe('CandidaturesOffre', () => {
     choisir(fixture, el, 0, 'UNDER_REVIEW');
     await attendre(fixture);
     expect(el.querySelector('[role="alert"]')!.textContent).toContain('Accès refusé');
+  });
+});
+
+describe('DossierCandidature : CV importé (ALUM-273)', () => {
+  it('propose de télécharger le PDF joint par le candidat', async () => {
+    const pdf = { telecharger: vi.fn(), telechargerImporte: vi.fn(() => Promise.resolve()) };
+    TestBed.configureTestingModule({
+      providers: [{ provide: StudentsService, useValue: {} }, { provide: CvPdfService, useValue: pdf }],
+    });
+    const fixture = TestBed.createComponent(DossierCandidature);
+    fixture.componentRef.setInput('candidature', { ...RECUE, cvId: undefined, cvFileId: 'f-1' });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    [...el.querySelectorAll<HTMLButtonElement>('app-onglets button')].find((b) => b.textContent?.trim() === 'CV')!.click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('CV importé en PDF');
+    [...el.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes('Télécharger'))!.click();
+    await new Promise((r) => setTimeout(r));
+    expect(pdf.telechargerImporte).toHaveBeenCalledWith('f-1', 'CV_Moussa_Ndiaye.pdf');
   });
 });

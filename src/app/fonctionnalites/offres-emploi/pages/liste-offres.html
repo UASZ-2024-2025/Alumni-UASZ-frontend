@@ -53,6 +53,13 @@
       @case ('status') {
         <app-badge [ton]="tonStatut(ligne.status)">{{ libelleStatut(ligne.status) }}</app-badge>
       }
+      @case ('candidature') {
+        @if (dejaPostule().has(ligne.id)) {
+          <app-bouton [petit]="true" [desactive]="true">Déjà postulé</app-bouton>
+        } @else if (ligne.status === 'OPEN' && ligne.publisherId !== moi) {
+          <app-bouton variante="secondaire" [petit]="true" [lien]="['/offres-emploi', ligne.id]">Postuler</app-bouton>
+        }
+      }
     }
   </ng-template>
 </app-tableau>

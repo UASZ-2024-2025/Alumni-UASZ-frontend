@@ -6,28 +6,28 @@ import { cvInitial, depuisCvEnregistre, DonneesCv } from '../../profil-etudiant/
 
 export interface CvCandidat {
   cv: CvResponse;
-  /** Données de l'aperçu et du PDF, identiques à celles de l'éditeur de CV. */
+  /** Données de l'aperçu, identiques à celles de l'éditeur de CV. */
   donnees: DonneesCv;
 }
 
 /**
- * ALUM-259 : CV d'un candidat prêt à afficher (étudiant qui postule ou entreprise qui lit la candidature).
+ * ALUM-259, ALUM-272 : versions (française, anglaise) du CV d'un candidat, prêtes à afficher.
+ * `etudiantId` : identifiant du profil ou du compte. Liste vide : pas de CV, ou CV masqué par son auteur (ALUM-275).
  * Le profil ne sert qu'à l'identité (nom, e-mail) : s'il ne se charge pas, l'aperçu reste affiché avec `nomAffiche`.
- * Un CV absent (404) remonte en erreur pour que l'écran l'explique.
  */
-export function chargerCvCandidat(
+export function chargerCvsCandidat(
   api: StudentsService,
   etudiantId: string,
   options: { utilisateur?: User | null; nomAffiche?: string } = {},
-): Observable<CvCandidat> {
+): Observable<CvCandidat[]> {
   return forkJoin({
-    cv: api.getStudentCv(etudiantId),
+    cvs: api.listStudentCvs(etudiantId),
     profil: api.getStudentById(etudiantId).pipe(catchError(() => of(null))),
   }).pipe(
-    map(({ cv, profil }) => {
+    map(({ cvs, profil }) => {
       const base = cvInitial(options.utilisateur ?? null, profil);
       if (!base.prenom && !base.nom && options.nomAffiche) base.prenom = options.nomAffiche;
-      return { cv, donnees: depuisCvEnregistre(cv, base) };
+      return cvs.map((cv) => ({ cv, donnees: depuisCvEnregistre(cv, base) }));
     }),
   );
 }

@@ -48,9 +48,10 @@
       </app-alerte>
     }
     @case ('deja') {
-      <app-alerte>
-        {{ messageDejaPostule }} Retrouvez-la dans <a routerLink="/candidatures">Mes candidatures</a>.
-      </app-alerte>
+      <div class="postuler">
+        <app-bouton [desactive]="true">Déjà postulé</app-bouton>
+        <span>{{ messageDejaPostule }} Retrouvez-la dans <a routerLink="/candidatures">Mes candidatures</a>.</span>
+      </div>
     }
     @default {
       @if (peutPostuler()) {

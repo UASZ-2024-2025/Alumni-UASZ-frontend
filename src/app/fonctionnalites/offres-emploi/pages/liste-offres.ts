@@ -1,7 +1,9 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { catchError, of } from 'rxjs';
+import { ApplicationsService } from '../../../api/generes/offres-emploi/api/applications.service';
 import { OffersService } from '../../../api/generes/offres-emploi/api/offers.service';
 import { JobOffer } from '../../../api/generes/offres-emploi/model/jobOffer';
 import { OfferType } from '../../../api/generes/offres-emploi/model/offerType';
@@ -15,11 +17,16 @@ import { ColonneTableau, Tableau } from '../../../commun/components/tableau/tabl
 import { creerListePaginee } from '../../../commun/utilitaires/liste-paginee';
 import { MODES, STATUTS, TYPES } from '../offres-libelles';
 import { EntetePage } from '../../../commun/components/entete-page/entete-page';
+import { Bouton } from '../../../commun/components/bouton/bouton';
+import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
 
-/** Liste des offres d'emploi et de stage (ALUM-156) : recherche, filtre par type, pagination, lien vers le détail. */
+/**
+ * Liste des offres d'emploi et de stage (ALUM-156) : recherche, filtre par type, pagination, lien vers le détail.
+ * Pour un étudiant ou un Alumni, « Postuler » ou « Déjà postulé » sur chaque offre (ALUM-273).
+ */
 @Component({
   selector: 'app-liste-offres',
-  imports: [DatePipe, FormsModule, RouterLink, Alerte, Badge, BarreRecherche, Champ, Pagination, Tableau, EntetePage, Carte],
+  imports: [DatePipe, FormsModule, RouterLink, Alerte, Badge, Bouton, BarreRecherche, Champ, Pagination, Tableau, EntetePage, Carte],
   templateUrl: './liste-offres.html',
   styles: `
     app-carte { display: block; margin-top: 1rem; }
@@ -29,6 +36,14 @@ import { EntetePage } from '../../../commun/components/entete-page/entete-page';
 })
 export class ListeOffres {
   private readonly api = inject(OffersService);
+  private readonly candidatures = inject(ApplicationsService);
+  private readonly auth = inject(AuthentificationService);
+
+  /** Étudiant ou Alumni : peut postuler. */
+  protected readonly candidat = ['ETUDIANT', 'ALUMNI'].includes(this.auth.role() ?? '');
+  /** Offres auxquelles le candidat a déjà postulé. */
+  protected readonly dejaPostule = signal<ReadonlySet<string>>(new Set());
+  protected readonly moi = this.auth.utilisateur()?.id;
 
   private requete = '';
   protected type = '';
@@ -44,6 +59,7 @@ export class ListeOffres {
     { cle: 'location', libelle: 'Lieu' },
     { cle: 'deadline', libelle: 'Échéance' },
     { cle: 'status', libelle: 'Statut' },
+    ...(this.candidat ? [{ cle: 'candidature', libelle: 'Candidature' }] : []),
   ];
 
   protected readonly liste = creerListePaginee<JobOffer>(
@@ -63,6 +79,12 @@ export class ListeOffres {
 
   constructor() {
     this.liste.charger();
+    if (this.candidat) {
+      this.candidatures
+        .listMyApplications(undefined, undefined, 0, 100)
+        .pipe(catchError(() => of(null)))
+        .subscribe((page) => this.dejaPostule.set(new Set((page?.content ?? []).map((c) => c.offerId ?? ''))));
+    }
   }
 
   protected rechercher(texte: string): void {
