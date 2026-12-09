@@ -21,7 +21,7 @@ export function cheminNotification(type: NotificationType | undefined, role: Rol
       // L'étudiant reçoit ses propositions dans « Mes candidatures » ; le recruteur suit les siennes.
       return role === 'ETUDIANT' ? '/candidatures' : '/propositions';
     case 'NEW_MATCHING_OFFER':
-      return role === 'ETUDIANT' ? '/correspondances' : '/offres-emploi';
+      return role === 'ETUDIANT' ? '/recommandations' : '/offres-emploi';
     default:
       return null;
   }

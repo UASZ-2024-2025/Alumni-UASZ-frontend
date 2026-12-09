@@ -34,13 +34,20 @@
         <li>
           <app-carte>
             <div class="proposition">
-              <h2>{{ c.studentName || 'Étudiant' }}</h2>
+              <h2>
+                @if (c.studentId) {
+                  <a [routerLink]="['/annuaire/etudiants', c.studentId]">{{ c.studentName || 'Étudiant' }}</a>
+                } @else { {{ c.studentName || 'Étudiant' }} }
+              </h2>
               <p class="meta">{{ c.specialty || 'Spécialité non renseignée' }}</p>
               <app-barre-score [valeur]="c.matchScore ?? 0" libelle="Compatibilité" />
               <app-puces-competences libelle="Compétences en commun avec l'offre" [lectureSeule]="true"
                 [ngModel]="c.matchingSkills ?? []" [ngModelOptions]="{ standalone: true }"
                 texteVide="Aucune compétence en commun" />
               @if (c.studentId) {
+                <div class="actions-candidat">
+                  <app-bouton variante="secondaire" [petit]="true" [lien]="['/annuaire/etudiants', c.studentId]">Voir le profil et le CV</app-bouton>
+                </div>
                 <app-proposer-offre [etudiantId]="c.studentId" [nomEtudiant]="c.studentName || 'cet étudiant'"
                   [offreId]="offreId" variante="secondaire" />
               }

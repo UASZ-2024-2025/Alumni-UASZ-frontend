@@ -55,3 +55,11 @@
   min-width: 14rem;
 }
 
+
+// Version absente (ALUM-272) : explication et création assistée.
+.version-absente {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem;
+  margin-bottom: 1rem; padding: 0.75rem 1rem;
+  border: 1px solid var(--bd); border-radius: var(--rayon-m); background: var(--g0);
+  p { margin: 0; flex: 1 1 18rem; }
+}

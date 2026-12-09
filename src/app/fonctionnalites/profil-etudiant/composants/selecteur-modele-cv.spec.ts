@@ -2,15 +2,19 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
-import { MODELES_CV } from '../modeles/cv.modele';
+import { modelesDeLangue } from '../modeles/cv.modele';
+
+/** Modèles du CV français (langue par défaut du sélecteur). */
+const MODELES_CV = modelesDeLangue('Français');
 import { SelecteurModeleCv } from './selecteur-modele-cv';
 
 @Component({
   imports: [SelecteurModeleCv, ReactiveFormsModule],
-  template: `<app-selecteur-modele-cv libelle="Modèle" [formControl]="controle" />`,
+  template: `<app-selecteur-modele-cv libelle="Modèle" [formControl]="controle" [langue]="langue" />`,
 })
 class Hote {
   controle = new FormControl('CLASSIC', { nonNullable: true });
+  langue = 'Français';
 }
 
 describe('SelecteurModeleCv', () => {
@@ -62,5 +66,14 @@ describe('SelecteurModeleCv', () => {
     f.componentInstance.controle.disable();
     f.detectChanges();
     expect(el.querySelector('fieldset')!.disabled).toBe(true);
+  });
+
+  it('ne propose que les modèles de la langue du CV (ALUM-272)', () => {
+    const { f, radios } = creer();
+    f.componentInstance.langue = 'Anglais';
+    f.componentInstance.controle.setValue('RESUME_CLASSIC');
+    f.changeDetectorRef.markForCheck();
+    f.detectChanges();
+    expect(radios().map((r) => r.value)).toEqual(['RESUME_CLASSIC', 'RESUME_MODERN']);
   });
 });

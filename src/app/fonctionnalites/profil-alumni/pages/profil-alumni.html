@@ -37,6 +37,12 @@
 
     <app-carte class="fiche">
 <div class="corps">
+      <app-gestion-cv lienEditeur="/espace-alumni/cv" [masquable]="true" />
+    </div>
+</app-carte>
+
+    <app-carte class="fiche">
+<div class="corps">
       <h2>Parcours professionnel</h2>
       @if (experiences().length === 0) {
         <app-etat-vide titre="Aucune expérience renseignée pour le moment." />

@@ -19,7 +19,7 @@ import { AuthentificationService } from '../../../socle/authentification/service
 import { FormulaireCandidature, MESSAGE_DEJA_POSTULE } from '../composants/formulaire-candidature';
 import { MODES, STATUTS, TYPES } from '../offres-libelles';
 
-/** Détail d'une offre (ALUM-156) et candidature de l'étudiant connecté (ALUM-204). */
+/** Détail d'une offre (ALUM-156) et candidature de l'étudiant ou de l'Alumni connecté (ALUM-204, ALUM-273). */
 @Component({
   selector: 'app-detail-offre',
   imports: [DatePipe, RouterLink, Alerte, Badge, Bouton, Carte, FormulaireCandidature, Modale, Spinner],
@@ -44,11 +44,14 @@ export class DetailOffre {
   protected readonly chargement = signal(true);
   protected readonly erreur = signal<string | null>(null);
 
+  /** Compte du candidat : étudiant ou Alumni (ALUM-273). */
   protected readonly etudiantId = computed(() =>
-    this.auth.role() === 'ETUDIANT' ? (this.auth.utilisateur()?.id ?? null) : null,
+    ['ETUDIANT', 'ALUMNI'].includes(this.auth.role() ?? '') ? (this.auth.utilisateur()?.id ?? null) : null,
   );
-  /** Le bouton Postuler n'apparaît que pour un étudiant connecté, sur une offre ouverte. */
-  protected readonly peutPostuler = computed(() => !!this.etudiantId() && this.offre()?.status === 'OPEN');
+  /** Postuler : étudiant ou Alumni connecté, sur une offre ouverte qu'il n'a pas publiée lui-même. */
+  protected readonly peutPostuler = computed(
+    () => !!this.etudiantId() && this.offre()?.status === 'OPEN' && this.offre()?.publisherId !== this.etudiantId(),
+  );
   protected readonly formulaireOuvert = signal(false);
   /** 'envoyee' après un 201, 'deja' après un 409 : le bouton Postuler disparaît. */
   protected readonly candidature = signal<'envoyee' | 'deja' | null>(null);

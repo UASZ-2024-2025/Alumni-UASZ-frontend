@@ -16,7 +16,8 @@ import { Spinner } from '../../../commun/components/spinner/spinner';
 import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
 import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
 import { ApercuCv } from '../../profil-etudiant/composants/apercu-cv';
-import { cvInitial, depuisCvEnregistre, DonneesCv, formaterDate, LIBELLES_DISPONIBILITE } from '../../profil-etudiant/modeles/cv.modele';
+import { Onglets } from '../../../commun/components/onglets/onglets';
+import { cvInitial, depuisCvEnregistre, DonneesCv, formaterDate, LIBELLES_DISPONIBILITE, nomFichierPdf } from '../../profil-etudiant/modeles/cv.modele';
 import { CvPdfService } from '../../profil-etudiant/services/cv-pdf.service';
 import { Recommander } from '../composants/recommander';
 import { ProposerOffre } from '../../offres-emploi/composants/proposer-offre';
@@ -24,7 +25,7 @@ import { nomComplet } from '../modeles/cartes';
 
 @Component({
   selector: 'app-fiche-etudiant',
-  imports: [RouterLink, Alerte, ApercuCv, Recommander, ProposerOffre, Avatar, Badge, Bouton, PucesCompetences, Spinner, FormsModule],
+  imports: [RouterLink, Alerte, ApercuCv, Onglets, Recommander, ProposerOffre, Avatar, Badge, Bouton, PucesCompetences, Spinner, FormsModule],
   templateUrl: './fiche-etudiant.html',
   styleUrls: ['../../profil-etudiant/pages/profil-etudiant.scss', '../annuaire.scss'],
 })
@@ -39,7 +40,13 @@ export class FicheEtudiant implements OnInit {
   protected readonly formaterDate = formaterDate;
 
   protected readonly profil = signal<StudentProfile | null>(null);
-  protected readonly cv = signal<CvResponse | null>(null);
+  /** Versions du CV (française, anglaise) lisibles par le visiteur (ALUM-272, ALUM-274). */
+  protected readonly cvs = signal<CvResponse[]>([]);
+  protected readonly langueAffichee = signal('Français');
+  protected readonly cv = computed(() => this.cvs().find((c) => c.language === this.langueAffichee()) ?? this.cvs()[0] ?? null);
+  protected readonly ongletsCv = computed(() =>
+    this.cvs().map((c) => ({ cle: c.language ?? 'Français', libelle: c.language === 'Anglais' ? 'CV anglais' : 'CV français' })),
+  );
   protected readonly chargement = signal(true);
   protected readonly erreur = signal<string | null>(null);
   protected readonly erreurCv = signal<string | null>(null);
@@ -76,7 +83,7 @@ export class FicheEtudiant implements OnInit {
         tap(() => {
           this.chargement.set(true);
           this.erreur.set(null);
-          this.cv.set(null);
+          this.cvs.set([]);
           this.erreurCv.set(null);
         }),
         switchMap((p) => {
@@ -108,8 +115,11 @@ export class FicheEtudiant implements OnInit {
 
   private chargerCv(id: string): void {
     if (!this.peutVoirCv()) return;
-    this.api.getStudentCv(id).subscribe({
-      next: (cv) => this.cv.set(cv),
+    this.api.listStudentCvs(id).subscribe({
+      next: (cvs) => {
+        this.cvs.set(cvs);
+        this.langueAffichee.set(cvs[0]?.language ?? 'Français');
+      },
       error: (e) => {
         // 404 = pas encore de CV : ce n'est pas une erreur à afficher en rouge.
         if (!(e instanceof ErreurApi && e.statut === 404)) {
@@ -127,12 +137,17 @@ export class FicheEtudiant implements OnInit {
 
   protected async telechargerCv(): Promise<void> {
     const donnees = this.donneesCv();
-    if (!donnees) return;
+    const id = this.profil()?.id;
+    if (!donnees || !id) return;
     this.telechargement.set(true);
     try {
-      await this.pdf.telecharger(donnees);
-    } catch {
-      this.erreurCv.set('Impossible de générer le PDF. Réessayez.');
+      await this.pdf.telecharger(id, donnees.langue, nomFichierPdf(donnees));
+    } catch (e) {
+      this.erreurCv.set(
+        e instanceof ErreurApi && e.statut === 404
+          ? "Ce CV n'est plus consultable : son auteur l'a masqué."
+          : 'Impossible de télécharger le PDF. Réessayez.',
+      );
     } finally {
       this.telechargement.set(false);
     }

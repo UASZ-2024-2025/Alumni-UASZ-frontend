@@ -34,3 +34,8 @@
 
   &::before { content: '✓'; }
 }
+
+.message--attention {
+  --teinte: var(--wa);
+  --fond: var(--attention-fond);
+}

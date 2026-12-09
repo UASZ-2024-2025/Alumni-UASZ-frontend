@@ -9,7 +9,7 @@ import { Toasts } from '../../commun/components/toasts/toasts';
 import { PiedDePage } from '../../commun/components/pied-de-page/pied-de-page';
 import { AuthentificationService } from '../authentification/services/authentification.service';
 import { ClocheNotifications } from '../notifications/cloche-notifications';
-import { MENUS } from './menus.config';
+import { MENUS, PROFILS } from './menus.config';
 import { libelleRole } from '../../commun/utilitaires/libelles';
 
 @Component({
@@ -22,7 +22,7 @@ import { libelleRole } from '../../commun/utilitaires/libelles';
       </div>
       <div class="voile" [class.ouvert]="menuOuvert()" (click)="menuOuvert.set(false)"></div>
       <div class="colonne">
-        <app-entete-application [nom]="nomComplet()" [role]="libelleRole()" (menu)="menuOuvert.set(true)"><app-cloche-notifications /></app-entete-application>
+        <app-entete-application [nom]="nomComplet()" [role]="libelleRole()" [lienProfil]="lienProfil()" (menu)="menuOuvert.set(true)"><app-cloche-notifications /></app-entete-application>
         <main class="contenu"><router-outlet /></main>
         <app-pied-de-page />
       </div>
@@ -65,6 +65,10 @@ export class CoquillePrincipale {
   protected readonly menu = computed(() => {
     const role = this.auth.role();
     return role ? (MENUS[role] ?? []) : [];
+  });
+  protected readonly lienProfil = computed(() => {
+    const role = this.auth.role();
+    return role ? PROFILS[role] : null;
   });
   protected readonly libelleRole = computed(() => libelleRole(this.auth.role()));
   protected readonly nomComplet = computed(() => {

@@ -38,7 +38,14 @@ describe('DetailOffre', () => {
         provideRouter([]),
         { provide: OffersService, useValue: api },
         { provide: ApplicationsService, useValue: candidaturesApi },
-        { provide: StudentsService, useValue: { getStudentCv: vi.fn(() => of({ id: 'cv-1', title: 'Mon CV' })), getStudentById: vi.fn(() => of({})) } },
+        {
+          provide: StudentsService,
+          useValue: {
+            listStudentCvs: vi.fn(() => of([{ id: 'cv-1', title: 'Mon CV', language: 'Français' }])),
+            getStudentById: vi.fn(() => of({})),
+            getMyCvFile: vi.fn(() => throwError(() => new ErreurApi(404, 'CV_FILE_NOT_FOUND', 'Aucun'))),
+          },
+        },
         { provide: ToastService, useValue: toast },
         { provide: AuthentificationService, useValue: { role: () => role, utilisateur: () => ({ id: 'etu-1' }) } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } } },
@@ -95,11 +102,23 @@ describe('DetailOffre', () => {
     creer();
     expect(candidaturesApi.listMyApplications).toHaveBeenCalledWith('etu-1', undefined, 0, 100);
     expect(boutonPostuler()).toBeUndefined();
+    const deja = [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Déjà postulé')!;
+    expect(deja.disabled).toBe(true);
     expect(el.textContent).toContain('Mes candidatures');
   });
 
+  it("laisse l'Alumni postuler (ALUM-273), sauf à une offre qu'il a publiée", () => {
+    role = 'ALUMNI';
+    creer();
+    expect(boutonPostuler()).toBeDefined();
+    TestBed.resetTestingModule();
+    api.getOfferById.mockReturnValue(of({ ...offre, publisherId: 'etu-1' }));
+    creer();
+    expect(boutonPostuler()).toBeUndefined();
+  });
+
   it("n'affiche pas le bouton Postuler aux autres rôles", () => {
-    for (const r of ['ALUMNI', 'ENTREPRISE', 'ADMINISTRATEUR']) {
+    for (const r of ['ENSEIGNANT', 'ENTREPRISE', 'ADMINISTRATEUR']) {
       TestBed.resetTestingModule();
       role = r;
       creer();

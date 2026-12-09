@@ -26,9 +26,11 @@ model/companyPagedResponse.ts
 model/companyUpdateRequest.ts
 model/cvEducation.ts
 model/cvExperience.ts
+model/cvFile.ts
 model/cvLanguage.ts
 model/cvRequest.ts
 model/cvResponse.ts
+model/cvVisibilityRequest.ts
 model/errorResponse.ts
 model/models.ts
 model/platformStats.ts

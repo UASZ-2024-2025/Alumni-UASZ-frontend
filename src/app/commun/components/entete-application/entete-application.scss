@@ -28,7 +28,10 @@
   color: var(--encre-douce);
 }
 .separateur { width: 1px; height: 28px; margin: 0 4px; background: var(--bord-champ); }
-.profil { display: flex; align-items: center; gap: 10px; }
+.profil { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+a.profil { padding: 4px 8px 4px 4px; border-radius: var(--rayon); }
+a.profil:hover { background: var(--fond-champ); }
+a.profil:focus-visible { outline: 2px solid var(--g8); outline-offset: 2px; }
 app-avatar { width: 38px; background: var(--g7); color: #fff; font-size: 13px; font-weight: 800; }
 .identite { display: flex; flex-direction: column; line-height: 1.2; }
 .identite b { font-size: var(--t-s); font-weight: 700; white-space: nowrap; }

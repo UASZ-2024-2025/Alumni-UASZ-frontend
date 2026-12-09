@@ -3,27 +3,51 @@ import { CvResponse } from '../../../api/generes/alumni/model/cvResponse';
 import { StudentProfile } from '../../../api/generes/alumni/model/studentProfile';
 import { User } from '../../../api/generes/utilisateurs/model/user';
 
+export const LANGUES_CV = ['Français', 'Anglais'] as const;
+export type VersionCv = (typeof LANGUES_CV)[number];
+
 /**
- * Modèles de CV. Le `code` est enregistré avec le CV (champ `template` du back) : ne jamais le renommer.
+ * Modèles de CV, propres à chaque langue (ALUM-272) : le CV français a deux colonnes, photo et informations
+ * personnelles ; le CV anglais (resume) une seule colonne, sans photo ni informations personnelles.
+ * Le `code` est enregistré avec le CV (champ `template` du back) : ne jamais le renommer.
  * `accent` est le nom d'une variable de la charte (src/styles/_variables.scss) : aucune couleur en dur ici.
  * `colonnePleine` : colonne de gauche à l'accent plein (texte clair) ou fond clair (texte foncé).
  */
 export const MODELES_CV = [
-  { code: 'MODERN_BLUE', libelle: 'Moderne (bleu)', description: 'Colonne bleue, caractères sans empattement', accent: '--cv-bleu', colonnePleine: true, police: 'sans' },
-  { code: 'UASZ_VERT', libelle: 'UASZ (vert)', description: 'Colonne verte aux couleurs de l’université', accent: '--g8', colonnePleine: true, police: 'sans' },
-  { code: 'CLASSIC', libelle: 'Classique (noir et blanc)', description: 'Colonne claire, caractères à empattement', accent: '--tx', colonnePleine: false, police: 'serif' },
+  { code: 'MODERN_BLUE', langue: 'Français', libelle: 'Moderne (bleu)', description: 'Colonne bleue, caractères sans empattement', accent: '--cv-bleu', colonnePleine: true, police: 'sans' },
+  { code: 'UASZ_VERT', langue: 'Français', libelle: 'UASZ (vert)', description: 'Colonne verte aux couleurs de l’université', accent: '--g8', colonnePleine: true, police: 'sans' },
+  { code: 'CLASSIC', langue: 'Français', libelle: 'Classique (noir et blanc)', description: 'Colonne claire, caractères à empattement', accent: '--tx', colonnePleine: false, police: 'serif' },
+  { code: 'RESUME_CLASSIC', langue: 'Anglais', libelle: 'Classic resume', description: 'Une colonne, sobre, lisible par les logiciels de recrutement', accent: '--tx', colonnePleine: false, police: 'serif' },
+  { code: 'RESUME_MODERN', langue: 'Anglais', libelle: 'Modern resume', description: 'Une colonne, titres en bleu', accent: '--cv-bleu', colonnePleine: false, police: 'sans' },
 ] as const;
 
 export type ModeleCv = (typeof MODELES_CV)[number];
 
 export const MODELE_PAR_DEFAUT: ModeleCv['code'] = 'MODERN_BLUE';
+const MODELE_PAR_DEFAUT_ANGLAIS: ModeleCv['code'] = 'RESUME_CLASSIC';
 
-/** Modèle correspondant au code enregistré ; un code inconnu (ancien CV, autre version du back) retombe sur le modèle par défaut. */
-export function modeleCv(code: string | null | undefined): ModeleCv {
-  return MODELES_CV.find((m) => m.code === code) ?? MODELES_CV.find((m) => m.code === MODELE_PAR_DEFAUT) ?? MODELES_CV[0];
+/** Modèles proposés pour un CV de cette langue. */
+export function modelesDeLangue(langue: string): ModeleCv[] {
+  return MODELES_CV.filter((m) => m.langue === langueCv(langue));
 }
 
-export const LANGUES_CV = ['Français', 'Anglais'] as const;
+export function langueCv(langue: string | null | undefined): VersionCv {
+  return langue === 'Anglais' ? 'Anglais' : 'Français';
+}
+
+export function estAnglais(d: { langue: string }): boolean {
+  return d.langue === 'Anglais';
+}
+
+/**
+ * Modèle correspondant au code enregistré, dans le catalogue de la langue ; un code inconnu (ancien CV, autre
+ * version du back) ou d'une autre langue retombe sur le premier modèle de la langue.
+ */
+export function modeleCv(code: string | null | undefined, langue: string = 'Français'): ModeleCv {
+  const modeles = modelesDeLangue(langue);
+  const parDefaut = langueCv(langue) === 'Anglais' ? MODELE_PAR_DEFAUT_ANGLAIS : MODELE_PAR_DEFAUT;
+  return modeles.find((m) => m.code === code) ?? modeles.find((m) => m.code === parDefaut) ?? modeles[0];
+}
 
 export const NIVEAUX_LANGUE = ['Débutant', 'Intermédiaire', 'Avancé', 'Courant', 'Langue maternelle'] as const;
 
@@ -63,6 +87,10 @@ export interface DonneesCv {
   telephone: string;
   /** Afficher le téléphone du compte sur le CV (aperçu et PDF) ; vrai par défaut (ALUM-271). */
   afficherTelephone: boolean;
+  /** Informations personnelles facultatives, CV français seulement (ALUM-272) : date ISO, l'âge est affiché. */
+  dateNaissance: string;
+  nationalite: string;
+  permis: string;
   specialite: string;
   titre: string;
   langue: string;
@@ -104,8 +132,8 @@ const TITRES_SECTIONS: Record<string, TitresSections> = {
     present: 'Aujourd’hui',
   },
   Anglais: {
-    resume: 'Profile',
-    experiences: 'Work experience',
+    resume: 'Professional Summary',
+    experiences: 'Experience',
     formations: 'Education',
     competences: 'Skills',
     langues: 'Languages',
@@ -143,6 +171,9 @@ export function cvInitial(utilisateur: User | null, profil: StudentProfile | nul
     email: profil?.email ?? utilisateur?.email ?? '',
     telephone: utilisateur?.phone ?? '',
     afficherTelephone: true,
+    dateNaissance: '',
+    nationalite: '',
+    permis: '',
     specialite: profil?.specialty ?? '',
     titre: profil?.specialty ? `${titreEtudiant(utilisateur)} en ${profil.specialty}` : '',
     langue: 'Français',
@@ -163,8 +194,11 @@ export function depuisCvEnregistre(cv: CvResponse, base: DonneesCv): DonneesCv {
     ...base,
     titre: cv.title ?? base.titre,
     afficherTelephone: cv.showPhone ?? true,
-    langue: cv.language ?? base.langue,
-    modele: modeleCv(cv.template ?? base.modele).code,
+    dateNaissance: cv.birthDate ?? '',
+    nationalite: cv.nationality ?? '',
+    permis: cv.drivingLicence ?? '',
+    langue: langueCv(cv.language ?? base.langue),
+    modele: modeleCv(cv.template ?? base.modele, cv.language ?? base.langue).code,
     resume: cv.summary ?? '',
     competences: [...(cv.skills ?? [])],
     experiences: (cv.experiences ?? []).map((e) => ({
@@ -202,11 +236,16 @@ const vide = (v: string) => (v.trim() === '' ? undefined : v.trim());
 /** Corps de la requête PUT /students/{id}/cv (les lignes entièrement vides sont ignorées). */
 export function versRequeteCv(brut: DonneesCv) {
   const d = ignorerLignesVides(brut);
+  const francais = !estAnglais(d);
   return {
     title: d.titre.trim(),
     template: d.modele,
     language: d.langue,
     showPhone: d.afficherTelephone,
+    // informations personnelles : jamais dans un CV anglais (ALUM-272)
+    birthDate: francais ? vide(d.dateNaissance) : undefined,
+    nationality: francais ? vide(d.nationalite) : undefined,
+    drivingLicence: francais ? vide(d.permis) : undefined,
     summary: vide(d.resume),
     skills: d.competences,
     experiences: d.experiences
@@ -235,7 +274,8 @@ export function formaterMois(iso: string, langue: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   if (!m) return '';
   const date = new Date(Number(m[1]), Number(m[2]) - 1, 1);
-  return new Intl.DateTimeFormat(langue === 'Anglais' ? 'en-GB' : 'fr-FR', {
+  // « Sep 2024 » en anglais (comme le PDF), « sept. 2024 » en français
+  return new Intl.DateTimeFormat(langue === 'Anglais' ? 'en-US' : 'fr-FR', {
     month: 'short',
     year: 'numeric',
   }).format(date);
@@ -257,8 +297,8 @@ export function periode(debut: string, fin: string, langue: string): string {
   return `${d || '…'} – ${f || titresSections(langue).present}`;
 }
 
-export function nomFichierPdf(d: DonneesCv): string {
-  const base = `CV ${d.prenom} ${d.nom}`
+export function nomFichierPdf(d: Pick<DonneesCv, 'prenom' | 'nom' | 'langue'>): string {
+  const base = `${estAnglais(d) ? 'Resume' : 'CV'} ${d.prenom} ${d.nom}`
     .trim()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -269,4 +309,93 @@ export function nomFichierPdf(d: DonneesCv): string {
 /** Moyens de contact affichés sur le CV : le téléphone seulement si l'étudiant le montre (ALUM-271). */
 export function contactsCv(d: Pick<DonneesCv, 'email' | 'telephone' | 'afficherTelephone'>): string[] {
   return [d.email, d.afficherTelephone ? d.telephone : ''].filter(Boolean);
+}
+
+/** Âge à partir d'une date ISO (« 2001-03-15 »), ou `null` si la date est absente ou à venir. */
+export function ageCv(dateNaissance: string, aujourdhui = new Date()): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateNaissance);
+  if (!m) return null;
+  const [annee, mois, jour] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  let age = aujourdhui.getFullYear() - annee;
+  if (aujourdhui.getMonth() + 1 < mois || (aujourdhui.getMonth() + 1 === mois && aujourdhui.getDate() < jour)) age--;
+  return age >= 0 ? age : null;
+}
+
+/** Âge, nationalité et permis affichés sur le CV français ; rien sur le CV anglais. */
+export function informationsPersonnelles(d: Pick<DonneesCv, 'langue' | 'dateNaissance' | 'nationalite' | 'permis'>): string[] {
+  if (estAnglais(d)) return [];
+  const age = ageCv(d.dateNaissance);
+  return [age === null ? '' : `${age} ans`, d.nationalite.trim() ? `Nationalité : ${d.nationalite.trim()}` : '', d.permis.trim()]
+    .filter(Boolean);
+}
+
+/** Une réalisation par ligne (puces du CV anglais) ; les puces saisies à la main sont retirées. */
+export function realisations(description: string): string[] {
+  return description
+    .split('\n')
+    .map((l) => l.trim().replace(/^[-*•]\s*/, ''))
+    .filter(Boolean);
+}
+
+/** Traductions proposées pour la création assistée (ALUM-272) : l'étudiant relit et corrige avant d'enregistrer. */
+const TRADUCTIONS: [string, string][] = [
+  ['Langue maternelle', 'Native'],
+  ['Courant', 'Fluent'],
+  ['Avancé', 'Advanced'],
+  ['Intermédiaire', 'Intermediate'],
+  ['Débutant', 'Beginner'],
+  ['Français', 'French'],
+  ['Anglais', 'English'],
+  ['Arabe', 'Arabic'],
+  ['Espagnol', 'Spanish'],
+  ['Allemand', 'German'],
+  ['Portugais', 'Portuguese'],
+  ['Chinois', 'Chinese'],
+  ['Wolof', 'Wolof'],
+  ['Licence', "Bachelor's degree"],
+  ['Master', "Master's degree"],
+  ['Doctorat', 'PhD'],
+  ['Baccalauréat', 'High school diploma'],
+  ['Génie logiciel', 'Software engineering'],
+  ['Informatique', 'Computer science'],
+  ['Stagiaire', 'Intern'],
+  ['Stage', 'Internship'],
+  ['Développeur', 'Developer'],
+  ['Développeuse', 'Developer'],
+  ['Ingénieur', 'Engineer'],
+  ['Ingénieure', 'Engineer'],
+  ['Chef de projet', 'Project manager'],
+  ['Université Assane Seck de Ziguinchor', 'Assane Seck University of Ziguinchor'],
+];
+
+/** Traduit un libellé connu (insensible à la casse), sinon le garde tel quel. */
+export function traduire(texte: string, vers: VersionCv): string {
+  const t = texte.trim();
+  if (!t) return texte;
+  const paire = TRADUCTIONS.find(([fr, en]) => (vers === 'Anglais' ? fr : en).toLocaleLowerCase('fr') === t.toLocaleLowerCase('fr'));
+  return paire ? (vers === 'Anglais' ? paire[1] : paire[0]) : texte;
+}
+
+/**
+ * Création assistée de l'autre version (ALUM-272) : reprend le contact, les formations, les expériences, les
+ * compétences et les langues, traduit les libellés connus. Le résumé est laissé à écrire ; photo et informations
+ * personnelles ne passent jamais dans le CV anglais.
+ */
+export function autreVersion(d: DonneesCv, vers: VersionCv): DonneesCv {
+  const anglais = vers === 'Anglais';
+  const tr = (v: string) => traduire(v, vers);
+  return {
+    ...d,
+    langue: vers,
+    modele: modeleCv(null, vers).code,
+    titre: anglais ? tr(d.titre).replace(/^Étudiant(?:e|\(e\))? en (.+)$/u, '$1 student') : tr(d.titre),
+    resume: '',
+    dateNaissance: anglais ? '' : d.dateNaissance,
+    nationalite: anglais ? '' : d.nationalite,
+    permis: anglais ? '' : d.permis,
+    photo: anglais ? null : d.photo,
+    experiences: d.experiences.map((e) => ({ ...e, position: tr(e.position) })),
+    formations: d.formations.map((f) => ({ ...f, degree: tr(f.degree), fieldOfStudy: tr(f.fieldOfStudy), institution: tr(f.institution) })),
+    langues: d.langues.map((l) => ({ language: tr(l.language), proficiency: tr(l.proficiency) })),
+  };
 }

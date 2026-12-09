@@ -87,3 +87,12 @@ h3 {
 aside .periode { color: inherit; }
 .texte { margin: 0; white-space: pre-line; }
 p { overflow-wrap: anywhere; }
+
+// CV anglais (ALUM-272) : une seule colonne, ni photo ni colonne colorée.
+.feuille.resume { grid-template-columns: 1fr; --accent: var(--encre); --police-cv: 'Times New Roman', Times, serif; }
+.feuille.resume[data-modele='RESUME_MODERN'] { --accent: var(--cv-bleu); --police-cv: Helvetica, Arial, sans-serif; }
+.resume .principal { padding: 1.4rem 1.6rem; }
+.resume .contacts { margin: 0.3rem 0 0; font-size: 0.9em; }
+.resume .ligne { display: flex; justify-content: space-between; gap: 0.8rem; margin: 0; }
+.resume .ligne .periode { flex: none; }
+.resume .puces { margin: 0.2rem 0 0; padding-left: 1.1rem; }

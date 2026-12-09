@@ -19,9 +19,13 @@ import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 // @ts-ignore
 import { AvailabilityStatus } from '../model/availabilityStatus';
 // @ts-ignore
+import { CvFile } from '../model/cvFile';
+// @ts-ignore
 import { CvRequest } from '../model/cvRequest';
 // @ts-ignore
 import { CvResponse } from '../model/cvResponse';
+// @ts-ignore
+import { CvVisibilityRequest } from '../model/cvVisibilityRequest';
 // @ts-ignore
 import { ErrorResponse } from '../model/errorResponse';
 // @ts-ignore
@@ -108,21 +112,83 @@ export class StudentsService extends BaseService {
     }
 
     /**
-     * Télécharger le CV d\&#39;un étudiant en PDF
-     * Mêmes lecteurs que &#x60;GET /students/{id}/cv&#x60;. Le PDF reprend l\&#39;e-mail et, s\&#39;il est renseigné, le téléphone du compte de l\&#39;étudiant. 
-     * @endpoint get /students/{id}/cv/pdf
+     * Télécharger un CV importé
+     * Mêmes lecteurs que le CV de la plateforme : l\&#39;auteur, l\&#39;administrateur, les enseignants, les Alumni et les entreprises validées (403 sinon). 404 si l\&#39;auteur a caché son CV (&#x60;cvHidden&#x60;), sauf pour lui et l\&#39;administrateur. 
+     * @endpoint get /cv-files/{id}
      * @param id 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public downloadStudentCvPdf(id: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/pdf' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Blob>;
-    public downloadStudentCvPdf(id: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/pdf' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Blob>>;
-    public downloadStudentCvPdf(id: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/pdf' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Blob>>;
-    public downloadStudentCvPdf(id: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/pdf' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public downloadCvFile(id: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/pdf' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Blob>;
+    public downloadCvFile(id: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/pdf' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Blob>>;
+    public downloadCvFile(id: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/pdf' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Blob>>;
+    public downloadCvFile(id: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/pdf' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling downloadCvFile.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (bearerAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('bearerAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/pdf',
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let localVarPath = `/cv-files/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                responseType: "blob",
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Télécharger le CV d\&#39;un étudiant en PDF
+     * Mêmes lecteurs que &#x60;GET /students/{id}/cv&#x60;, même choix de version (&#x60;language&#x60;). Le PDF reprend l\&#39;e-mail et, s\&#39;il est renseigné, le téléphone du compte de l\&#39;étudiant. Il tient sur une page A4 (ALUM-272) : la typographie puis les marges sont réduites ; un CV trop long est coupé en bas de page (&#x60;onePage&#x60; vaut alors faux dans le CV). Le CV anglais n\&#39;a ni photo ni informations personnelles. 
+     * @endpoint get /students/{id}/cv/pdf
+     * @param id 
+     * @param language Version du CV (ALUM-272). Absent : le CV français, sinon l\&#39;anglais.
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public downloadStudentCvPdf(id: string, language?: 'Français' | 'Anglais', observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/pdf' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Blob>;
+    public downloadStudentCvPdf(id: string, language?: 'Français' | 'Anglais', observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/pdf' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Blob>>;
+    public downloadStudentCvPdf(id: string, language?: 'Français' | 'Anglais', observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/pdf' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Blob>>;
+    public downloadStudentCvPdf(id: string, language?: 'Français' | 'Anglais', observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/pdf' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling downloadStudentCvPdf.');
         }
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'language',
+            <any>language,
+            QueryParamStyle.Form,
+            true,
+        );
+
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -147,7 +213,64 @@ export class StudentsService extends BaseService {
         return this.httpClient.request('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
+                params: localVarQueryParameters.toHttpParams(),
                 responseType: "blob",
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Dernier CV importé par l\&#39;appelant
+     * 404 &#x60;CV_FILE_NOT_FOUND&#x60; si l\&#39;appelant n\&#39;a jamais importé de CV.
+     * @endpoint get /cv-files/mine
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public getMyCvFile(observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<CvFile>;
+    public getMyCvFile(observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<CvFile>>;
+    public getMyCvFile(observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<CvFile>>;
+    public getMyCvFile(observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (bearerAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('bearerAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/cv-files/mine`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<CvFile>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
                 observe: observe,
@@ -219,20 +342,32 @@ export class StudentsService extends BaseService {
 
     /**
      * Obtenir le CV détaillé d\&#39;un étudiant
-     * Lecture réservée à l\&#39;étudiant concerné, à l\&#39;administrateur, aux enseignants, aux Alumni et aux entreprises dont la fiche est validée (&#x60;isPartner&#x60;) : 403 pour les autres (autres étudiants, entreprise non validée). 
+     * Lecture réservée à l\&#39;étudiant concerné, à l\&#39;administrateur, aux enseignants, aux Alumni et aux entreprises dont la fiche est validée (&#x60;isPartner&#x60;) : 403 pour les autres (autres étudiants, entreprise non validée). Un étudiant a au plus un CV par langue (ALUM-272) : &#x60;language&#x60; choisit la version ; sans &#x60;language&#x60;, le CV français, sinon l\&#39;anglais. Un CV caché par son auteur (&#x60;cvHidden&#x60;, ALUM-275) donne 404 &#x60;CV_HIDDEN&#x60; aux autres lecteurs (l\&#39;auteur et l\&#39;administrateur le lisent toujours). 
      * @endpoint get /students/{id}/cv
      * @param id 
+     * @param language Version du CV (ALUM-272). Absent : le CV français, sinon l\&#39;anglais.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public getStudentCv(id: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<CvResponse>;
-    public getStudentCv(id: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<CvResponse>>;
-    public getStudentCv(id: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<CvResponse>>;
-    public getStudentCv(id: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public getStudentCv(id: string, language?: 'Français' | 'Anglais', observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<CvResponse>;
+    public getStudentCv(id: string, language?: 'Français' | 'Anglais', observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<CvResponse>>;
+    public getStudentCv(id: string, language?: 'Français' | 'Anglais', observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<CvResponse>>;
+    public getStudentCv(id: string, language?: 'Français' | 'Anglais', observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling getStudentCv.');
         }
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'language',
+            <any>language,
+            QueryParamStyle.Form,
+            true,
+        );
+
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -267,6 +402,7 @@ export class StudentsService extends BaseService {
         return this.httpClient.request<CvResponse>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
+                params: localVarQueryParameters.toHttpParams(),
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
@@ -319,6 +455,66 @@ export class StudentsService extends BaseService {
             {
                 context: localVarHttpContext,
                 responseType: "blob",
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Lister les versions du CV d\&#39;un étudiant (français et anglais)
+     * Mêmes lecteurs que &#x60;GET /students/{id}/cv&#x60;. Liste vide si l\&#39;étudiant n\&#39;a pas de CV, ou s\&#39;il l\&#39;a caché (&#x60;cvHidden&#x60;) et que l\&#39;appelant n\&#39;est ni lui ni l\&#39;administrateur. Ordre : français puis anglais. 
+     * @endpoint get /students/{id}/cvs
+     * @param id 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public listStudentCvs(id: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<CvResponse>>;
+    public listStudentCvs(id: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<CvResponse>>>;
+    public listStudentCvs(id: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<CvResponse>>>;
+    public listStudentCvs(id: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling listStudentCvs.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (bearerAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('bearerAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/students/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}/cvs`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<Array<CvResponse>>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
                 observe: observe,
@@ -449,7 +645,7 @@ export class StudentsService extends BaseService {
 
     /**
      * Créer ou mettre à jour le CV d\&#39;un étudiant
-     * Réservé à l\&#39;étudiant concerné et à l\&#39;administrateur. &#x60;template&#x60; : MODERN_BLUE, UASZ_VERT ou CLASSIC ; &#x60;language&#x60; : Français ou Anglais (400 sinon). Une expérience renseignée doit avoir une entreprise et un poste, et ne peut pas commencer dans le futur (400). 
+     * Réservé à l\&#39;étudiant concerné (ou à l\&#39;Alumni concerné, ALUM-273) et à l\&#39;administrateur. &#x60;language&#x60; : Français ou Anglais ; il désigne la version enregistrée (une par langue, ALUM-272) : l\&#39;autre version n\&#39;est pas touchée. &#x60;template&#x60; doit appartenir au catalogue de la langue : MODERN_BLUE, UASZ_VERT ou CLASSIC en français, RESUME_CLASSIC ou RESUME_MODERN en anglais (400 sinon). &#x60;birthDate&#x60;, &#x60;nationality&#x60; et &#x60;drivingLicence&#x60; ne sont gardés que dans le CV français. Une expérience renseignée doit avoir une entreprise et un poste, et ne peut pas commencer dans le futur (400). 
      * @endpoint put /students/{id}/cv
      * @param id 
      * @param cvRequest 
@@ -609,6 +805,80 @@ export class StudentsService extends BaseService {
     }
 
     /**
+     * Cacher ou montrer le CV (« Je suis inséré »)
+     * ALUM-275. &#x60;hidden: true&#x60; cache aux autres les deux versions du CV et le CV importé : annuaire, candidats suggérés, téléchargement. L\&#39;auteur les voit toujours et peut les remontrer à tout moment. Réservé à l\&#39;auteur et à l\&#39;administrateur (403 sinon). 
+     * @endpoint put /students/{id}/cv/visibility
+     * @param id 
+     * @param cvVisibilityRequest 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public updateStudentCvVisibility(id: string, cvVisibilityRequest: CvVisibilityRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<StudentProfile>;
+    public updateStudentCvVisibility(id: string, cvVisibilityRequest: CvVisibilityRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<StudentProfile>>;
+    public updateStudentCvVisibility(id: string, cvVisibilityRequest: CvVisibilityRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<StudentProfile>>;
+    public updateStudentCvVisibility(id: string, cvVisibilityRequest: CvVisibilityRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling updateStudentCvVisibility.');
+        }
+        if (cvVisibilityRequest === null || cvVisibilityRequest === undefined) {
+            throw new Error('Required parameter cvVisibilityRequest was null or undefined when calling updateStudentCvVisibility.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (bearerAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('bearerAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/students/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}/cv/visibility`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<StudentProfile>('put', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: cvVisibilityRequest,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
      * Mettre à jour le profil d\&#39;un étudiant
      * Les champs skills et interests sont remplacés à chaque appel PUT. Lorsqu\&#39;ils sont absents de la requête, ils sont considérés comme des listes vides et les anciennes valeurs sont effacées. 
      * @endpoint put /students/{id}
@@ -672,6 +942,89 @@ export class StudentsService extends BaseService {
             {
                 context: localVarHttpContext,
                 body: studentProfileUpdateRequest,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Importer un CV au format PDF
+     * ALUM-273. Réservé aux comptes ETUDIANT et ALUMNI, pour eux-mêmes. Envoi en &#x60;multipart/form-data&#x60; (champ &#x60;file&#x60;) : un PDF de 5 Mo au plus, vérifié sur son contenu (400 &#x60;INVALID_CV_FORMAT&#x60; ou &#x60;CV_FILE_TOO_LARGE&#x60;). Chaque envoi crée un nouveau fichier : une candidature garde celui qu\&#39;elle a envoyé. 
+     * @endpoint post /cv-files
+     * @param file PDF, 5 Mo maximum
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public uploadCvFile(file: Blob, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<CvFile>;
+    public uploadCvFile(file: Blob, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<CvFile>>;
+    public uploadCvFile(file: Blob, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<CvFile>>;
+    public uploadCvFile(file: Blob, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (file === null || file === undefined) {
+            throw new Error('Required parameter file was null or undefined when calling uploadCvFile.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (bearerAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('bearerAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'multipart/form-data'
+        ];
+
+        const canConsumeForm = this.canConsumeForm(consumes);
+
+        let localVarFormParams: { append(param: string, value: any): any; };
+        let localVarUseForm = false;
+        let localVarConvertFormParamsToString = false;
+        // use FormData to transmit files using content-type "multipart/form-data"
+        // see https://stackoverflow.com/questions/4007969/application-x-www-form-urlencoded-or-multipart-form-data
+        localVarUseForm = canConsumeForm;
+        if (localVarUseForm) {
+            localVarFormParams = new FormData();
+        } else {
+            localVarFormParams = new HttpParams({encoder: this.encoder});
+        }
+
+        if (file !== undefined) {
+            localVarFormParams = localVarFormParams.append('file', <any>file) as any || localVarFormParams;
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/cv-files`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<CvFile>('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: localVarConvertFormParamsToString ? localVarFormParams.toString() : localVarFormParams,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

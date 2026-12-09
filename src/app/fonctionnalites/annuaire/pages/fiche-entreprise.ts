@@ -6,6 +6,10 @@ import { AlumniService } from '../../../api/generes/alumni/api/alumni.service';
 import { CompaniesService } from '../../../api/generes/alumni/api/companies.service';
 import { AlumniProfile } from '../../../api/generes/alumni/model/alumniProfile';
 import { Company } from '../../../api/generes/alumni/model/company';
+import { OffersService } from '../../../api/generes/offres-emploi/api/offers.service';
+import { JobOffer } from '../../../api/generes/offres-emploi/model/jobOffer';
+import { OfferStatus } from '../../../api/generes/offres-emploi/model/offerStatus';
+import { TYPES } from '../../offres-emploi/offres-libelles';
 import { Alerte } from '../../../commun/components/alerte/alerte';
 import { Avatar } from '../../../commun/components/avatar/avatar';
 import { Badge } from '../../../commun/components/badge/badge';
@@ -23,12 +27,17 @@ export class FicheEntreprise implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly entreprises = inject(CompaniesService);
   private readonly alumni = inject(AlumniService);
+  private readonly offres = inject(OffersService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly nomComplet = nomComplet;
   protected readonly entreprise = signal<Company | null>(null);
   protected readonly alumniDeLEntreprise = signal<AlumniProfile[]>([]);
   protected readonly totalAlumni = signal(0);
+  /** Offres ouvertes de l'entreprise (ALUM-274) ; `null` si elles n'ont pas pu être chargées. */
+  protected readonly offresOuvertes = signal<JobOffer[] | null>([]);
+  protected readonly libelleType = (t?: string) => (t ? (TYPES[t] ?? t) : '');
+  protected readonly present = (v?: string) => !!v;
   protected readonly chargement = signal(true);
   protected readonly erreur = signal<string | null>(null);
 
@@ -44,6 +53,7 @@ export class FicheEntreprise implements OnInit {
           this.chargement.set(true);
           this.erreur.set(null);
           this.alumniDeLEntreprise.set([]);
+          this.offresOuvertes.set([]);
         }),
         switchMap((p) => {
           const id = p.get('id') ?? '';
@@ -51,6 +61,10 @@ export class FicheEntreprise implements OnInit {
             tap((c) => {
               this.entreprise.set(c);
               this.chargement.set(false);
+              this.offres.searchOffers(undefined, undefined, id, undefined, undefined, OfferStatus.Open, 0, 20).subscribe({
+                next: (r) => this.offresOuvertes.set(r.content ?? []),
+                error: () => this.offresOuvertes.set(null),
+              });
               this.alumni.searchAlumni(undefined, id, undefined, undefined, 0, 12).subscribe({
                 next: (r) => {
                   this.alumniDeLEntreprise.set(r.content ?? []);

@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { EnteteApplication } from './entete-application';
 
 @Component({ imports: [EnteteApplication], template: '<app-entete-application role="ALUMNI" nom="a b"><i class="projete"></i></app-entete-application>' })
@@ -9,7 +10,7 @@ describe('EnteteApplication', () => {
   let fixture: ComponentFixture<EnteteApplication>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [EnteteApplication] });
+    TestBed.configureTestingModule({ imports: [EnteteApplication], providers: [provideRouter([])] });
     fixture = TestBed.createComponent(EnteteApplication);
     fixture.componentRef.setInput('role', 'ADMINISTRATEUR');
     fixture.componentRef.setInput('nom', 'admin uasz');
@@ -29,5 +30,14 @@ describe('EnteteApplication', () => {
     hote.detectChanges();
     const droite: HTMLElement = hote.nativeElement.querySelector('.droite');
     expect(droite.firstElementChild?.classList).toContain('projete');
+  });
+
+  it('ouvre le profil d’un clic sur le nom et l’avatar (ALUM-277)', () => {
+    expect(fixture.nativeElement.querySelector('a.profil')).toBeNull();
+    fixture.componentRef.setInput('lienProfil', '/mon-espace/profil');
+    fixture.detectChanges();
+    const lien: HTMLAnchorElement = fixture.nativeElement.querySelector('a.profil');
+    expect(lien.getAttribute('href')).toBe('/mon-espace/profil');
+    expect(lien.querySelector('app-avatar')).not.toBeNull();
   });
 });

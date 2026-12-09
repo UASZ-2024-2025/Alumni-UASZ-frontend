@@ -105,7 +105,7 @@ export class ApplicationsService extends BaseService {
     }
 
     /**
-     * Consulter mes candidatures (pour un étudiant)
+     * Consulter mes candidatures (étudiant ou Alumni)
      * @endpoint get /applications
      * @param studentId 
      * @param status 
@@ -204,6 +204,7 @@ export class ApplicationsService extends BaseService {
 
     /**
      * Postuler à une offre de stage ou d\&#39;emploi
+     * Réservé aux comptes ETUDIANT et ALUMNI (ALUM-273), pour eux-mêmes ; une seule candidature par offre (409 &#x60;APPLICATION_ALREADY_EXISTS&#x60;). L\&#39;auteur d\&#39;une offre ne peut pas y postuler (403). Le candidat joint au plus un CV : &#x60;cvId&#x60; (une version de son CV de la plateforme) ou &#x60;cvFileId&#x60; (un PDF importé, &#x60;POST /cv-files&#x60;), pas les deux (400). 
      * @endpoint post /offers/{offerId}/applications
      * @param offerId 
      * @param applicationCreateRequest 

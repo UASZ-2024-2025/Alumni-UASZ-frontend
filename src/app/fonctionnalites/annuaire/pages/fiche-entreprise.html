@@ -36,6 +36,28 @@
     </section>
 
     <section class="fiche">
+      <h2>Offres ouvertes</h2>
+      @if (offresOuvertes(); as offres) {
+        @if (offres.length === 0) {
+          <p class="aide">Aucune offre ouverte pour le moment.</p>
+        } @else {
+          <ul class="liste-lignes">
+            @for (o of offres; track o.id) {
+              <li>
+                <span>
+                  <a [routerLink]="['/offres-emploi', o.id]">{{ o.title }}</a><br />
+                  <small>{{ [libelleType(o.type), o.location].filter(present).join(' · ') }}</small>
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      } @else {
+        <p class="aide">Les offres de l'entreprise n'ont pas pu être chargées.</p>
+      }
+    </section>
+
+    <section class="fiche">
       <h2>Alumni dans cette entreprise ({{ totalAlumni() }})</h2>
       @if (alumniDeLEntreprise().length === 0) {
         <p class="aide">Aucun Alumni n'a renseigné cette entreprise pour le moment.</p>

@@ -20,7 +20,7 @@ describe('EditeurCv : choix du modèle', () => {
   let el: HTMLElement;
 
   const ouvrir = async (enregistre: CvResponse | null) => {
-    api['getStudentCv'].mockReturnValue(enregistre ? of(enregistre) : throwError(() => new ErreurApi(404, 'CV_NOT_FOUND', 'Pas de CV')));
+    api['listStudentCvs'].mockReturnValue(of(enregistre ? [enregistre] : []));
     fixture = TestBed.createComponent(EditeurCv);
     fixture.detectChanges();
     await attendre();
@@ -41,7 +41,7 @@ describe('EditeurCv : choix du modèle', () => {
   beforeEach(() => {
     api = {
       getStudentById: vi.fn(() => of({ id: 's-1', userId: 'u-1', firstName: 'Awa', lastName: 'Diop' })),
-      getStudentCv: vi.fn(),
+      listStudentCvs: vi.fn(),
       getStudentCvPhoto: vi.fn(() => throwError(() => new ErreurApi(404, 'PHOTO_NOT_FOUND', 'Aucune'))),
       updateStudentCv: vi.fn(() => of(cv('CLASSIC'))),
     };
@@ -51,7 +51,7 @@ describe('EditeurCv : choix du modèle', () => {
         provideRouter([]),
         { provide: StudentsService, useValue: api },
         { provide: CvPdfService, useValue: pdf },
-        { provide: AuthentificationService, useValue: { utilisateur: () => ({ id: 'u-1', firstName: 'Awa', lastName: 'Diop' }) } },
+        { provide: AuthentificationService, useValue: { role: () => 'ETUDIANT', utilisateur: () => ({ id: 'u-1', firstName: 'Awa', lastName: 'Diop' }) } },
       ],
     });
   });
@@ -94,7 +94,7 @@ describe('EditeurCv : choix du modèle', () => {
     choisir('CLASSIC');
     expect(indication()).toContain('Enregistrez le CV');
 
-    bouton('Enregistrer le CV').click();
+    bouton('Enregistrer le CV français').click();
     await attendre();
     fixture.detectChanges();
     expect(indication()).toBeNull();
@@ -111,20 +111,21 @@ describe('EditeurCv : choix du modèle', () => {
   it('enregistre le modèle choisi avec le CV (champ template)', async () => {
     await ouvrir(cv('MODERN_BLUE'));
     choisir('UASZ_VERT');
-    bouton('Enregistrer le CV').click();
+    bouton('Enregistrer le CV français').click();
     await attendre();
 
     expect(api['updateStudentCv']).toHaveBeenCalledTimes(1);
     expect(api['updateStudentCv'].mock.calls[0][1].template).toBe('UASZ_VERT');
   });
 
-  it('génère le PDF dans le modèle choisi, même non enregistré', async () => {
+  it('enregistre le modèle choisi avant de télécharger le PDF du serveur', async () => {
     await ouvrir(cv('MODERN_BLUE'));
     choisir('CLASSIC');
-    bouton('Télécharger en PDF').click();
+    bouton('Télécharger le CV français (PDF)').click();
+    await attendre();
     await attendre();
 
-    expect(pdf.telecharger).toHaveBeenCalledTimes(1);
-    expect(pdf.telecharger.mock.calls[0][0].modele).toBe('CLASSIC');
+    expect(api['updateStudentCv'].mock.calls[0][1].template).toBe('CLASSIC');
+    expect(pdf.telecharger).toHaveBeenCalledWith('u-1', 'Français', expect.stringMatching(/^CV/));
   });
 });

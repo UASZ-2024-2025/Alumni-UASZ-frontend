@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { ApplicationsService } from '../../../api/generes/offres-emploi/api/applications.service';
 import { OffersService } from '../../../api/generes/offres-emploi/api/offers.service';
+import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
 import { JobOffer } from '../../../api/generes/offres-emploi/model/jobOffer';
 import { ErreurApi } from '../../../commun/modeles/erreur-api.model';
 import { ListeOffres } from './liste-offres';
@@ -73,5 +75,35 @@ describe('ListeOffres', () => {
     choix.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     expect(el.textContent).toContain('Service indisponible.');
+  });
+});
+
+describe('ListeOffres : déjà postulé (ALUM-273)', () => {
+  const monter = (role: string) => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: OffersService, useValue: { searchOffers: vi.fn(() => of(page([offre, { ...offre, id: 'o2', title: 'Data analyst' }, { ...offre, id: 'o3', publisherId: 'moi' }]))) } },
+        { provide: ApplicationsService, useValue: { listMyApplications: vi.fn(() => of({ content: [{ id: 'a1', offerId: 'o1' }] })) } },
+        { provide: AuthentificationService, useValue: { role: () => role, utilisateur: () => ({ id: 'moi' }) } },
+      ],
+    });
+    const f = TestBed.createComponent(ListeOffres);
+    f.detectChanges();
+    return f.nativeElement as HTMLElement;
+  };
+  const actions = (el: HTMLElement) =>
+    [...el.querySelectorAll('tbody tr')].map((tr) => tr.querySelector('app-bouton')?.textContent?.trim() ?? '');
+
+  it('remplace « Postuler » par « Déjà postulé », désactivé, et rien sur sa propre offre', () => {
+    const el = monter('ALUMNI');
+    expect(actions(el)).toEqual(['Déjà postulé', 'Postuler', '']);
+    expect(el.querySelector<HTMLButtonElement>('tbody tr button')!.disabled).toBe(true);
+  });
+
+  it("n'affiche pas la colonne aux recruteurs", () => {
+    const el = monter('ENTREPRISE');
+    expect(el.textContent).not.toContain('Candidature');
+    expect(actions(el)).toEqual(['', '', '']);
   });
 });
