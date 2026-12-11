@@ -163,6 +163,23 @@ describe('ClocheNotifications', () => {
       expect(elements()).toHaveLength(0);
     });
 
+    it('déplie sur place le message d’une notification sans page, puis le replie', () => {
+      api.getUserNotifications.mockReturnValue(of({ content: [{ ...alerte, content: 'Texte long' }], totalElements: 1 }));
+      ouvrir();
+      const contenu = () => el.querySelector('.contenu')!.classList.contains('entier');
+      expect(contenu()).toBe(false);
+
+      boutonsElements()[0].click();
+      fixture.detectChanges();
+      expect(panneau()).not.toBeNull();
+      expect(contenu()).toBe(true);
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+
+      boutonsElements()[0].click();
+      fixture.detectChanges();
+      expect(contenu()).toBe(false);
+    });
+
     it('recharge la liste quand un nouveau message arrive panneau ouvert', () => {
       ouvrir();
       expect(api.getUserNotifications).toHaveBeenCalledTimes(1);

@@ -28,6 +28,8 @@ export class ClocheNotifications {
   private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly ouvert = signal(false);
+  /** Notification sans page à ouvrir dont le message est montré en entier. */
+  protected readonly depliee = signal<string | undefined>(undefined);
   protected readonly nonLus = this.centre.nonLus;
   protected readonly notifications = this.centre.notifications;
   protected readonly chargement = this.centre.chargement;
@@ -69,9 +71,14 @@ export class ClocheNotifications {
 
   protected ouvrirNotification(notification: Notification): void {
     this.centre.marquerLue(notification);
-    this.ouvert.set(false);
     const chemin = cheminNotification(notification.type, this.auth.role());
-    if (chemin) void this.router.navigateByUrl(chemin);
+    if (!chemin) {
+      // Aucune page ne montre le texte (recommandation, alerte) : un clic le déplie ici.
+      this.depliee.update((id) => (id === notification.id ? undefined : notification.id));
+      return;
+    }
+    this.ouvert.set(false);
+    void this.router.navigateByUrl(chemin);
   }
 
   @HostListener('document:keydown.escape')

@@ -33,7 +33,7 @@
               </span>
               <span class="texte">
                 <strong>{{ n.title || 'Notification' }}</strong>
-                @if (n.content) { <span class="contenu">{{ n.content }}</span> }
+                @if (n.content) { <span class="contenu" [class.entier]="depliee() === n.id">{{ n.content }}</span> }
                 @if (n.createdAt) { <time class="date" [attr.datetime]="n.createdAt">{{ n.createdAt | date: 'dd/MM/yyyy HH:mm' }}</time> }
               </span>
               @if (!n.isRead) { <span class="cache">Non lue</span> }
