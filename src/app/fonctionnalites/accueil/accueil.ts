@@ -160,6 +160,7 @@ export class Accueil implements OnInit {
     switch (this.auth.role()) {
       case 'ETUDIANT':
         return [
+          offresOuvertes,
           {
             libelle: 'Offres recommandées',
             lien: '/recommandations',
@@ -173,18 +174,17 @@ export class Accueil implements OnInit {
             vide: 'Aucune proposition pour l’instant',
             source: () => this.accueilEtudiant.getMyStudentHomeSummary().pipe(map((r) => r.proposalsReceived)),
           },
-          offresOuvertes,
         ];
       case 'ALUMNI':
         return [
+          offresOuvertes,
+          mesCandidatures,
           {
             libelle: 'Propositions envoyées',
             lien: '/propositions',
             vide: 'Proposez une offre depuis l’annuaire',
             source: () => this.propositions.listProposals(undefined, moi).pipe(map((l) => l.length)),
           },
-          offresOuvertes,
-          mesCandidatures,
           {
             libelle: 'Recommandations faites',
             lien: '/annuaire',

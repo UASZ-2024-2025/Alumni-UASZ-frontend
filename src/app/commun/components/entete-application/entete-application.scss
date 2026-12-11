@@ -16,7 +16,7 @@
 
 .droite { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 // Bouton de la cloche (contenu projeté) : carré bordé de la maquette.
-:host ::ng-deep .droite app-cloche-notifications .btn {
+:host ::ng-deep .droite app-cloche-notifications .cloche .btn {
   width: 40px;
   min-height: 40px;
   height: 40px;

@@ -31,22 +31,22 @@ export const PROFILS: Record<RoleApplicatif, string> = {
 export const MENUS: Record<RoleApplicatif, ElementMenu[]> = {
   ALUMNI: [
     ...dans('Mon espace', [
-      { libelle: 'Mon CV', chemin: '/espace-alumni/cv' },
-      { libelle: 'Annuaire', chemin: '/annuaire' },
       { libelle: 'Offres', chemin: '/offres-emploi' },
       { libelle: 'Mes candidatures', chemin: '/candidatures' },
       { libelle: 'Propositions envoyées', chemin: '/propositions' },
+      { libelle: 'Annuaire', chemin: '/annuaire' },
+      { libelle: 'Mon CV', chemin: '/espace-alumni/cv' },
     ]),
     groupes,
     ...commun,
   ],
   ETUDIANT: [
     ...dans('Mon espace', [
-      { libelle: 'Mon CV', chemin: '/mon-espace/cv' },
-      { libelle: 'Annuaire', chemin: '/annuaire' },
       { libelle: 'Offres', chemin: '/offres-emploi' },
-      { libelle: 'Mes candidatures', chemin: '/candidatures' },
       { libelle: 'Recommandations', chemin: '/recommandations' },
+      { libelle: 'Mes candidatures', chemin: '/candidatures' },
+      { libelle: 'Annuaire', chemin: '/annuaire' },
+      { libelle: 'Mon CV', chemin: '/mon-espace/cv' },
     ]),
     groupes,
     ...commun,
