@@ -173,7 +173,7 @@ export class PromotionsService extends BaseService {
 
     /**
      * Obtenir la liste des diplômés d\&#39;une promotion
-     * Les diplômés sont les Alumni dont l\&#39;année de diplôme et la spécialité sont celles de la promotion, triés par nom puis prénom ; leur nombre est égal à &#x60;graduateCount&#x60;. Chaque élément reprend le schéma &#x60;StudentProfile&#x60;, mais son &#x60;id&#x60; est celui du **profil Alumni** : il s\&#39;utilise avec &#x60;GET /alumni/{id}&#x60;, et non avec &#x60;GET /students/{id}&#x60; (qui répondrait 404). 
+     * Les diplômés sont les Alumni dont l\&#39;année de diplôme et la spécialité sont celles de la promotion, triés par nom puis prénom ; leur nombre est égal à &#x60;graduateCount&#x60;. Un profil masqué n\&#39;apparaît (et n\&#39;est compté) que pour son propriétaire et l\&#39;administrateur ; &#x60;email&#x60; est absent si les coordonnées sont masquées. Chaque élément reprend le schéma &#x60;StudentProfile&#x60;, mais son &#x60;id&#x60; est celui du **profil Alumni** : il s\&#39;utilise avec &#x60;GET /alumni/{id}&#x60;, et non avec &#x60;GET /students/{id}&#x60; (qui répondrait 404). 
      * @endpoint get /promotions/{id}/graduates
      * @param id 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
