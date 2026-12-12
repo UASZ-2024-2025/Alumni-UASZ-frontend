@@ -37,7 +37,7 @@ export interface AlumniProfile {
      */
     profileVisible?: boolean;
     /**
-     * Faux, « À propos », expériences et sections sont masqués aux autres
+     * Faux, titre, secteur, lieu, « À propos », expériences et sections sont masqués aux autres
      */
     professionalVisible?: boolean;
     /**
