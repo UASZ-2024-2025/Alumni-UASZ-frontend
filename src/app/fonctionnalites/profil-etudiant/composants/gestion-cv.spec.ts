@@ -60,6 +60,24 @@ describe('GestionCv (ALUM-273, ALUM-275)', () => {
     expect(el.textContent).toContain('Vous ne pouvez masquer que votre propre CV.');
   });
 
+  it('supprime le CV importé après confirmation', () => {
+    api['getMyCvFile'].mockReturnValue(of({ id: 'f-1', fileName: 'cv.pdf' }));
+    api['deleteMyCvFile'] = vi.fn(() => of(undefined));
+    const { fixture, el } = monter(false);
+    const cliquer = (libelle: string, dans: Element = el) => {
+      [...dans.querySelectorAll('button')].find((b) => b.textContent?.trim() === libelle)!.click();
+      fixture.detectChanges();
+    };
+
+    cliquer('Supprimer');
+    expect(api['deleteMyCvFile']).not.toHaveBeenCalled();
+    cliquer('Supprimer', el.querySelector(':scope > app-modale')!); // l'autre fenêtre est celle de « Voir le CV »
+
+    expect(api['deleteMyCvFile']).toHaveBeenCalled();
+    expect(el.textContent).toContain('CV supprimé.');
+    expect(el.textContent).toContain('Aucun CV importé');
+  });
+
   it("sans interrupteur, propose tout de même l'import d'un PDF", () => {
     const { fixture, el } = monter(false);
     expect(caseMasquer(el)).toBeNull();
