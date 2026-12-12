@@ -1,48 +1,42 @@
 <div class="auth">
-
-  <!-- Panneau gauche -->
+  <!-- Bandeau : l'université, sa promesse, son campus -->
   <section class="hero">
-
-    <div class="formes">
-      <span></span>
-      <span></span>
-      <span></span>
-      <span></span>
+    <div class="marque">
+      <img src="/logo-uasz.png" alt="Logo de l'Université Assane Seck de Ziguinchor" class="hero-logo" width="64" height="64" />
+      <span class="nom"><b>Alumni UASZ</b><small>Université Assane Seck de Ziguinchor</small></span>
     </div>
-
-    <!-- Logo ordinateur -->
-   <img
-      src="/logo-uasz.png"
-      alt="Logo UASZ"
-      class="hero-logo"
-    />
 
     <div class="hero-texte">
-      <h2>Bienvenue sur Alumni UASZ</h2>
-      <p>
-        Retrouvez votre communauté universitaire,
-        développez votre réseau et saisissez de nouvelles opportunités.
-      </p>
+      <h2>Le réseau des diplômés et étudiants de l'UASZ</h2>
+      <p>Retrouvez votre promotion, trouvez un stage ou un emploi et échangez avec celles et ceux qui sont passés par Ziguinchor avant vous.</p>
+      <ul class="piliers">
+        <li>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 9a3 3 0 100-6 3 3 0 000 6zM2 17c0-3 2.2-5 5-5s5 2 5 5M13.5 3.6a3 3 0 010 5.3M15 12.4c1.8.7 3 2.3 3 4.6" /></svg>
+          Un annuaire des étudiants, des Alumni et des entreprises
+        </li>
+        <li>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 6.5h15v10h-15zM7 6.5v-2a1 1 0 011-1h4a1 1 0 011 1v2M2.5 11h15" /></svg>
+          Des offres de stage et d'emploi publiées par les recruteurs
+        </li>
+        <li>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v9H8l-4 3.5V13H3z" /></svg>
+          Une messagerie et des groupes pour garder le lien
+        </li>
+      </ul>
     </div>
 
-    <p class="copyright">
-      © 2026 Alumni UASZ - Université Assane Seck de Ziguinchor
-    </p>
-
+    <app-scene-campus class="campus" />
   </section>
 
-  <!-- Panneau formulaire -->
+  <!-- Formulaire -->
   <section class="af">
-
-    <!-- Logo mobile -->
-   <img
-    src="/logo-uasz.png"
-    alt="Logo UASZ"
-    class="logo-mobile"
-  />
-
-    <ng-content></ng-content>
-
+    <div class="marque-mobile">
+      <img src="/logo-uasz.png" alt="Logo de l'Université Assane Seck de Ziguinchor" class="logo-mobile" width="56" height="56" />
+      <span><b>Alumni UASZ</b><small>Université Assane Seck de Ziguinchor</small></span>
+    </div>
+    <div class="formulaire">
+      <ng-content></ng-content>
+    </div>
+    <p class="copyright">© 2026 Alumni UASZ, Université Assane Seck de Ziguinchor</p>
   </section>
-
 </div>

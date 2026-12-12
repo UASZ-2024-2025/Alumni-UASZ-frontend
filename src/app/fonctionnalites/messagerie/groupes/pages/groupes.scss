@@ -58,6 +58,7 @@ h1 { margin: 0; font: 400 1.5rem/1.2 var(--police-titre); }
 .date { flex: none; color: var(--mu); font-size: var(--t-xs); }
 .date.non-lu { color: var(--g6); font-weight: 700; }
 .apercu.systeme { font-style: italic; }
+.icone-piece { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .indicateurs { display: flex; flex: none; align-items: center; gap: 4px; }
 .indicateur { width: 15px; height: 15px; fill: none; stroke: var(--mu); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .pastille { display: grid; place-items: center; flex: none; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: var(--rayon-pilule); background: var(--g7); color: var(--sf); font-size: var(--t-xs); font-weight: 700; }
@@ -65,14 +66,14 @@ h1 { margin: 0; font: 400 1.5rem/1.2 var(--police-titre); }
 .pastille.sourdine { background: var(--mu); }
 
 // --- Colonne du fil ---
-.colonne-fil { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--g0); }
+.colonne-fil { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--g7) 18%, transparent) 1px, transparent 1.5px) 0 0 / 20px 20px, var(--g0); }
 // Le fil (route enfant) prend la hauteur via son propre :host.
 .accueil-fil {
   flex: 1;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem;
   padding: 24px; color: var(--mu); text-align: center;
-  svg { width: 64px; height: 64px; margin-bottom: .5rem; fill: var(--g1); stroke: var(--g7); stroke-width: .6; stroke-linejoin: round; }
-  h2 { margin: 0; color: var(--tx); font: 400 1.5rem/1.2 var(--police-titre); }
+  app-illustration { width: 240px; margin-bottom: .5rem; }
+  h2 { margin: 0; color: var(--g9); font: 400 1.75rem/1.2 var(--police-titre); }
   p { max-width: 26rem; margin: 0; }
   .discret { margin-top: 1rem; font-size: var(--t-s); }
 }
@@ -83,7 +84,8 @@ h1 { margin: 0; font: 400 1.5rem/1.2 var(--police-titre); }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
 
 @media (max-width: 800px) {
-  :host { height: calc(100% + 32px); margin: -16px -14px; }
+  // plein écran au-dessus des onglets du bas (16 px en haut, 14 px de marge sous le contenu)
+  :host { height: calc(100% + 30px); margin: -16px -14px -14px; }
   .messagerie { grid-template-columns: minmax(0, 1fr); border: 0; border-radius: 0; box-shadow: none; }
   .colonne-fil { display: none; }
   .fil-ouvert .colonne-liste { display: none; }

@@ -16,7 +16,7 @@ import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
     @if (succes()) { <app-alerte type="succes">Recommandation envoyée. Merci pour votre soutien !</app-alerte> }
 
     @if (!ouvert()) {
-      <app-bouton (clic)="ouvrir()">★ Recommander {{ nomEtudiant() }}</app-bouton>
+      <app-bouton (clic)="ouvrir()"><svg class="etoile" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" /></svg>Recommander {{ nomEtudiant() }}</app-bouton>
     } @else {
       <form class="formulaire" [formGroup]="formulaire" (ngSubmit)="envoyer()" novalidate>
         <h3>Recommander {{ nomEtudiant() }}</h3>
@@ -34,6 +34,7 @@ import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
     }
   `,
   styles: `
+    .etoile { margin-right: 8px; fill: var(--ac); stroke: var(--ac); stroke-width: 1; stroke-linejoin: round; }
     :host { display: block; }
     .formulaire { display: flex; flex-direction: column; gap: 0.9rem; padding: 1rem; background: var(--g0); border: 1px solid var(--bd); border-radius: 14px; }
     h3 { margin: 0; font: 800 1rem var(--police); color: var(--tx); }

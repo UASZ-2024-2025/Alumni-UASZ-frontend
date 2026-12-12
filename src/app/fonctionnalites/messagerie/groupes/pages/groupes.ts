@@ -1,3 +1,5 @@
+import { iconeDernierMessage } from '../../pieces-jointes/format';
+import { Illustration } from '../../../../commun/components/illustration/illustration';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -22,12 +24,14 @@ type Filtre = 'tous' | 'non-lus';
 /** ALUM-185 : groupes de discussion, présentés comme une messagerie (liste à gauche, fil à droite). */
 @Component({
   selector: 'app-groupes',
-  imports: [FormsModule, RouterLink, RouterLinkActive, RouterOutlet, Alerte, Avatar, Bouton, Champ, ChoixMembres, Modale, Onglets, Spinner],
+  imports: [Illustration, FormsModule, RouterLink, RouterLinkActive, RouterOutlet, Alerte, Avatar, Bouton, Champ, ChoixMembres, Modale, Onglets, Spinner],
   providers: [GroupesStore],
   templateUrl: './groupes.html',
   styleUrl: './groupes.scss',
 })
 export class Groupes {
+  /** Icône de pièce jointe devant l'aperçu du dernier message. */
+  protected readonly iconePiece = iconeDernierMessage;
   private readonly api = inject(GroupMessagingService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);

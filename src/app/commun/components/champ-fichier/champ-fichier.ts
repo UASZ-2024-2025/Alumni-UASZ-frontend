@@ -22,6 +22,31 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
     .champ { display: flex; flex-direction: column; gap: 0.3rem; }
     label { font-size: 0.8125rem; font-weight: 600; }
     .erreur { color: var(--dg); font-size: 0.8125rem; }
+    /* Le bouton natif du navigateur prend l'allure des boutons de l'application. */
+    input {
+      max-width: 100%;
+      padding: 6px;
+      border: 1.5px dashed var(--bord-pointille);
+      border-radius: var(--rayon-m);
+      background: var(--fond-doux);
+      color: var(--mu);
+      font: var(--t-s) var(--police);
+      cursor: pointer;
+      transition: border-color var(--duree);
+    }
+    input:hover:not(:disabled) { border-color: var(--g7); }
+    input:disabled { cursor: not-allowed; opacity: 0.6; }
+    input::file-selector-button {
+      margin-right: 10px;
+      padding: 7px 14px;
+      border: 1px solid var(--bd);
+      border-radius: var(--rayon-pilule);
+      background: var(--sf);
+      color: var(--g8);
+      font: 700 var(--t-s) var(--police);
+      cursor: pointer;
+      box-shadow: var(--ombre-legere);
+    }
   `,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ChampFichier), multi: true }],
 })
