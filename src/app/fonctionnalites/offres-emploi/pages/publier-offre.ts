@@ -43,7 +43,7 @@ const LIBELLES_CHAMPS: Record<string, string> = {
   selector: 'app-publier-offre',
   imports: [ReactiveFormsModule, Alerte, Bouton, Carte, Champ, EntetePage, PucesCompetences],
   template: `
-    <app-entete-page titre="Publier une offre" />
+    <app-entete-page titre="Publier une offre" description="Décrivez le poste, le lieu et les compétences attendues : étudiants et Alumni pourront postuler." />
     <app-carte>
       <form [formGroup]="formulaire" (ngSubmit)="soumettre()" novalidate>
         @if (erreur()) {

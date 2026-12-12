@@ -34,7 +34,7 @@
 </ng-template>
 
 @if (!admin()) {
-  <app-entete-page [titre]="titre() ?? 'Statistiques'" />
+  <app-entete-page [titre]="titre() ?? 'Statistiques'" description="L'insertion professionnelle des diplômés et les compétences que demandent les recruteurs." />
   <!-- enseignant : rapport d'insertion (ALUM-271) et écart de compétences (ALUM-268) -->
   <ng-container [ngTemplateOutlet]="carteInsertion" />
   <app-carte titre="Écart de compétences">
@@ -59,7 +59,7 @@
 } @else {
 
 @if (titre(); as t) {
-  <app-entete-page [titre]="t" />
+  <app-entete-page [titre]="t" description="Les chiffres clés de la plateforme : comptes, entreprises, offres et candidatures." />
 } @else {
   <app-bandeau-accueil [surtitre]="dateDuJour()" [titre]="salutation()" [chiffres]="chiffresBandeau()" [chargement]="stats().statut === 'chargement'">
     <p>

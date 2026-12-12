@@ -29,7 +29,7 @@ const MESSAGES: Record<number, string> = {
   selector: 'app-ma-fiche-entreprise',
   imports: [ReactiveFormsModule, Alerte, Badge, Bouton, Carte, Champ, EntetePage, Spinner],
   template: `
-    <app-entete-page titre="Ma fiche entreprise" />
+    <app-entete-page titre="Ma fiche entreprise" description="Présentez votre entreprise : la fiche apparaît dans l'annuaire et accompagne vos offres." />
     @if (chargement()) {
       <app-spinner libelle="Chargement de votre fiche entreprise…" />
     } @else if (erreurChargement()) {

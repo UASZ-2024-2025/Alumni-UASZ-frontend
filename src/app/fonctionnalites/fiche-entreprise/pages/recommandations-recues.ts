@@ -16,9 +16,7 @@ import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
   selector: 'app-recommandations-recues',
   imports: [DatePipe, RouterLink, Alerte, Bouton, Carte, EntetePage, EtatVide, Spinner],
   template: `
-    <app-entete-page titre="Recommandations reçues">
-      <p>Des Alumni de l'UASZ vous recommandent ces étudiants.</p>
-    </app-entete-page>
+    <app-entete-page titre="Recommandations reçues" description="Des Alumni de l'UASZ vous recommandent ces étudiants pour vos recrutements." />
 
     @if (erreur(); as message) {
       <app-alerte>

@@ -24,7 +24,7 @@ const differentDeLActuel: ValidatorFn = (g) => {
   imports: [ReactiveFormsModule, Alerte, Bouton, Carte, Champ, EntetePage],
   styleUrl: '../compte.scss',
   template: `
-    <app-entete-page titre="Changer mon mot de passe" />
+    <app-entete-page titre="Changer mon mot de passe" description="Choisissez un nouveau mot de passe pour protéger votre compte." />
     <app-carte>
       <p class="aide">Toutes vos sessions seront fermées : vous devrez vous reconnecter.</p>
       <form class="formulaire" [formGroup]="formulaire" (ngSubmit)="soumettre()" novalidate>

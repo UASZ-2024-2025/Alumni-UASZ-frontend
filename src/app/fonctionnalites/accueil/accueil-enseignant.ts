@@ -15,9 +15,7 @@ import { AuthentificationService } from '../../socle/authentification/services/a
   selector: 'app-accueil-enseignant',
   imports: [RouterLink, Alerte, Bouton, Carte, CarteStat, EntetePage, Spinner],
   template: `
-    <app-entete-page [titre]="salutation()">
-      <p class="intro">Consultez l’annuaire et échangez avec les étudiants et les Alumni.</p>
-    </app-entete-page>
+    <app-entete-page [titre]="salutation()" description="Consultez l’annuaire et échangez avec les étudiants et les Alumni." />
 
     @if (chargement()) {
       <app-spinner libelle="Chargement de votre activité…" />
@@ -43,7 +41,6 @@ import { AuthentificationService } from '../../socle/authentification/services/a
     }
   `,
   styles: `
-    .intro { margin: .25rem 0 0; color: var(--mu); }
     .chiffres { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 10px; margin-bottom: 14px; }
     app-alerte, app-carte { display: block; margin-bottom: 14px; }
     .raccourcis { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }

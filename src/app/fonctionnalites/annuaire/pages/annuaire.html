@@ -1,7 +1,5 @@
 <div>
-  <app-entete-page titre="Annuaire">
-    <p>Trouvez des étudiants, des Alumni et des entreprises partenaires.</p>
-  </app-entete-page>
+  <app-entete-page titre="Annuaire" description="Trouvez des étudiants, des Alumni et des entreprises partenaires, puis ouvrez leur fiche pour les contacter." />
 
   <app-onglets [onglets]="onglets" [actif]="onglet()" (actifChange)="choisirOnglet($any($event))" />
 

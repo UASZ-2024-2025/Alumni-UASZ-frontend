@@ -1,5 +1,5 @@
 <div class="page page--etroite">
-  <app-entete-page titre="Mon profil">
+  <app-entete-page titre="Mon profil" description="Votre profil alimente votre CV et votre fiche dans l'annuaire : gardez-le à jour.">
     <p>{{ nom() || 'Étudiant' }}@if (profil()?.email) { · {{ profil()?.email }} }</p>
     <app-bouton actions variante="secondaire" [lien]="['/mon-espace/cv']">Éditer mon CV</app-bouton>
   </app-entete-page>

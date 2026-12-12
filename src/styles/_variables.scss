@@ -59,6 +59,9 @@
   --motif-fleuve: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 72' fill='none' stroke='%238dc63f' stroke-width='1.3'%3E%3Cpath opacity='.4' d='M0 52c20-6 36-6 56 0s36 6 56 0 36-6 56 0 36 6 56 0 36-6 56 0 36 6 20 0'/%3E%3Cpath opacity='.2' d='M0 64c20-6 36-6 56 0s36 6 56 0 36-6 56 0 36 6 56 0 36-6 56 0'/%3E%3C/svg%3E");
   --motif-couverture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 120' fill='none' stroke='%238dc63f' stroke-width='1.5'%3E%3Cpath opacity='.45' d='M0 84c30-8 54-8 84 0s54 8 84 0 54-8 84 0 54 8 84 0 54-8 84 0 54 8 84 0 54-8 84 0'/%3E%3Cpath opacity='.22' d='M0 102c30-8 54-8 84 0s54 8 84 0 54-8 84 0 54 8 84 0 54-8 84 0 54 8 84 0'/%3E%3Ccircle cx='520' cy='44' r='18' fill='%23e0b23a' stroke='none'/%3E%3C/svg%3E");
   // Typographie
+  // Silhouette du campus (faculté, rônier, fromager, soleil) : fond des en-têtes de page.
+  --motif-campus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 120' fill='none' stroke='%2320a284' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M100 118V62h40v56M180 118V62h40v56M140 118V48h40v70M134 48l26-16 26 16M148 54v56M156 54v56M164 54v56M172 54v56M110 72h8v10h-8zM122 72h8v10h-8zM190 72h8v10h-8zM202 72h8v10h-8zM84 118h152'/%3E%3Cpath d='M266 118c-2-18 0-34 6-50M272 68c-10-6-20-6-28-2M272 68c-4-12-14-16-24-14M272 68c4-12 14-16 24-12M272 68c10-6 22-4 30 4'/%3E%3Cpath d='M44 118V82M44 92c-10-6-20-6-28-2M44 86c8-8 20-8 28-4M18 80c0-12 12-20 26-20s28 8 28 18c0 6-6 10-12 9-4 4-12 4-16 1-4 3-12 2-16-2-6 1-10-2-10-6z'/%3E%3Ccircle cx='226' cy='30' r='12' fill='%23e0b23a' stroke='none'/%3E%3C/svg%3E");
+
   --police: Manrope, system-ui, sans-serif;
   --police-titre: 'DM Serif Display', Georgia, serif;
   // Formes
