@@ -33,7 +33,7 @@ export function datesCoherentes(g: AbstractControl): ValidationErrors | null {
   templateUrl: './profil-alumni.html',
   styleUrls: ['../../profil-etudiant/pages/profil-etudiant.scss', '../../annuaire/annuaire.scss'],
   styles: `
-    .page-pleine { max-width: 760px; } /* aligné à gauche comme les autres pages, sans le centrage de .page */
+    .page-pleine { max-width: 760px; margin-inline: auto; }
     .poste-actuel { margin: 0.5rem 0 1rem; color: var(--g8); }
     .actions-experience { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
   `,

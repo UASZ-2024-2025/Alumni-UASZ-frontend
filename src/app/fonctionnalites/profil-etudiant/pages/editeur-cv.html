@@ -16,7 +16,7 @@
     @if (nouveau() && !erreur()) {
       <div class="version-absente" role="status">
         @if (preRempli()) {
-          <p>Version {{ nomVersion[langue()] }} pré-remplie à partir de la version {{ nomVersion[autreLangue()] }} : relisez et traduisez avant d'enregistrer.</p>
+          <p>Version {{ nomVersion[langue()] }} pré-remplie à partir de la version {{ nomVersion[autreLangue()] }} : relisez et traduisez, vos modifications sont enregistrées automatiquement.</p>
         } @else {
           <p>Vous n'avez pas encore de CV {{ nomCv[langue()] }} : celui-ci est pré-rempli avec votre profil.</p>
           @if (autreDisponible()) {
@@ -191,9 +191,6 @@
           <div class="corps">
             <header class="tete"><span class="numero" aria-hidden="true">{{ anglais() ? 6 : 7 }}</span><div><h2>Apparence</h2><p class="lecture-seule">Choisissez un modèle : l'aperçu change aussitôt.</p></div></header>
             <app-selecteur-modele-cv libelle="Modèle" formControlName="modele" [langue]="langue()" />
-            @if (modeleAEnregistrer()) {
-              <p class="lecture-seule" role="status">Enregistrez le CV pour retrouver ce modèle à votre prochaine visite.</p>
-            }
             <app-case-a-cocher libelle="Afficher mon téléphone sur le CV" formControlName="afficherTelephone" />
           </div>
         </app-carte>
@@ -203,11 +200,19 @@
       <aside class="apercu" id="cv-apercu" aria-label="Aperçu et enregistrement du CV">
         <!-- Actions à côté de l'aperçu : toujours visibles, sans jamais couvrir un champ -->
         <div class="actions-cv">
-          <span class="etat" [class.a-enregistrer]="formulaire.dirty || nouveau()">{{ etat() }}</span>
+          <!-- Enregistrement automatique : la pastille dit où on en est, sans bouton à presser -->
+          <p class="etat" [attr.data-ton]="tonEtat()" role="status" aria-live="polite">
+            @switch (tonEtat()) {
+              @case ('ok') { <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg> }
+              @case ('attention') { <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4.5v4.5M8 11.5v.01" /></svg> }
+              @default { <svg class="tourne" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 118 2.5" /></svg> }
+            }
+            {{ etat() }}
+          </p>
           <div class="boutons">
-            <app-bouton class="enregistrer" [pleineLargeur]="true" [chargement]="enregistrement()" (clic)="enregistrer()">
-              {{ enregistrement() ? 'Enregistrement…' : 'Enregistrer le CV ' + nomCv[langue()] }}
-            </app-bouton>
+            @if (erreur() && formulaire.dirty) {
+              <app-bouton class="enregistrer" [pleineLargeur]="true" [chargement]="enregistrement()" (clic)="enregistrer()">Réessayer l'enregistrement</app-bouton>
+            }
             <app-bouton variante="secondaire" class="telecharger" [pleineLargeur]="true" [chargement]="telechargement()" (clic)="telecharger()">
               <svg class="icone-btn" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10" /></svg>
               {{ telechargement() ? 'Génération…' : 'Télécharger le CV ' + nomCv[langue()] + ' (PDF)' }}

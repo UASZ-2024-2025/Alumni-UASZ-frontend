@@ -22,6 +22,7 @@ describe('EditeurCv : choix du modèle', () => {
   const ouvrir = async (enregistre: CvResponse | null) => {
     api['listStudentCvs'].mockReturnValue(of(enregistre ? [enregistre] : []));
     fixture = TestBed.createComponent(EditeurCv);
+    (fixture.componentInstance as unknown as { delaiAuto: number }).delaiAuto = 0;
     fixture.detectChanges();
     await attendre();
     fixture.detectChanges();
@@ -31,7 +32,7 @@ describe('EditeurCv : choix du modèle', () => {
   const radio = (code: string) => el.querySelector<HTMLInputElement>(`app-selecteur-modele-cv input[value="${code}"]`)!;
   const coche = () => [...el.querySelectorAll<HTMLInputElement>('app-selecteur-modele-cv input:checked')].map((r) => r.value);
   const modeleApercu = () => el.querySelector('app-apercu-cv article')?.getAttribute('data-modele');
-  const indication = () => el.querySelector('app-selecteur-modele-cv ~ p[role="status"]')?.textContent?.trim() ?? null;
+  const etat = () => el.querySelector('.actions-cv .etat')?.textContent?.trim() ?? '';
   const bouton = (texte: string) => [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === texte) as HTMLButtonElement;
   const choisir = (code: string) => {
     radio(code).click();
@@ -61,7 +62,7 @@ describe('EditeurCv : choix du modèle', () => {
 
     expect(coche()).toEqual(['CLASSIC']);
     expect(modeleApercu()).toBe('CLASSIC');
-    expect(indication()).toBeNull();
+    expect(etat()).toBe('Toutes les modifications sont enregistrées');
   });
 
   it('propose le modèle par défaut tant qu’aucun CV n’est enregistré', async () => {
@@ -87,35 +88,30 @@ describe('EditeurCv : choix du modèle', () => {
     expect(modeleApercu()).toBe('CLASSIC');
   });
 
-  it('prévient qu’il faut enregistrer pour retrouver le modèle, puis se tait', async () => {
+  it('enregistre tout seul le modèle choisi avec le CV (champ template), sans bouton à presser', async () => {
     await ouvrir(cv('MODERN_BLUE'));
-    expect(indication()).toBeNull();
-
-    choisir('CLASSIC');
-    expect(indication()).toContain('Enregistrez le CV');
-
-    bouton('Enregistrer le CV français').click();
+    expect(bouton('Enregistrer le CV français')).toBeUndefined();
+    choisir('UASZ_VERT');
+    expect(etat()).toContain('Modifications en cours');
+    await attendre();
     await attendre();
     fixture.detectChanges();
-    expect(indication()).toBeNull();
-  });
-
-  it('se tait aussi quand on revient au modèle enregistré', async () => {
-    await ouvrir(cv('MODERN_BLUE'));
-    choisir('CLASSIC');
-    choisir('MODERN_BLUE');
-
-    expect(indication()).toBeNull();
-  });
-
-  it('enregistre le modèle choisi avec le CV (champ template)', async () => {
-    await ouvrir(cv('MODERN_BLUE'));
-    choisir('UASZ_VERT');
-    bouton('Enregistrer le CV français').click();
-    await attendre();
 
     expect(api['updateStudentCv']).toHaveBeenCalledTimes(1);
     expect(api['updateStudentCv'].mock.calls[0][1].template).toBe('UASZ_VERT');
+    expect(etat()).toBe('Toutes les modifications sont enregistrées');
+  });
+
+  it("n'enregistre rien tant que le titre manque, et le dit", async () => {
+    await ouvrir(cv('MODERN_BLUE'));
+    const champ = el.querySelector<HTMLInputElement>('app-champ[formcontrolname="titre"] input')!;
+    champ.value = '';
+    champ.dispatchEvent(new Event('input'));
+    await attendre();
+    fixture.detectChanges();
+
+    expect(api['updateStudentCv']).not.toHaveBeenCalled();
+    expect(etat()).toBe('Ajoutez un titre pour enregistrer');
   });
 
   it('enregistre le modèle choisi avant de télécharger le PDF du serveur', async () => {
