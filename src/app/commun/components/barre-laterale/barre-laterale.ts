@@ -34,6 +34,13 @@ const ICONES: Record<string, string> = {
   '/groupes': 'M1 2h9v6H5L3 10V8H1zM12 5h3v6h-1v2l-2-2H7V10',
 };
 const ICONE_PAR_DEFAUT = 'M8 4a4 4 0 100 8 4 4 0 000-8z';
+/** Icône de l'accueil (maison), utilisée par la barre d'onglets mobile. */
+export const ICONE_ACCUEIL = 'M2.5 7.5L8 3l5.5 4.5V13a1 1 0 01-1 1H10v-3.5H6V14H3.5a1 1 0 01-1-1z';
+
+/** Tracé de l'icône d'une entrée de menu (cercle par défaut). */
+export function iconeMenu(chemin: string): string {
+  return ICONES[chemin] ?? ICONE_PAR_DEFAUT;
+}
 
 /** Menu latéral de la maquette : logo, navigation, carte utilisateur et déconnexion. */
 @Component({
@@ -65,7 +72,7 @@ export class BarreLaterale {
   }
 
   protected icone(chemin: string): string {
-    return ICONES[chemin] ?? ICONE_PAR_DEFAUT;
+    return iconeMenu(chemin);
   }
 
 }

@@ -31,7 +31,7 @@ import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
       @if (chargement()) {
         <app-spinner libelle="Chargement des recommandations…" />
       } @else if (!erreur() && recommandations().length === 0) {
-        <app-etat-vide titre="Aucune recommandation pour le moment">
+        <app-etat-vide scene="groupes" titre="Aucune recommandation pour le moment">
           Les étudiants que des Alumni vous recommandent apparaîtront ici.
         </app-etat-vide>
       } @else {

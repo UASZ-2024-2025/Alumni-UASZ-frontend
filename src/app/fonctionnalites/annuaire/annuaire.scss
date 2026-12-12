@@ -1,28 +1,78 @@
 // Styles communs aux écrans de l'annuaire, des fiches, du profil Alumni et des promotions.
 .filtres {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem; align-items: end;
-  padding: 1rem; margin-bottom: 1rem; background: var(--sf); border: 1px solid var(--bd); border-radius: var(--rayon-l);
+  padding: 1rem; margin-bottom: 1.25rem; background: var(--sf); border: 1px solid var(--bd); border-radius: var(--rayon-l); box-shadow: var(--ombre-carte);
 }
-.total { margin: 0 0 0.75rem; color: var(--mu); font-size: var(--t-m); }
+.total { margin: 0 0 0.9rem; color: var(--discret); font-size: var(--t-s); font-weight: 700; }
 
-.grille-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1rem; }
+.grille-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 1rem; }
+
+// Carte de personne ou d'entreprise, inspirée des suggestions de réseau : bandeau, avatar en relief, puis l'essentiel.
 .carte-profil {
-  display: flex; flex-direction: column; gap: 0.55rem; padding: 1rem; color: inherit; text-decoration: none;
-  background: var(--sf); border: 1px solid var(--bd); border-radius: var(--rayon-l); transition: 0.15s;
-  &:hover { border-color: var(--g7); box-shadow: 0 8px 20px -12px rgba(15, 58, 49, 0.4); }
-  .entete-carte { display: flex; align-items: center; gap: 0.75rem; }
-  strong { display: block; color: var(--tx); font: 800 0.9375rem var(--police); }
-  .sous-titre { margin: 0; color: var(--mu); font-size: var(--t-s); }
-  .detail { margin: 0; color: var(--mu); font-size: var(--t-s); overflow-wrap: anywhere; }
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  padding: 58px 18px 18px; overflow: hidden; color: inherit; text-align: center; text-decoration: none;
+  background: var(--sf); border: 1px solid var(--bd); border-radius: var(--rayon-l); box-shadow: var(--ombre-carte);
+  transition: transform var(--duree) var(--courbe), box-shadow var(--duree), border-color var(--duree);
+  animation: apparition 0.45s var(--courbe) both;
+
+  // bandeau : vert UASZ et fleuve en filigrane
+  &::before {
+    content: ''; position: absolute; inset: 0 0 auto; height: 72px;
+    background:
+      var(--motif-fleuve) bottom / 100% auto no-repeat,
+      linear-gradient(120deg, var(--g9), var(--g8) 60%, color-mix(in srgb, var(--g8) 70%, var(--g7)));
+  }
+  &:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--g7) 35%, var(--bd)); box-shadow: var(--ombre-survol); }
+  &:focus-visible { outline: 2px solid var(--g8); outline-offset: 3px; }
+
+  .entete-carte { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+  app-avatar { width: 4.25rem; font-size: 1.25rem; box-shadow: 0 0 0 4px var(--sf), var(--ombre-legere); }
+  strong { display: block; color: var(--g9); font: 800 1rem/1.3 var(--police); letter-spacing: -0.01em; }
+  .sous-titre { margin: 2px 0 0; color: var(--discret); font-size: var(--t-s); line-height: 1.45; }
+  .detail { margin: 0; color: var(--discret); font-size: var(--t-s); overflow-wrap: anywhere; }
+  app-puces-competences { align-self: stretch; }
+  // ce qui suit pousse le bouton en bas de la carte
+  &::after {
+    content: 'Voir le profil'; margin-top: auto; padding: 7px 16px; align-self: stretch;
+    border: 1px solid color-mix(in srgb, var(--g7) 45%, var(--bord-champ)); border-radius: var(--rayon-pilule);
+    color: var(--g6); font-size: var(--t-s); font-weight: 700; transition: background-color var(--duree), color var(--duree);
+  }
+  &:hover::after { background: var(--g8); border-color: var(--g8); color: #fff; }
 }
+.grille-cartes > .carte-profil:nth-child(2) { animation-delay: 40ms; }
+.grille-cartes > .carte-profil:nth-child(3) { animation-delay: 80ms; }
+.grille-cartes > .carte-profil:nth-child(4) { animation-delay: 120ms; }
+.grille-cartes > .carte-profil:nth-child(n + 5) { animation-delay: 160ms; }
 
-app-avatar.avatar-grand { width: 4.5rem; font-size: var(--t-xl); }
+app-avatar.avatar-grand { width: 6.5rem; font-size: 2rem; box-shadow: 0 0 0 5px var(--sf), var(--ombre-survol); }
 
-// Fiches
-.fiche-tete { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem;
-  h1 { margin: 0; font: 400 2rem/1.1 var(--police-titre); letter-spacing: -0.01em; color: var(--tx); }
-  p { margin: 0.2rem 0 0; color: var(--mu); }
+// Fiches : en-tête de profil avec bandeau de couverture et avatar en relief.
+.fiche-tete {
+  position: relative; isolation: isolate; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem 1.25rem;
+  margin-bottom: 1rem; padding: 132px 24px 22px; overflow: hidden;
+  background: var(--sf); border: 1px solid var(--bd); border-radius: var(--rayon-xl); box-shadow: var(--ombre-carte);
+  animation: apparition 0.5s var(--courbe) both;
+  &::before {
+    content: ''; position: absolute; inset: 0 0 auto; z-index: -1; height: 120px;
+    background:
+      var(--motif-couverture) bottom / cover no-repeat,
+      linear-gradient(120deg, var(--g9), var(--g8) 55%, color-mix(in srgb, var(--g8) 65%, var(--g7)));
+  }
+  // l'avatar chevauche le bas du bandeau ; le nom reste sous le bandeau, sur fond blanc
+  app-avatar.avatar-grand { margin-top: -76px; }
+  > div:not(.actions) { flex: 1; min-width: min(240px, 100%); }
+  h1 { margin: 0; font: 400 clamp(1.75rem, 3vw, 2.25rem)/1.1 var(--police-titre); letter-spacing: -0.01em; color: var(--g9); }
+  p { margin: 0.3rem 0 0.5rem; color: var(--discret); }
   .actions { margin-left: auto; }
+  @media (max-width: 560px) {
+    flex-direction: column; padding: 132px 18px 18px; gap: 0.75rem;
+    .actions { margin-left: 0; }
+  }
+}
+section.fiche {
+  padding: 22px 24px; border: 1px solid var(--bd); border-radius: var(--rayon-l); background: var(--sf); box-shadow: var(--ombre-carte);
+  > h2 { margin-bottom: 0.9rem; color: var(--g9); font-size: 1.0625rem; letter-spacing: -0.01em; }
+  @media (max-width: 600px) { padding: 18px; }
 }
 .donnees { display: grid; grid-template-columns: 160px 1fr; gap: 0.4rem 1rem; margin: 0; font-size: 0.9375rem;
   dt { color: var(--mu); font-weight: 600; } dd { margin: 0; overflow-wrap: anywhere; }
@@ -31,8 +81,8 @@ app-avatar.avatar-grand { width: 4.5rem; font-size: var(--t-xl); }
 .texte { margin: 0; white-space: pre-line; }
 
 .chronologie { margin: 0; padding: 0 0 0 1.1rem; list-style: none; border-left: 2px solid var(--g1);
-  li { position: relative; padding: 0 0 1rem 1rem;
-    &::before { content: ''; position: absolute; left: -1.5rem; top: 0.35rem; width: 10px; height: 10px; border-radius: 50%; background: var(--g7); }
+  li { position: relative; padding: 0 0 1.25rem 1rem;
+    &::before { content: ''; position: absolute; left: -1.55rem; top: 0.3rem; width: 10px; height: 10px; border-radius: 50%; background: var(--sf); border: 2.5px solid var(--g7); box-shadow: 0 0 0 4px var(--g1); }
   }
   strong { display: block; color: var(--g9); }
   .periode { margin: 0; color: var(--mu); font-size: var(--t-s); font-style: italic; }
@@ -45,7 +95,7 @@ app-avatar.avatar-grand { width: 4.5rem; font-size: var(--t-xl); }
   small { color: var(--mu); }
 }
 .tableau { width: 100%; border-collapse: collapse; font-size: 0.9375rem;
-  th { text-align: left; padding: 0.6rem 0.75rem; color: var(--mu); font-size: var(--t-s); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--bd); }
+  th { text-align: left; padding: 0.6rem 0.75rem; color: var(--encre-titre-tableau); font-size: var(--t-s); font-weight: 700; border-bottom: 1px solid var(--bd); }
   td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--bd); }
   .num { text-align: right; }
 }

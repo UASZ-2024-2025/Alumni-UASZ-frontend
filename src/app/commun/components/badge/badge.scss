@@ -1,11 +1,18 @@
 .badge {
-  display: inline-block;
-  padding: 3px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 8px;
   border-radius: var(--rayon-pilule);
   background: var(--g1);
   color: var(--g6);
   font-size: 0.6875rem;
   font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+
+  // point de statut, de la couleur du texte
+  &::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.85; }
 }
 .badge--ok { background: var(--succes-fond); color: var(--ok); }
 .badge--attention { background: var(--attention-fond); color: var(--wa); }

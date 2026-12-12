@@ -1,6 +1,6 @@
 <div class="page">
   <app-entete-page titre="Mon CV">
-    <p>Deux CV distincts, en français et en anglais : remplissez chaque version, vérifiez l'aperçu, puis téléchargez-la en PDF (une page A4).</p>
+    <p>Remplissez les étapes : l'aperçu se met à jour pendant que vous écrivez. Téléchargez ensuite votre CV en PDF, sur une page A4.</p>
     <app-bouton actions variante="secondaire" [lien]="[lienProfil]">Mon profil</app-bouton>
   </app-entete-page>
 
@@ -27,148 +27,198 @@
       </div>
     }
 
+    <!-- Progression : chaque étape mène à sa section -->
+    <nav class="parcours" aria-label="Étapes du CV">
+      <div class="jauge">
+        <span>CV rempli à <b>{{ progression() }} %</b></span>
+        <span class="barre" role="progressbar" aria-label="Progression du CV" [attr.aria-valuenow]="progression()" aria-valuemin="0" aria-valuemax="100">
+          <i [style.width.%]="progression()"></i>
+        </span>
+      </div>
+      <ol>
+        @for (e of etapes(); track e.id; let n = $index) {
+          <li>
+            <button type="button" class="etape" [class.faite]="e.faite" (click)="aller(e.id)">
+              <span class="numero" aria-hidden="true">
+                @if (e.faite) { <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg> } @else { {{ n + 1 }} }
+              </span>
+              {{ e.libelle }}
+              <span class="cache">{{ e.faite ? '(remplie)' : e.facultative ? '(facultative)' : '(à remplir)' }}</span>
+            </button>
+          </li>
+        }
+      </ol>
+    </nav>
+
     <div class="disposition">
       <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
-        <app-carte class="fiche">
-<div class="corps">
-          <h2>Général</h2>
-          <p class="lecture-seule">Nom, email et téléphone proviennent de votre compte.</p>
-          <app-champ libelle="Titre du CV" formControlName="titre" [requis]="true" placeholder="Ex. Développeur Fullstack Java/React"
-            [erreur]="formulaire.controls.titre.touched && formulaire.controls.titre.invalid ? 'Le titre est obligatoire.' : null" />
-          <app-selecteur-modele-cv libelle="Modèle" formControlName="modele" [langue]="langue()" />
-          @if (modeleAEnregistrer()) {
-            <p class="lecture-seule" role="status">Enregistrez le CV pour retrouver ce modèle à votre prochaine visite.</p>
-          }
-          <app-case-a-cocher libelle="Afficher mon téléphone sur le CV" formControlName="afficherTelephone" />
-          @if (anglais()) {
-            <app-champ libelle="Professional Summary" type="textarea" formControlName="resume" [lignes]="4"
-              placeholder="Two or three sentences: who you are, what you do best, what you are looking for." />
-          } @else {
-            <app-champ libelle="Profil" type="textarea" formControlName="resume" [lignes]="4" placeholder="Présentez-vous en quelques lignes." />
-          }
-        </div>
-</app-carte>
+        <app-carte class="fiche" id="cv-essentiel">
+          <div class="corps">
+            <header class="tete"><span class="numero" aria-hidden="true">1</span><div><h2>L'essentiel</h2><p class="lecture-seule">Nom, email et téléphone viennent de votre compte. Ajoutez le poste visé et quelques lignes sur vous.</p></div></header>
+            <app-champ libelle="Titre du CV" formControlName="titre" [requis]="true" placeholder="Ex. Développeur Fullstack Java/React"
+              [erreur]="formulaire.controls.titre.touched && formulaire.controls.titre.invalid ? 'Le titre est obligatoire.' : null" />
+            @if (anglais()) {
+              <app-champ libelle="Professional Summary" type="textarea" formControlName="resume" [lignes]="4"
+                placeholder="Two or three sentences: who you are, what you do best, what you are looking for." />
+            } @else {
+              <app-champ libelle="Profil" type="textarea" formControlName="resume" [lignes]="4"
+                placeholder="Deux ou trois phrases : qui vous êtes, ce que vous savez faire, ce que vous cherchez." />
+            }
+          </div>
+        </app-carte>
+
+        <app-carte class="fiche" id="cv-experiences" formArrayName="experiences">
+          <div class="corps">
+            <header class="tete"><span class="numero" aria-hidden="true">2</span><div><h2>Expériences</h2><p class="lecture-seule">Stages, emplois, jobs d'été, projets associatifs : tout compte.</p></div></header>
+            @for (g of experiences.controls; track g; let i = $index) {
+              <div class="entree" [formGroupName]="i">
+                <div class="entree-tete">
+                  <b>{{ g.value.position || 'Nouvelle expérience' }}</b>
+                  @if (g.value.companyName) { <span>{{ g.value.companyName }}</span> }
+                  <app-bouton variante="icone" [petit]="true" libelleAria="Supprimer cette expérience" (clic)="retirer(experiences, i)">
+                    <svg class="corbeille" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.7 8.5h6.6l.7-8.5M6.8 7v4M9.2 7v4" /></svg>
+                  </app-bouton>
+                </div>
+                <div class="grille">
+                  <app-champ libelle="Poste" formControlName="position" placeholder="Stagiaire développeur" />
+                  <app-champ libelle="Entreprise" formControlName="companyName" placeholder="Orange Sonatel" />
+                  <app-champ libelle="Début" formControlName="startDate" type="date" />
+                  <app-champ libelle="Fin" formControlName="endDate" type="date" />
+                </div>
+                @if (datesInvalides(g)) { <span class="invalide">La date de fin précède la date de début.</span> }
+                @if (anglais()) {
+                  <app-champ libelle="Achievements (one per line, shown as bullet points)" type="textarea" formControlName="description"
+                    placeholder="Built a REST API used by 3 teams&#10;Cut page load time by 40%" />
+                } @else {
+                  <app-champ libelle="Description" type="textarea" formControlName="description" placeholder="Ce que vous avez fait, avec un résultat si possible." />
+                }
+              </div>
+            }
+            <button type="button" class="ajout" (click)="ajouterExperience()">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>Ajouter une expérience
+            </button>
+          </div>
+        </app-carte>
+
+        <app-carte class="fiche" id="cv-formation" formArrayName="formations">
+          <div class="corps">
+            <header class="tete"><span class="numero" aria-hidden="true">3</span><div><h2>Formation</h2><p class="lecture-seule">Vos diplômes, du plus récent au plus ancien.</p></div></header>
+            @for (g of formations.controls; track g; let i = $index) {
+              <div class="entree" [formGroupName]="i">
+                <div class="entree-tete">
+                  <b>{{ g.value.degree || 'Nouvelle formation' }}</b>
+                  @if (g.value.institution) { <span>{{ g.value.institution }}</span> }
+                  <app-bouton variante="icone" [petit]="true" libelleAria="Supprimer cette formation" (clic)="retirer(formations, i)">
+                    <svg class="corbeille" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.7 8.5h6.6l.7-8.5M6.8 7v4M9.2 7v4" /></svg>
+                  </app-bouton>
+                </div>
+                <div class="grille">
+                  <app-champ libelle="Diplôme" formControlName="degree" placeholder="Master" />
+                  <app-champ libelle="Domaine" formControlName="fieldOfStudy" placeholder="Génie Logiciel" />
+                  <app-champ libelle="Établissement" formControlName="institution" placeholder="UASZ" />
+                  <span></span>
+                  <app-champ libelle="Début" formControlName="startDate" type="date" />
+                  <app-champ libelle="Fin" formControlName="endDate" type="date" />
+                </div>
+                @if (datesInvalides(g)) { <span class="invalide">La date de fin précède la date de début.</span> }
+              </div>
+            }
+            <button type="button" class="ajout" (click)="ajouterFormation()">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>Ajouter une formation
+            </button>
+          </div>
+        </app-carte>
+
+        <app-carte class="fiche" id="cv-competences">
+          <div class="corps">
+            <header class="tete"><span class="numero" aria-hidden="true">4</span><div><h2>Compétences</h2><p class="lecture-seule">Tapez une compétence puis Entrée. Gardez les plus utiles au poste visé.</p></div></header>
+            <app-puces-competences libelle="Compétences" formControlName="competences" placeholder="Java, Spring Boot, Docker…" />
+          </div>
+        </app-carte>
+
+        <app-carte class="fiche" id="cv-langues" formArrayName="langues">
+          <div class="corps">
+            <header class="tete"><span class="numero" aria-hidden="true">5</span><div><h2>Langues</h2><p class="lecture-seule">Indiquez chaque langue et votre niveau.</p></div></header>
+            @for (g of langues.controls; track g; let i = $index) {
+              <div class="entree entree--ligne" [formGroupName]="i">
+                <div class="grille">
+                  <app-champ libelle="Langue" formControlName="language" placeholder="Anglais" />
+                  <app-champ libelle="Niveau" type="select" formControlName="proficiency" [options]="niveaux" />
+                </div>
+                <app-bouton variante="icone" [petit]="true" libelleAria="Supprimer cette langue" (clic)="retirer(langues, i)">
+                  <svg class="corbeille" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.7 8.5h6.6l.7-8.5M6.8 7v4M9.2 7v4" /></svg>
+                </app-bouton>
+              </div>
+            }
+            <button type="button" class="ajout" (click)="ajouterLangue()">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>Ajouter une langue
+            </button>
+          </div>
+        </app-carte>
 
         @if (!anglais()) {
-          <app-carte class="fiche">
-<div class="corps">
-            <h2>Informations personnelles</h2>
-            <p class="lecture-seule">Facultatives, sur le CV français seulement. La date de naissance est affichée sous forme d'âge.</p>
-            <div class="grille">
-              <app-champ libelle="Date de naissance" type="date" formControlName="dateNaissance" />
-              <app-champ libelle="Nationalité" formControlName="nationalite" placeholder="Sénégalaise" />
-              <app-champ libelle="Permis de conduire" formControlName="permis" placeholder="Permis B" />
+          <app-carte class="fiche" id="cv-infos">
+            <div class="corps">
+              <header class="tete"><span class="numero" aria-hidden="true">6</span><div><h2>Informations personnelles</h2><p class="lecture-seule">Facultatives, sur le CV français seulement. La date de naissance est affichée sous forme d'âge.</p></div></header>
+              @if (erreurPhoto()) { <app-alerte>{{ erreurPhoto() }}</app-alerte> }
+              @if (succesPhoto()) { <app-alerte type="succes">{{ succesPhoto() }}</app-alerte> }
+              <div class="zone-photo">
+                @if (photo()) {
+                  <img class="vignette-photo" [src]="photo()" alt="Votre photo de CV" />
+                } @else {
+                  <span class="vignette-photo vide" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 20c.8-3.6 3.8-6 7.5-6s6.7 2.4 7.5 6" /></svg>
+                  </span>
+                }
+                <div class="actions-photo">
+                  <app-champ-fichier [libelle]="photo() ? 'Remplacer la photo (JPEG ou PNG, ' + taillePhotoMo + ' Mo max.)' : 'Ajouter une photo (JPEG ou PNG, ' + taillePhotoMo + ' Mo max.)'"
+                    accept="image/jpeg,image/png" [tailleMaxMo]="taillePhotoMo" [formControl]="champPhoto" />
+                  @if (photoEnCours()) { <app-spinner libelle="Enregistrement de la photo…" /> }
+                  @if (photo() && !photoEnCours()) {
+                    <app-bouton variante="danger" [petit]="true" (clic)="supprimerPhoto()">Supprimer la photo</app-bouton>
+                  }
+                </div>
+              </div>
+              <div class="grille grille--3">
+                <app-champ libelle="Date de naissance" type="date" formControlName="dateNaissance" />
+                <app-champ libelle="Nationalité" formControlName="nationalite" placeholder="Sénégalaise" />
+                <app-champ libelle="Permis de conduire" formControlName="permis" placeholder="Permis B" />
+              </div>
             </div>
-          </div>
-</app-carte>
-
-        <app-carte class="fiche">
-<div class="corps">
-          <h2>Photo</h2>
-          <p class="lecture-seule">Facultative. Elle apparaît dans l'aperçu et dans le PDF, recadrée en cercle.</p>
-          @if (erreurPhoto()) { <app-alerte>{{ erreurPhoto() }}</app-alerte> }
-          @if (succesPhoto()) { <app-alerte type="succes">{{ succesPhoto() }}</app-alerte> }
-          <div class="zone-photo">
-            @if (photo()) {
-              <img class="vignette-photo" [src]="photo()" alt="Votre photo de CV" />
-            } @else {
-              <span class="vignette-photo vide" aria-hidden="true">Aucune photo</span>
-            }
-            <div class="actions-photo">
-              <app-champ-fichier [libelle]="photo() ? 'Remplacer la photo (JPEG ou PNG, ' + taillePhotoMo + ' Mo max.)' : 'Ajouter une photo (JPEG ou PNG, ' + taillePhotoMo + ' Mo max.)'"
-                accept="image/jpeg,image/png" [tailleMaxMo]="taillePhotoMo" [formControl]="champPhoto" />
-              @if (photoEnCours()) { <app-spinner libelle="Enregistrement de la photo…" /> }
-              @if (photo() && !photoEnCours()) {
-                <app-bouton variante="danger" [petit]="true" (clic)="supprimerPhoto()">Supprimer la photo</app-bouton>
-              }
-            </div>
-          </div>
-        </div>
-</app-carte>
+          </app-carte>
         }
 
-        <app-carte class="fiche">
-<div class="corps">
-          <h2>Compétences</h2>
-          <app-puces-competences libelle="Compétences" formControlName="competences" placeholder="Java, Spring Boot, Docker…" />
-        </div>
-</app-carte>
+        <app-carte class="fiche" id="cv-apparence">
+          <div class="corps">
+            <header class="tete"><span class="numero" aria-hidden="true">{{ anglais() ? 6 : 7 }}</span><div><h2>Apparence</h2><p class="lecture-seule">Choisissez un modèle : l'aperçu change aussitôt.</p></div></header>
+            <app-selecteur-modele-cv libelle="Modèle" formControlName="modele" [langue]="langue()" />
+            @if (modeleAEnregistrer()) {
+              <p class="lecture-seule" role="status">Enregistrez le CV pour retrouver ce modèle à votre prochaine visite.</p>
+            }
+            <app-case-a-cocher libelle="Afficher mon téléphone sur le CV" formControlName="afficherTelephone" />
+          </div>
+        </app-carte>
 
-        <app-carte class="fiche" formArrayName="experiences">
-<div class="corps">
-          <div class="titre-ligne"><h2>Expériences</h2></div>
-          @for (g of experiences.controls; track g; let i = $index) {
-            <div class="ligne-liste" [formGroupName]="i">
-              <div class="grille">
-                <app-champ libelle="Poste" formControlName="position" placeholder="Stagiaire développeur" />
-                <app-champ libelle="Entreprise" formControlName="companyName" placeholder="Orange Sonatel" />
-                <app-champ libelle="Début" formControlName="startDate" type="date" />
-                <app-champ libelle="Fin" formControlName="endDate" type="date" />
-              </div>
-              @if (datesInvalides(g)) { <span class="invalide">La date de fin précède la date de début.</span> }
-              @if (anglais()) {
-                <app-champ libelle="Achievements (one per line, shown as bullet points)" type="textarea" formControlName="description"
-                  placeholder="Built a REST API used by 3 teams&#10;Cut page load time by 40%" />
-              } @else {
-                <app-champ libelle="Description" type="textarea" formControlName="description" />
-              }
-              <app-bouton variante="danger" [petit]="true" class="btn-ligne" (clic)="retirer(experiences, i)">Supprimer cette expérience</app-bouton>
-            </div>
-          }
-          <app-bouton variante="secondaire" class="btn-ajout" (clic)="ajouterExperience()">+ Ajouter une expérience</app-bouton>
-        </div>
-</app-carte>
-
-        <app-carte class="fiche" formArrayName="formations">
-<div class="corps">
-          <div class="titre-ligne"><h2>Formation</h2></div>
-          @for (g of formations.controls; track g; let i = $index) {
-            <div class="ligne-liste" [formGroupName]="i">
-              <div class="grille">
-                <app-champ libelle="Diplôme" formControlName="degree" placeholder="Master" />
-                <app-champ libelle="Domaine" formControlName="fieldOfStudy" placeholder="Génie Logiciel" />
-                <app-champ libelle="Établissement" formControlName="institution" placeholder="UASZ" />
-                <span></span>
-                <app-champ libelle="Début" formControlName="startDate" type="date" />
-                <app-champ libelle="Fin" formControlName="endDate" type="date" />
-              </div>
-              @if (datesInvalides(g)) { <span class="invalide">La date de fin précède la date de début.</span> }
-              <app-bouton variante="danger" [petit]="true" class="btn-ligne" (clic)="retirer(formations, i)">Supprimer cette formation</app-bouton>
-            </div>
-          }
-          <app-bouton variante="secondaire" class="btn-ajout" (clic)="ajouterFormation()">+ Ajouter une formation</app-bouton>
-        </div>
-</app-carte>
-
-        <app-carte class="fiche" formArrayName="langues">
-<div class="corps">
-          <div class="titre-ligne"><h2>Langues</h2></div>
-          @for (g of langues.controls; track g; let i = $index) {
-            <div class="ligne-liste" [formGroupName]="i">
-              <div class="grille">
-                <app-champ libelle="Langue" formControlName="language" placeholder="Anglais" />
-                <app-champ libelle="Niveau" type="select" formControlName="proficiency" [options]="niveaux" />
-              </div>
-              <app-bouton variante="danger" [petit]="true" class="btn-ligne" (clic)="retirer(langues, i)">Supprimer cette langue</app-bouton>
-            </div>
-          }
-          <app-bouton variante="secondaire" class="btn-ajout" (clic)="ajouterLangue()">+ Ajouter une langue</app-bouton>
-        </div>
-</app-carte>
-
-        <div class="barre-actions">
-          <app-bouton type="submit" [chargement]="enregistrement()">
-            {{ enregistrement() ? 'Enregistrement…' : 'Enregistrer le CV ' + nomCv[langue()] }}
-          </app-bouton>
-          <app-bouton variante="secondaire" [chargement]="telechargement()" (clic)="telecharger()">
-            {{ telechargement() ? 'Génération…' : 'Télécharger le CV ' + nomCv[langue()] + ' (PDF)' }}
-          </app-bouton>
-        </div>
       </form>
 
-      <aside class="apercu" aria-label="Aperçu du CV">
-        <h2>Aperçu</h2>
-        <app-apercu-cv [donnees]="donnees()" />
+      <aside class="apercu" id="cv-apercu" aria-label="Aperçu et enregistrement du CV">
+        <!-- Actions à côté de l'aperçu : toujours visibles, sans jamais couvrir un champ -->
+        <div class="actions-cv">
+          <span class="etat" [class.a-enregistrer]="formulaire.dirty || nouveau()">{{ etat() }}</span>
+          <div class="boutons">
+            <app-bouton class="enregistrer" [pleineLargeur]="true" [chargement]="enregistrement()" (clic)="enregistrer()">
+              {{ enregistrement() ? 'Enregistrement…' : 'Enregistrer le CV ' + nomCv[langue()] }}
+            </app-bouton>
+            <app-bouton variante="secondaire" class="telecharger" [pleineLargeur]="true" [chargement]="telechargement()" (clic)="telecharger()">
+              <svg class="icone-btn" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10" /></svg>
+              {{ telechargement() ? 'Génération…' : 'Télécharger le CV ' + nomCv[langue()] + ' (PDF)' }}
+            </app-bouton>
+          </div>
+        </div>
+        <div class="zone-apercu">
+          <h2>Aperçu</h2>
+          <app-apercu-cv [donnees]="donnees()" />
+        </div>
       </aside>
     </div>
   }

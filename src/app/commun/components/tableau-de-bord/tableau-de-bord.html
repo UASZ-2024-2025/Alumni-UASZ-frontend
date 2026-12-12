@@ -15,7 +15,7 @@
       }
       @default {
         @if (lignesInsertion().length === 0) {
-          <app-etat-vide titre="Aucune donnée d'insertion">Choisissez une autre promotion ou spécialité puis cliquez sur Générer.</app-etat-vide>
+          <app-etat-vide scene="recherche" titre="Aucune donnée d'insertion">Choisissez une autre promotion ou spécialité puis cliquez sur Générer.</app-etat-vide>
         } @else {
           <p class="note">
             Taux global : <strong>{{ insertion().donnees?.overallInsertionRate }} %</strong>
@@ -220,7 +220,7 @@
       }
       @default {
         @if (lignesCompetences().length === 0) {
-          <app-etat-vide titre="Aucune donnée de compétences">Le rapport sera calculé à partir des offres publiées.</app-etat-vide>
+          <app-etat-vide scene="recherche" titre="Aucune donnée de compétences">Le rapport sera calculé à partir des offres publiées.</app-etat-vide>
         } @else {
           <p class="note">Vert foncé : demande du marché · vert clair : compétences des diplômés</p>
           <app-graphique-barres [lignes]="lignesCompetences()" />

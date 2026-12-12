@@ -17,7 +17,7 @@
   @if (chargement()) {
     <app-spinner libelle="Chargement des candidatures…" />
   } @else if (!erreur() && candidatures().length === 0) {
-    <app-etat-vide titre="Aucune candidature">Les candidatures reçues pour cette offre apparaîtront ici.</app-etat-vide>
+    <app-etat-vide scene="envoi" titre="Aucune candidature">Les candidatures reçues pour cette offre apparaîtront ici.</app-etat-vide>
   } @else if (candidatures().length > 0) {
     <p class="total" aria-live="polite">{{ candidatures().length }} candidature(s)</p>
     <app-carte>

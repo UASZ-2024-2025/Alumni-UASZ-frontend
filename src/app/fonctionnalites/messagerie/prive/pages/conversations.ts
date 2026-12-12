@@ -1,3 +1,5 @@
+import { iconeDernierMessage } from '../../pieces-jointes/format';
+import { Illustration } from '../../../../commun/components/illustration/illustration';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -26,12 +28,14 @@ type Filtre = 'tous' | 'non-lus';
  */
 @Component({
   selector: 'app-conversations',
-  imports: [FormsModule, RouterLink, RouterLinkActive, RouterOutlet, Alerte, Avatar, Bouton, Champ, NouvelleDiscussion, Onglets, Spinner],
+  imports: [Illustration, FormsModule, RouterLink, RouterLinkActive, RouterOutlet, Alerte, Avatar, Bouton, Champ, NouvelleDiscussion, Onglets, Spinner],
   providers: [ConversationsStore],
   templateUrl: './conversations.html',
   styleUrl: '../../groupes/pages/groupes.scss',
 })
 export class Conversations {
+  /** Icône de pièce jointe devant l'aperçu du dernier message. */
+  protected readonly iconePiece = iconeDernierMessage;
   protected readonly store = inject(ConversationsStore);
   private readonly router = inject(Router);
   protected readonly moiId = inject(AuthentificationService).utilisateur()?.id;

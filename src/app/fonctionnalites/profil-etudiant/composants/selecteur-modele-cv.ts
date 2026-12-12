@@ -43,8 +43,20 @@ import { modelesDeLangue } from '../modeles/cv.modele';
       background: var(--sf);
       cursor: pointer;
     }
+    label { transition: border-color var(--duree), background var(--duree); }
+    label:hover { border-color: var(--g7); }
     label.actif { border-color: var(--g8); background: var(--g0); }
-    label.actif .libelle::after { content: ' ✓'; color: var(--g8); }
+    /* Pastille de sélection, dessinée en SVG. */
+    label.actif::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--g8) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 12px no-repeat;
+    }
     label:has(input:focus-visible) { outline: 2px solid var(--g8); outline-offset: 2px; }
     fieldset:disabled label { cursor: not-allowed; opacity: 0.6; }
     /* Le bouton radio couvre toute la carte : clic et clavier fonctionnent, sans être dessiné. */

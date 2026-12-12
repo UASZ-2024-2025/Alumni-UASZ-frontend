@@ -13,7 +13,7 @@
   @if (chargement() && promotions().length === 0) {
     <app-spinner libelle="Chargement des promotions…" />
   } @else if (!erreur() && promotions().length === 0) {
-    <app-etat-vide titre="Aucune promotion">{{ lectureSeule() ? 'Aucune promotion enregistrée.' : 'Créez la première promotion.' }}</app-etat-vide>
+    <app-etat-vide scene="groupes" titre="Aucune promotion">{{ lectureSeule() ? 'Aucune promotion enregistrée.' : 'Créez la première promotion.' }}</app-etat-vide>
   } @else if (promotions().length > 0) {
     <app-carte>
       <app-tableau [colonnes]="colonnes" [lignes]="promotions()" legende="Liste des promotions">
@@ -68,7 +68,7 @@
   } @else if (erreurDiplomes(); as message) {
     <app-alerte>{{ message }}</app-alerte>
   } @else if (diplomes().length === 0) {
-    <app-etat-vide titre="Aucun diplômé">Cette promotion n'a pas encore de diplômé.</app-etat-vide>
+    <app-etat-vide scene="groupes" titre="Aucun diplômé">Cette promotion n'a pas encore de diplômé.</app-etat-vide>
   } @else {
     <ul class="liste-diplomes">
       @for (d of diplomes(); track d.id) {

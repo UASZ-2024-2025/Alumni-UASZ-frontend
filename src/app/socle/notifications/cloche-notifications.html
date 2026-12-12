@@ -21,7 +21,7 @@
     @if (chargement() && notifications().length === 0) {
       <app-spinner libelle="Chargement des notifications…" />
     } @else if (!erreur() && notifications().length === 0) {
-      <app-etat-vide titre="Aucune notification">Les nouveautés vous seront signalées ici.</app-etat-vide>
+      <app-etat-vide scene="messages" [compact]="true" titre="Aucune notification">Les nouveautés vous seront signalées ici.</app-etat-vide>
     } @else {
       <ul class="liste">
         @for (n of notifications(); track n.id) {

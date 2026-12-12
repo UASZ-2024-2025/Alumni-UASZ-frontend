@@ -72,7 +72,7 @@
                       <time class="date" [class.non-lu]="g.unreadCount && !g.preferences?.muted">{{ horodatage(g.lastMessageTime) }}</time>
                     </span>
                     <span class="ligne">
-                      <span class="apercu" [class.systeme]="g.lastMessageType === 'SYSTEM'">{{ apercu(g) }}</span>
+                      <span class="apercu" [class.systeme]="g.lastMessageType === 'SYSTEM'">@if (iconePiece(g.lastMessageType, g.lastMessageAttachmentKind); as d) {<svg class="icone-piece" viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="d" /></svg>}{{ apercu(g) }}</span>
                       <span class="indicateurs">
                         @if (g.preferences?.muted) {
                           <svg class="indicateur" viewBox="0 0 16 16" role="img" aria-label="Notifications coupées">
@@ -104,7 +104,7 @@
     <router-outlet (activate)="filOuvert.set(true)" (deactivate)="filOuvert.set(false)" />
     @if (!filOuvert()) {
       <div class="accueil-fil">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h9v6H5L3 10V8H1zM12 5h3v6h-1v2l-2-2H7V10" /></svg>
+        <app-illustration scene="groupes" />
         <h2>Groupes de discussion</h2>
         <p>Choisissez un groupe dans la liste, ou créez-en un pour échanger à plusieurs.</p>
         <p class="discret">Seuls les membres d'un groupe peuvent lire et écrire dans son fil.</p>

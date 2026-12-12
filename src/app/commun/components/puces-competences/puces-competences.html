@@ -5,7 +5,7 @@
       <li>
         {{ c }}
         @if (!lectureSeule() && !desactive()) {
-          <button type="button" [attr.aria-label]="'Retirer ' + c" (click)="retirer(c)">×</button>
+          <button type="button" [attr.aria-label]="'Retirer ' + c" (click)="retirer(c)"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg></button>
         }
       </li>
     } @empty {

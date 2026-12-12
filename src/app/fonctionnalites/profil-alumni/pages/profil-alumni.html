@@ -45,7 +45,7 @@
 <div class="corps">
       <h2>Parcours professionnel</h2>
       @if (experiences().length === 0) {
-        <app-etat-vide titre="Aucune expérience renseignée pour le moment." />
+        <app-etat-vide scene="offres" titre="Aucune expérience renseignée pour le moment" />
       } @else {
         <ol class="chronologie">
           @for (e of experiences(); track e.id ?? $index) {

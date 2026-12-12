@@ -39,6 +39,14 @@ import { PhotoCvService, TAILLE_MAX_PHOTO_MO, verifierPhoto } from '../services/
 const NOM_VERSION: Record<VersionCv, string> = { Français: 'française', Anglais: 'anglaise' };
 const NOM_CV: Record<VersionCv, string> = { Français: 'français', Anglais: 'anglais' };
 
+/** Une étape du formulaire, telle que la montre la barre de progression. */
+interface EtapeCv {
+  id: string;
+  libelle: string;
+  faite: boolean;
+  facultative?: boolean;
+}
+
 /**
  * Éditeur du CV (ALUM-109), en deux versions distinctes (ALUM-272) : un CV français et un CV anglais, enregistrés
  * séparément, chacun avec ses modèles. La version manquante peut être pré-remplie à partir de l'autre ; rien n'est
@@ -131,6 +139,28 @@ export class EditeurCv implements OnInit {
   });
 
   protected readonly anglais = computed(() => this.langue() === 'Anglais');
+
+  /** Étapes du CV, dans l'ordre du formulaire ; une étape facultative ne compte pas dans la progression. */
+  protected readonly etapes = computed<EtapeCv[]>(() => {
+    const d = this.donnees();
+    const etapes: EtapeCv[] = [
+      { id: 'cv-essentiel', libelle: "L'essentiel", faite: !!d.titre.trim() && !!d.resume.trim() },
+      { id: 'cv-experiences', libelle: 'Expériences', faite: d.experiences.length > 0 },
+      { id: 'cv-formation', libelle: 'Formation', faite: d.formations.length > 0 },
+      { id: 'cv-competences', libelle: 'Compétences', faite: d.competences.length > 0 },
+      { id: 'cv-langues', libelle: 'Langues', faite: d.langues.length > 0 },
+    ];
+    if (!this.anglais()) {
+      const infos = !!(d.photo || d.dateNaissance || d.nationalite || d.permis);
+      etapes.push({ id: 'cv-infos', libelle: 'Informations personnelles', faite: infos, facultative: true });
+    }
+    etapes.push({ id: 'cv-apparence', libelle: 'Apparence', faite: false, facultative: true });
+    return etapes;
+  });
+  protected readonly progression = computed(() => {
+    const comptees = this.etapes().filter((e) => !e.facultative);
+    return Math.round((comptees.filter((e) => e.faite).length / comptees.length) * 100);
+  });
   protected readonly autreLangue = computed<VersionCv>(() => (this.anglais() ? 'Français' : 'Anglais'));
   /** La version affichée n'est pas encore enregistrée. */
   protected readonly nouveau = computed(() => !this.versions()[this.langue()]);
@@ -151,6 +181,12 @@ export class EditeurCv implements OnInit {
   /** Modèle enregistré avec la version affichée (celui qu'on retrouvera à la prochaine visite). */
   private readonly modeleEnregistre = computed(() => this.versions()[this.langue()]?.template ?? modeleCv(null, this.langue()).code);
   protected readonly modeleAEnregistrer = computed(() => this.donnees().modele !== this.modeleEnregistre());
+
+  /** Où en est la version affichée : jamais enregistrée, modifiée, ou à jour. Lu à chaque rendu (formulaire.dirty). */
+  protected etat(): string {
+    if (this.formulaire.dirty) return 'Modifications non enregistrées';
+    return this.nouveau() ? 'Pas encore enregistré' : `CV ${NOM_CV[this.langue()]} à jour`;
+  }
 
   get experiences(): FormArray<FormGroup> { return this.formulaire.controls.experiences; }
   get formations(): FormArray<FormGroup> { return this.formulaire.controls.formations; }
@@ -365,6 +401,11 @@ export class EditeurCv implements OnInit {
   protected retirer(tableau: FormArray<FormGroup>, index: number): void {
     tableau.removeAt(index);
     this.formulaire.markAsDirty();
+  }
+
+  /** Amène une section à l'écran (barre des étapes, lien « Aperçu »). */
+  protected aller(id: string): void {
+    document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   }
 
   /** Dates incohérentes : la fin précède le début. */

@@ -15,9 +15,11 @@
   font: 700 0.8125rem var(--police);
   cursor: pointer;
   box-shadow: var(--ombre-bouton);
-  transition: 0.15s;
+  transition: background-color var(--duree), border-color var(--duree), box-shadow var(--duree), transform var(--duree) var(--courbe);
+  gap: 0;
 
-  &:hover:not(:disabled) { border-color: var(--g9); background: var(--g9); }
+  &:hover:not(:disabled) { border-color: var(--g9); background: var(--g9); box-shadow: 0 6px 16px -6px rgba(15, 58, 49, 0.45); transform: translateY(-1px); }
+  &:active:not(:disabled) { transform: translateY(0) scale(0.98); }
   &:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
   &[aria-busy="true"]:disabled { cursor: wait; }
 }

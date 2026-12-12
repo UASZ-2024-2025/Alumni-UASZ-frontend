@@ -19,7 +19,11 @@
     color: var(--tx);
     font: 500 0.8125rem/1.5 var(--police);
 
+    transition: border-color var(--duree), background-color var(--duree), box-shadow var(--duree);
+
+    &:hover:not(:focus):not(:disabled) { border-color: color-mix(in srgb, var(--g7) 35%, var(--bord-champ)); }
     &:focus { border-color: var(--g7); background: var(--sf); outline: none; box-shadow: var(--halo-focus); }
+    &::placeholder { color: color-mix(in srgb, var(--discret) 75%, transparent); }
   }
 }
 .champ-erreur { color: var(--dg); font-size: 0.8125rem; font-weight: 400; }

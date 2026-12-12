@@ -68,7 +68,7 @@ describe('Accueil (ALUM-276)', () => {
     TestBed.resetTestingModule();
     const entreprise = blocs(monter('ENTREPRISE').nativeElement);
     expect(entreprise[0]).toEqual({ texte: expect.stringContaining('Candidatures reçues 9'), lien: '/offres-emploi/mes-offres', principal: true });
-    expect(entreprise.map((x) => x.texte)).toContain('Candidats suggérés Par offre →');
+    expect(entreprise.map((x) => x.texte)).toContain('Candidats suggérés Par offre');
     TestBed.resetTestingModule();
     const admin = blocs(monter('ADMINISTRATEUR').nativeElement);
     expect(admin.map((x) => x.lien)).toEqual(['/administration/entreprises', '/administration/utilisateurs', '/statistiques']);

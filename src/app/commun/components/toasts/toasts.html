@@ -1,8 +1,15 @@
 <div class="zone" aria-live="polite">
   @for (t of service.toasts(); track t.id) {
     <div class="toast toast--{{ t.type }}" [attr.role]="t.type === 'erreur' ? 'alert' : 'status'">
-      <span>{{ t.message }}</span>
-      <button type="button" aria-label="Fermer la notification" (click)="service.fermer(t.id)">×</button>
+      <span class="pastille" aria-hidden="true">
+        @switch (t.type) {
+          @case ('erreur') { <svg viewBox="0 0 16 16"><path d="M8 4.5v4M8 11.2h.01" /></svg> }
+          @case ('succes') { <svg viewBox="0 0 16 16"><path d="M4 8.5l2.5 2.5L12 5.5" /></svg> }
+          @default { <svg viewBox="0 0 16 16"><path d="M8 7.5v4M8 4.8h.01" /></svg> }
+        }
+      </span>
+      <span class="texte">{{ t.message }}</span>
+      <button type="button" aria-label="Fermer la notification" (click)="service.fermer(t.id)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg></button>
     </div>
   }
 </div>
