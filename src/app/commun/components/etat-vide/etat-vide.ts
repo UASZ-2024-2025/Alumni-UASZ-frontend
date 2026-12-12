@@ -4,6 +4,7 @@ import { Illustration, SceneIllustration } from '../illustration/illustration';
 /**
  * Message affiché quand une liste est vide, avec une illustration animée :
  * <app-etat-vide titre="Aucun résultat" scene="recherche">…</app-etat-vide>
+ * Un élément marqué `action` devient le prochain pas proposé : <app-bouton action [lien]="'/offres-emploi'">Voir les offres</app-bouton>
  * « compact » réduit l'illustration (menus, panneaux étroits).
  */
 @Component({
@@ -15,6 +16,7 @@ import { Illustration, SceneIllustration } from '../illustration/illustration';
       <app-illustration [scene]="scene()" />
       <b>{{ titre() }}</b>
       <span class="texte"><ng-content /></span>
+      <div class="action"><ng-content select="[action]" /></div>
     </div>
   `,
   styles: `
@@ -30,6 +32,8 @@ import { Illustration, SceneIllustration } from '../illustration/illustration';
     b { color: var(--g9); font-size: var(--t-base); font-weight: 800; letter-spacing: -0.01em; }
     .texte { max-width: 42ch; line-height: 1.55; }
     .texte:empty { display: none; }
+    .action { margin-top: 10px; }
+    .action:empty { display: none; }
     :host(.compact) .vide { padding: 18px 14px; border: 0; background: none; }
     :host(.compact) app-illustration { width: 112px; }
   `,

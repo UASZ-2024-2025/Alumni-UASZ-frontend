@@ -1,6 +1,4 @@
-<app-entete-page titre="Offres recommandées pour vous">
-  <p>D'après les compétences, centres d'intérêt et la disponibilité de votre CV.</p>
-</app-entete-page>
+<app-entete-page titre="Offres recommandées pour vous" description="Sélectionnées d'après les compétences, les centres d'intérêt et la disponibilité indiqués dans votre CV." />
 
 @if (!chargement() && !erreur() && offres().length > 0) {
   <p class="total" aria-live="polite">{{ offres().length }} offre{{ offres().length > 1 ? 's sélectionnées' : ' sélectionnée' }} pour vous</p>
@@ -16,6 +14,7 @@
   } @else if (!erreur() && offres().length === 0) {
     <app-etat-vide scene="offres" titre="Aucune offre recommandée">
       Complétez vos compétences et vos centres d'intérêt dans votre CV pour recevoir des recommandations.
+      <a action class="btn btn--auto" routerLink="/mon-espace/cv">Compléter mon CV</a>
     </app-etat-vide>
   } @else if (offres().length > 0) {
     <ul class="propositions">

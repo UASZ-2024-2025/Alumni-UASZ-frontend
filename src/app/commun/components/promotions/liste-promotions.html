@@ -1,4 +1,4 @@
-<app-entete-page titre="Promotions">
+<app-entete-page titre="Promotions" description="Les promotions de l'université, année par année : retrouvez les diplômés de chacune.">
   <p class="total" aria-live="polite">{{ promotions().length }} promotion(s)</p>
   @if (!lectureSeule()) {
     <app-bouton actions (clic)="ajouter()">Ajouter une promotion</app-bouton>

@@ -29,6 +29,14 @@
 .champ-erreur { color: var(--dg); font-size: 0.8125rem; font-weight: 400; }
 .filtres .champ, .filtres app-champ { min-width: 11rem; }
 .filtres { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-bottom: 1rem; }
+// Filtres d'une page (juste sous son en-tête) : une barre d'outils posée sur une carte.
+app-entete-page ~ .filtres {
+  padding: 14px 16px;
+  border: 1px solid var(--bd);
+  border-radius: var(--rayon-l);
+  background: var(--sf);
+  box-shadow: var(--ombre-carte);
+}
 
 // Listes déroulantes natives : même fond que les champs, chevron maison.
 select {

@@ -33,7 +33,7 @@ const MESSAGES_LISTE: Record<number, string> = {
   selector: 'app-mes-offres',
   imports: [RouterLink, DatePipe, Alerte, Badge, Bouton, Carte, EntetePage, Pagination, Tableau],
   template: `
-    <app-entete-page titre="Mes offres">
+    <app-entete-page titre="Mes offres" description="Vos offres publiées : suivez les candidatures reçues et clôturez une offre pourvue.">
       <app-bouton actions [lien]="'/offres-emploi/publier'">Publier une offre</app-bouton>
     </app-entete-page>
     <app-carte>

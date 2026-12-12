@@ -1,4 +1,4 @@
-<app-entete-page titre="Propositions envoyées">
+<app-entete-page titre="Propositions envoyées" description="Les offres que vous avez proposées à des étudiants, et leurs réponses.">
   <p class="total" aria-live="polite">{{ propositions().length }} proposition(s)</p>
 </app-entete-page>
 
@@ -15,7 +15,10 @@
   @if (chargement() && propositions().length === 0) {
     <app-spinner libelle="Chargement des propositions…" />
   } @else if (!erreur() && propositions().length === 0) {
-    <app-etat-vide scene="envoi" titre="Aucune proposition">Les offres que vous proposez à des étudiants apparaîtront ici.</app-etat-vide>
+    <app-etat-vide scene="envoi" titre="Aucune proposition">
+      Proposez une offre à un étudiant depuis sa fiche dans l'annuaire.
+      <app-bouton action variante="secondaire" [lien]="'/annuaire'">Parcourir l'annuaire</app-bouton>
+    </app-etat-vide>
   } @else if (propositions().length > 0) {
     <app-carte>
       <app-tableau [colonnes]="colonnes" [lignes]="propositions()" legende="Propositions envoyées">

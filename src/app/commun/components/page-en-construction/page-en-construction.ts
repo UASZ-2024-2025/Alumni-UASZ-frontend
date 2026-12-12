@@ -11,7 +11,7 @@ import { EtatVide } from '../etat-vide/etat-vide';
   selector: 'app-page-en-construction',
   imports: [EntetePage, EtatVide],
   template: `
-    <app-entete-page [titre]="titre" />
+    <app-entete-page [titre]="titre" description="Cet écran est en préparation : il arrive dans une prochaine version." />
     <app-etat-vide titre="Bientôt disponible">Cet écran est en cours de développement ({{ ticket }}).</app-etat-vide>
   `,
 })

@@ -24,7 +24,7 @@ const dansLePasse: ValidatorFn = (c) => (!c.value || c.value < aujourdhui() ? nu
   imports: [ReactiveFormsModule, RouterLink, Alerte, Bouton, Carte, Champ, EntetePage, Spinner],
   styleUrl: '../compte.scss',
   template: `
-    <app-entete-page titre="Mon profil" />
+    <app-entete-page titre="Mon profil" description="Les informations de votre compte : nom, prénom et téléphone." />
     <app-carte>
       @if (chargement()) {
         <app-spinner libelle="Chargement du profil…" />

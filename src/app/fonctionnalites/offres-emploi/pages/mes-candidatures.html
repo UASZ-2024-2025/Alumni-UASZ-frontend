@@ -1,4 +1,4 @@
-<app-entete-page titre="Mes candidatures" />
+<app-entete-page titre="Mes candidatures" description="Suivez chaque candidature envoyée et répondez aux propositions des recruteurs." />
 
 <app-onglets [onglets]="onglets()" [(actif)]="onglet" />
 
@@ -16,7 +16,10 @@
     @if (candidatures.chargement() && candidatures.elements().length === 0) {
       <app-spinner libelle="Chargement des candidatures…" />
     } @else if (!candidatures.erreur() && candidatures.elements().length === 0) {
-      <app-etat-vide scene="envoi" titre="Aucune candidature">Les offres auxquelles vous postulez apparaîtront ici.</app-etat-vide>
+      <app-etat-vide scene="envoi" titre="Aucune candidature">
+        Les offres auxquelles vous postulez apparaîtront ici.
+        <app-bouton action [lien]="'/offres-emploi'">Voir les offres</app-bouton>
+      </app-etat-vide>
     } @else if (candidatures.elements().length > 0) {
       <p class="total" aria-live="polite">{{ candidatures.total() }} candidature(s)</p>
       <app-carte>

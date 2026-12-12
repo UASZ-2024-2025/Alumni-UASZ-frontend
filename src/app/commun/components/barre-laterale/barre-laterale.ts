@@ -32,6 +32,9 @@ const ICONES: Record<string, string> = {
   '/statistiques': 'M2 14V8m4 6V3m4 11V6m4 8V9',
   '/messagerie': 'M2 3h12v8H6l-3 3v-3H2z',
   '/groupes': 'M1 2h9v6H5L3 10V8H1zM12 5h3v6h-1v2l-2-2H7V10',
+  // hors menu, mais avec un en-tête de page : recommandations reçues (étoile), mot de passe (cadenas)
+  '/entreprise/recommandations': 'M8 2l1.8 3.7 4 .6-2.9 2.8.7 4L8 11.2 4.4 13.1l.7-4L2.2 6.3l4-.6z',
+  '/mot-de-passe': 'M4 7h8v7H4zM5.5 7V5a2.5 2.5 0 015 0v2M8 10v1.5',
 };
 const ICONE_PAR_DEFAUT = 'M8 4a4 4 0 100 8 4 4 0 000-8z';
 /** Icône de l'accueil (maison), utilisée par la barre d'onglets mobile. */
@@ -40,6 +43,18 @@ export const ICONE_ACCUEIL = 'M2.5 7.5L8 3l5.5 4.5V13a1 1 0 01-1 1H10v-3.5H6V14H
 /** Tracé de l'icône d'une entrée de menu (cercle par défaut). */
 export function iconeMenu(chemin: string): string {
   return ICONES[chemin] ?? ICONE_PAR_DEFAUT;
+}
+
+/**
+ * Icône d'une page d'après son adresse : l'entrée de menu la plus précise qui la contient
+ * (/offres-emploi/12/candidatures prend l'icône de /offres-emploi).
+ */
+export function iconePourUrl(url: string): string {
+  const chemin = url.split(/[?#]/)[0];
+  const cle = Object.keys(ICONES)
+    .filter((c) => chemin === c || chemin.startsWith(c + '/'))
+    .sort((a, b) => b.length - a.length)[0];
+  return cle ? ICONES[cle] : ICONE_PAR_DEFAUT;
 }
 
 /** Menu latéral de la maquette : logo, navigation, carte utilisateur et déconnexion. */
