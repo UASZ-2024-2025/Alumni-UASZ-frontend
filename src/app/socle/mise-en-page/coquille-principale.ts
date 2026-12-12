@@ -34,7 +34,7 @@ import { libelleRole } from '../../commun/utilitaires/libelles';
       </a>
       @for (e of raccourcis(); track e.chemin) {
         <a [routerLink]="e.chemin" routerLinkActive="actif">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="icone(e.chemin)" /></svg><span>{{ e.libelle }}</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="icone(e.chemin)" /></svg><span>{{ e.court ?? e.libelle }}</span>
         </a>
       }
       <button type="button" (click)="menuOuvert.set(true)" [attr.aria-expanded]="menuOuvert()">

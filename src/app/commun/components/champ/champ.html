@@ -15,9 +15,20 @@
       </select>
     }
     @default {
-      <input [id]="id" [attr.autocomplete]="autocomplete()" [type]="type()" [attr.list]="suggestions().length ? id + '-sug' : null" [value]="valeur()" [placeholder]="placeholder()" [attr.maxlength]="longueurMax()" [disabled]="desactive()"
-        [attr.aria-invalid]="erreur() ? true : null" [attr.aria-describedby]="erreur() ? id + '-err' : null"
-        (input)="saisie($any($event.target).value)" (blur)="contact()" />
+      <div class="saisie" [class.secret]="type() === 'password'">
+        <input [id]="id" [attr.autocomplete]="autocomplete()" [type]="visible() ? 'text' : type()" [attr.list]="suggestions().length ? id + '-sug' : null" [value]="valeur()" [placeholder]="placeholder()" [attr.maxlength]="longueurMax()" [disabled]="desactive()"
+          [attr.aria-invalid]="erreur() ? true : null" [attr.aria-describedby]="erreur() ? id + '-err' : null"
+          (input)="saisie($any($event.target).value)" (blur)="contact()" />
+        @if (type() === 'password') {
+          <button type="button" class="oeil" [disabled]="desactive()" [attr.aria-controls]="id"
+            [attr.aria-label]="visible() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'" (click)="visible.set(!visible())">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M1.5 8S3.8 3.5 8 3.5 14.5 8 14.5 8 12.2 12.5 8 12.5 1.5 8 1.5 8zM8 10a2 2 0 100-4 2 2 0 000 4z" />
+              @if (visible()) { <path d="M2.5 13.5l11-11" /> }
+            </svg>
+          </button>
+        }
+      </div>
       @if (suggestions().length) {
         <datalist [id]="id + '-sug'">
           @for (s of suggestions(); track s) { <option [value]="s"></option> }

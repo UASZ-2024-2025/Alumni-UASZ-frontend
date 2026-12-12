@@ -3,6 +3,8 @@ import { RoleApplicatif } from '../authentification/modeles/session.model';
 export interface ElementMenu {
   libelle: string;
   chemin: string;
+  /** Libellé des onglets mobiles, quand `libelle` n'y tient pas. */
+  court?: string;
   /** Intitulé du groupe affiché au-dessus de l'entrée dans la barre latérale. */
   section?: string;
 }
@@ -32,8 +34,8 @@ export const MENUS: Record<RoleApplicatif, ElementMenu[]> = {
   ALUMNI: [
     ...dans('Mon espace', [
       { libelle: 'Offres', chemin: '/offres-emploi' },
-      { libelle: 'Mes candidatures', chemin: '/candidatures' },
-      { libelle: 'Propositions envoyées', chemin: '/propositions' },
+      { libelle: 'Mes candidatures', court: 'Candidatures', chemin: '/candidatures' },
+      { libelle: 'Propositions envoyées', court: 'Propositions', chemin: '/propositions' },
       { libelle: 'Annuaire', chemin: '/annuaire' },
       { libelle: 'Mon CV', chemin: '/espace-alumni/cv' },
     ]),
@@ -43,8 +45,8 @@ export const MENUS: Record<RoleApplicatif, ElementMenu[]> = {
   ETUDIANT: [
     ...dans('Mon espace', [
       { libelle: 'Offres', chemin: '/offres-emploi' },
-      { libelle: 'Recommandations', chemin: '/recommandations' },
-      { libelle: 'Mes candidatures', chemin: '/candidatures' },
+      { libelle: 'Recommandations', court: 'Pour vous', chemin: '/recommandations' },
+      { libelle: 'Mes candidatures', court: 'Candidatures', chemin: '/candidatures' },
       { libelle: 'Annuaire', chemin: '/annuaire' },
       { libelle: 'Mon CV', chemin: '/mon-espace/cv' },
     ]),
@@ -62,18 +64,18 @@ export const MENUS: Record<RoleApplicatif, ElementMenu[]> = {
   ],
   ENTREPRISE: [
     ...dans('Mon espace', [
-      { libelle: 'Ma fiche entreprise', chemin: '/entreprise/ma-fiche' },
-      { libelle: 'Recommandations reçues', chemin: '/entreprise/recommandations' },
+      { libelle: 'Ma fiche entreprise', court: 'Ma fiche', chemin: '/entreprise/ma-fiche' },
+      { libelle: 'Recommandations reçues', court: 'Reçues', chemin: '/entreprise/recommandations' },
       { libelle: 'Annuaire', chemin: '/annuaire' },
       { libelle: 'Mes offres', chemin: '/offres-emploi/mes-offres' },
       { libelle: 'Publier une offre', chemin: '/offres-emploi/publier' },
-      { libelle: 'Propositions envoyées', chemin: '/propositions' },
+      { libelle: 'Propositions envoyées', court: 'Propositions', chemin: '/propositions' },
     ]),
     ...commun,
   ],
   ADMINISTRATEUR: [
     ...dans('Pilotage', [
-      { libelle: 'Administration', chemin: '/administration' },
+      { libelle: 'Administration', court: 'Admin', chemin: '/administration' },
       { libelle: 'Annuaire', chemin: '/annuaire' },
       { libelle: 'Entreprises', chemin: '/administration/entreprises' },
       { libelle: 'Offres', chemin: '/offres-emploi' },

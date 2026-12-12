@@ -12,7 +12,7 @@ describe('Navigation (ALUM-277)', () => {
 
   it('ne dit plus « Correspondances » : « Recommandations » mène à /recommandations', () => {
     expect(tous.some((e) => /correspondance/i.test(e.libelle) || e.chemin.includes('correspondances'))).toBe(false);
-    expect(MENUS.ETUDIANT).toContainEqual({ libelle: 'Recommandations', chemin: '/recommandations', section: 'Mon espace' });
+    expect(MENUS.ETUDIANT).toContainEqual({ libelle: 'Recommandations', court: 'Pour vous', chemin: '/recommandations', section: 'Mon espace' });
   });
 
   it('retire les profils du menu : ils s’ouvrent depuis l’avatar', () => {
