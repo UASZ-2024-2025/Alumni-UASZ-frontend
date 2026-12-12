@@ -64,11 +64,11 @@ export const MENUS: Record<RoleApplicatif, ElementMenu[]> = {
   ENTREPRISE: [
     ...dans('Mon espace', [
       { libelle: 'Ma fiche entreprise', court: 'Ma fiche', chemin: '/entreprise/ma-fiche' },
-      { libelle: 'Recommandations reçues', court: 'Reçues', chemin: '/entreprise/recommandations' },
+      { libelle: 'Recommandations reçues', court: 'Recos reçues', chemin: '/entreprise/recommandations' },
       { libelle: 'Annuaire', chemin: '/annuaire' },
       { libelle: 'Mes offres', chemin: '/offres-emploi/mes-offres' },
       { libelle: 'Publier une offre', chemin: '/offres-emploi/publier' },
-      { libelle: 'Propositions envoyées', court: 'Propositions', chemin: '/propositions' },
+      { libelle: 'Propositions envoyées', chemin: '/propositions' },
     ]),
     ...commun,
   ],

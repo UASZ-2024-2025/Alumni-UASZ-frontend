@@ -19,7 +19,7 @@
     }
 
     @if (chargement() && notifications().length === 0) {
-      <app-spinner libelle="Chargement des notifications…" />
+      <app-spinner libelle="Chargement des notifications…" [compact]="true" />
     } @else if (!erreur() && notifications().length === 0) {
       <app-etat-vide scene="messages" [compact]="true" titre="Aucune notification">Les nouveautés vous seront signalées ici.</app-etat-vide>
     } @else {
