@@ -7,6 +7,7 @@ import { Alerte } from '../../../commun/components/alerte/alerte';
 import { Bouton } from '../../../commun/components/bouton/bouton';
 import { ChampFichier } from '../../../commun/components/champ-fichier/champ-fichier';
 import { CaseACocher } from '../../../commun/components/case-a-cocher/case-a-cocher';
+import { Modale } from '../../../commun/components/modale/modale';
 import { ErreurApi } from '../../../commun/modeles/erreur-api.model';
 import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
 import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
@@ -22,7 +23,7 @@ import { VoirCv } from '../../profil-alumni/composants/voir-cv';
  */
 @Component({
   selector: 'app-gestion-cv',
-  imports: [ReactiveFormsModule, Alerte, Bouton, CaseACocher, ChampFichier, VoirCv],
+  imports: [ReactiveFormsModule, Alerte, Bouton, CaseACocher, ChampFichier, Modale, VoirCv],
   template: `
     <h2>Mon CV</h2>
     @if (lienEditeur()) {
@@ -58,7 +59,15 @@ import { VoirCv } from '../../profil-alumni/composants/voir-cv';
         <span class="nom-fichier">{{ f.fileName }}</span>
         <app-voir-cv [fichier]="f" />
         <app-bouton variante="discret" [petit]="true" (clic)="telecharger(f)">Télécharger</app-bouton>
+        <app-bouton variante="discret" [petit]="true" (clic)="confirmation.set(true)">Supprimer</app-bouton>
       </div>
+      <app-modale titre="Supprimer le CV" [ouvert]="confirmation()" (fermer)="confirmation.set(false)">
+        <p>Supprimer votre CV importé ? Les candidatures déjà envoyées le gardent.</p>
+        <div class="ligne">
+          <app-bouton variante="secondaire" (clic)="confirmation.set(false)">Annuler</app-bouton>
+          <app-bouton variante="danger" (clic)="supprimer()">Supprimer</app-bouton>
+        </div>
+      </app-modale>
     } @else {
       <p class="lecture-seule">Aucun CV importé. Vous pourrez aussi en joindre un au moment de postuler.</p>
     }
@@ -97,6 +106,7 @@ export class GestionCv implements OnInit {
   protected readonly enCours = signal(false);
   protected readonly erreur = signal<string | null>(null);
   protected readonly succes = signal<string | null>(null);
+  protected readonly confirmation = signal(false);
 
   constructor() {
     this.champ.valueChanges.subscribe((f) => {
@@ -183,6 +193,19 @@ export class GestionCv implements OnInit {
     } catch {
       this.erreur.set('Impossible de télécharger le fichier. Réessayez.');
     }
+  }
+
+  protected supprimer(): void {
+    this.confirmation.set(false);
+    this.erreur.set(null);
+    this.succes.set(null);
+    this.api.deleteMyCvFile().subscribe({
+      next: () => {
+        this.fichier.set(null);
+        this.succes.set('CV supprimé.');
+      },
+      error: (e) => this.erreur.set(messageErreur(e)),
+    });
   }
 
   protected async telecharger(f: CvFile): Promise<void> {
