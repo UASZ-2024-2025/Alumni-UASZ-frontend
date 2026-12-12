@@ -1,28 +1,37 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl, FormGroup } from '@angular/forms';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AlumniService } from '../../../api/generes/alumni/api/alumni.service';
-import { WorkExperience } from '../../../api/generes/alumni/model/workExperience';
+import { StudentsService } from '../../../api/generes/alumni/api/students.service';
 import { ErreurApi } from '../../../commun/modeles/erreur-api.model';
 import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
-import { datesCoherentes, ProfilAlumni } from './profil-alumni';
+import { SECTIONS } from '../modeles/sections';
+import { ProfilAlumni } from './profil-alumni';
 
-const atos: WorkExperience = { id: 'x1', companyName: 'Atos', position: 'Dev', startDate: '2022-01-01', endDate: '2023-06-30', isCurrent: false };
-const sonatel: WorkExperience = { id: 'x2', companyName: 'Sonatel', position: 'Lead', startDate: '2023-07-01', isCurrent: true };
+const profil = {
+  id: 'p1', userId: 'u1', firstName: 'Awa', lastName: 'Diop', email: 'awa@uasz.sn', about: 'Développeuse Java',
+  entries: [{ id: 'e1', section: 'SKILL', title: 'Java' }], cvFile: { id: 'cv1', fileName: 'cv.pdf' }, contactVisible: true,
+};
+const sonatel = { id: 'x1', companyName: 'Sonatel', position: 'Dev', startDate: '2023-01-01', isCurrent: true };
 
-describe('ProfilAlumni (ALUM-271)', () => {
+describe('ProfilAlumni (ALUM-323)', () => {
   let api: Record<string, ReturnType<typeof vi.fn>>;
   let fixture: ComponentFixture<ProfilAlumni>;
   let c: ProfilAlumni;
   let el: HTMLElement;
 
-  function creer(id = 'al-1'): void {
+  function creer(idRoute?: string, compte = 'u1'): void {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap(idRoute ? { id: idRoute } : {})) } },
         { provide: AlumniService, useValue: api },
-        { provide: AuthentificationService, useValue: { utilisateur: () => (id ? { id } : null) } },
+        { provide: StudentsService, useValue: {
+          getStudentById: () => of({ cvHidden: false }),
+          listStudentCvs: () => of([{ id: 'v1', title: 'Ancien', language: 'Français' }]),
+          getMyCvFile: () => throwError(() => new ErreurApi(404, 'CV_NOT_FOUND', 'x')),
+        } },
+        { provide: AuthentificationService, useValue: { utilisateur: () => (compte ? { id: compte } : null), role: () => 'ALUMNI' } },
       ],
     });
     fixture = TestBed.createComponent(ProfilAlumni);
@@ -31,151 +40,183 @@ describe('ProfilAlumni (ALUM-271)', () => {
     el = fixture.nativeElement;
   }
 
+  const titres = () => [...el.querySelectorAll('h2')].map((h) => h.textContent?.trim()).filter(Boolean);
+
   beforeEach(() => {
     api = {
-      getAlumniById: vi.fn(() => of({ id: 'al-1', graduationYear: 2021, specialty: 'Génie Logiciel', linkedinUrl: null })),
-      getAlumniExperiences: vi.fn(() => of([atos, sonatel])),
-      updateAlumniProfile: vi.fn(() => of({ id: 'al-1', graduationYear: 2020 })),
-      addAlumniExperience: vi.fn((_id: string, r: WorkExperience) => of({ ...r, id: 'x3' })),
-      updateAlumniExperience: vi.fn((_id: string, xid: string, r: WorkExperience) => of({ ...r, id: xid })),
+      getAlumniById: vi.fn(() => of(profil)),
+      getAlumniExperiences: vi.fn(() => of([sonatel])),
+      updateAlumniProfile: vi.fn(() => of(profil)),
+      addAlumniExperience: vi.fn(() => of(sonatel)),
+      updateAlumniExperience: vi.fn(() => of(sonatel)),
       deleteAlumniExperience: vi.fn(() => of(undefined)),
+      addAlumniProfileEntry: vi.fn(() => of({})),
+      updateAlumniProfileEntry: vi.fn(() => of({})),
+      deleteAlumniProfileEntry: vi.fn(() => of(undefined)),
     };
   });
 
-  it("charge le profil et déduit le poste actuel de l'expérience en cours", () => {
-    creer();
+  it('le visiteur ne voit que les rubriques remplies, sans bouton de modification', () => {
+    creer('p1', 'autre');
 
-    expect(c['formulaire'].getRawValue()).toEqual({ graduationYear: '2021', specialty: 'Génie Logiciel', linkedinUrl: '' });
-    expect(c['posteActuel']()?.companyName).toBe('Sonatel');
-    expect(el.textContent).toContain('Sonatel');
+    expect(titres()).toEqual(['À propos', 'Expériences', 'Compétences']);
+    expect(el.textContent).not.toContain('Modifier');
+    expect(el.textContent).toContain('Voir le CV');
   });
 
-  it("reprend les expériences du profil si la liste dédiée n'est pas lisible", () => {
-    api['getAlumniExperiences'].mockReturnValue(throwError(() => new ErreurApi(503, 'X', 'x')));
-    api['getAlumniById'].mockReturnValue(of({ id: 'al-1', experiences: [atos] }));
-    creer();
+  it('présente chaque lien avec un libellé clair et le nom du site', () => {
+    api['getAlumniById'].mockReturnValue(of({ ...profil, linkedinUrl: 'https://linkedin.com/in/awa', entries: [
+      { id: 'e2', section: 'PROJECT', title: 'Alumni', url: 'https://www.example.org/demo', repositoryUrl: 'https://github.com/awa/x' },
+    ] }));
+    creer('p1', 'autre');
 
-    expect(c['experiences']().map((e) => e.id)).toEqual(['x1']);
-    expect(c['posteActuel']()).toBeNull();
+    const liens = [...el.querySelectorAll('a.lien')].map((a) => a.textContent!.replace(/\s+/g, ' ').trim());
+    expect(liens).toEqual(['awa@uasz.sn', 'Profil LinkedIn', 'Voir le projet example.org', 'GitHub']);
   });
 
-  it('signale une session invalide ou un profil introuvable', () => {
-    creer('');
-    expect(c['erreur']()).toBe('Session invalide : reconnectez-vous.');
+  it('le propriétaire a toutes les rubriques et ses actions', () => {
+    creer();
+
+    for (const s of SECTIONS) expect(titres()).toContain(s.titre);
+    expect(titres()).toContain('Bénévolat');
+    expect(el.textContent).toContain('Modifier le profil');
+  });
+
+  it("l'aperçu du propriétaire respecte ses réglages de visibilité", () => {
+    api['getAlumniById'].mockReturnValue(of({ ...profil, professionalVisible: false, contactVisible: false }));
+    creer('p1');
+
+    expect(titres()).toEqual([]);
+    expect(el.textContent).not.toContain('awa@uasz.sn');
+  });
+
+  it('enregistre un élément de section et une expérience terminée', () => {
+    creer();
+
+    c['saisirElement'](SECTIONS[0]);
+    c['enregistrer']({ title: 'Master', startDate: '', endDate: '' });
+    expect(api['addAlumniProfileEntry']).toHaveBeenCalledWith('u1',
+      { title: 'Master', section: 'EDUCATION', startDate: undefined, endDate: undefined });
+
+    c['saisirExperience'](sonatel);
+    c['enregistrer']({ position: 'Lead', isCurrent: true, endDate: '2024-01-01', employmentType: '' });
+    expect(api['updateAlumniExperience']).toHaveBeenCalledWith('u1', 'x1',
+      { position: 'Lead', isCurrent: true, endDate: undefined, employmentType: undefined });
+    expect(c['saisie']()).toBeNull();
+  });
+
+  it('signale un profil introuvable et garde la saisie en cas de refus', () => {
+    creer();
+    api['updateAlumniProfile'].mockReturnValue(throwError(() => new ErreurApi(400, 'VALIDATION_ERROR', 'x')));
+    c['modifierApropos']();
+    c['enregistrer']({ about: 'x' });
+    expect(c['saisie']()).not.toBeNull();
+    expect(c['erreurSaisie']()).toBeTruthy();
     TestBed.resetTestingModule();
 
-    api['getAlumniById'].mockReturnValue(throwError(() => new ErreurApi(404, 'NOT_FOUND', 'x')));
-    creer();
+    api['getAlumniById'].mockReturnValue(throwError(() => new ErreurApi(404, 'ALUMNI_NOT_FOUND', 'x')));
+    creer('p9', 'autre');
     expect(c['erreur']()).toBe('Profil Alumni introuvable.');
   });
 
-  it('enregistre le profil, refuse un formulaire invalide et affiche les erreurs', () => {
+  it('envoie puis retire la photo, la bannière et les fichiers joints', () => {
+    URL.createObjectURL = vi.fn(() => 'blob:image');
+    URL.revokeObjectURL = vi.fn();
+    const clic = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    for (const nom of ['uploadAlumniPhoto', 'uploadAlumniBanner', 'deleteAlumniPhoto', 'deleteAlumniBanner',
+      'addAlumniProfileFile', 'deleteAlumniProfileFile']) api[nom] = vi.fn(() => of(undefined));
+    api['getAlumniPhoto'] = vi.fn(() => of(new Blob(['p'])));
+    api['getAlumniBanner'] = vi.fn(() => of(new Blob(['b'])));
+    api['getAlumniProfileFile'] = vi.fn(() => of(new Blob(['f'])));
+    api['getAlumniById'].mockReturnValue(of({ ...profil, hasPhoto: true, hasBanner: true, entries: [
+      { id: 'e2', section: 'PROJECT', title: 'Alumni', files: [{ id: 'f1', fileName: 'a.pdf' }] },
+    ] }));
     creer();
-    c['formulaire'].controls.linkedinUrl.setValue('pas une url');
-    c['enregistrer']();
-    expect(api['updateAlumniProfile']).not.toHaveBeenCalled();
+    expect(el.querySelectorAll('img')).toHaveLength(2);
 
-    c['formulaire'].patchValue({ linkedinUrl: 'https://linkedin.com/in/awa', specialty: '  ', graduationYear: '2020' });
-    c['enregistrer']();
-    expect(api['updateAlumniProfile']).toHaveBeenCalledWith('al-1', {
-      graduationYear: 2020, specialty: undefined, linkedinUrl: 'https://linkedin.com/in/awa',
-    });
-    expect(c['succes']()).toBe(true);
+    const image = new File(['x'], 'a.png', { type: 'image/png' });
+    for (const champ of el.querySelectorAll<HTMLInputElement>('.choisir input')) {
+      Object.defineProperty(champ, 'files', { value: [image] });
+      champ.dispatchEvent(new Event('change'));
+    }
+    expect(api['uploadAlumniPhoto']).toHaveBeenCalledWith('u1', image);
+    expect(api['uploadAlumniBanner']).toHaveBeenCalledWith('u1', image);
 
-    api['updateAlumniProfile'].mockReturnValue(throwError(() => new ErreurApi(400, 'VALIDATION_ERROR', 'x')));
-    c['enregistrer']();
-    expect(c['erreur']()).toBe('Certaines informations sont invalides.');
+    c['retirerImage']('photo');
+    c['retirerImage']('banniere');
+    c['joindre']({ id: 'e2' } as never, image);
+    c['joindre']({ id: 'e2' } as never, null);
+    c['retirerFichier']({ id: 'f1' });
+    c['telechargerFichier']({ id: 'f1', fileName: 'a.pdf' });
+    expect(api['addAlumniProfileFile']).toHaveBeenCalledTimes(1);
+    expect(api['deleteAlumniProfileFile']).toHaveBeenCalledWith('u1', 'f1');
+    expect(clic).toHaveBeenCalled();
+
+    api['getAlumniProfileFile'].mockReturnValue(throwError(() => new ErreurApi(404, 'FILE_NOT_FOUND', 'x')));
+    c['telechargerFichier']({ id: 'f1' });
+    expect(c['erreur']()).toBe('Impossible de télécharger le fichier.');
+    clic.mockRestore();
   });
 
-  it("ajoute une expérience en cours : elle devient le poste actuel et la date de fin est vidée", () => {
+  it('propose au propriétaire de télécharger ses anciens CV', () => {
     creer();
-    c['experience'].setValue({ companyName: ' Orange ', position: ' CTO ', startDate: '2025-01-01', endDate: '2025-02-01', isCurrent: false, description: '' });
-    c['experience'].controls.isCurrent.setValue(true);
-    expect(c['experience'].controls.endDate.value).toBe('');
-
-    c['ajouterExperience']();
-
-    expect(api['addAlumniExperience']).toHaveBeenCalledWith('al-1', {
-      companyName: 'Orange', position: 'CTO', startDate: '2025-01-01', endDate: undefined, isCurrent: true, description: undefined,
-    });
-    expect(c['posteActuel']()?.companyName).toBe('Orange');
-    expect(c['experiences']().filter((e) => e.isCurrent).length).toBe(1);
-    expect(c['succesExperience']()).toBe('Expérience ajoutée.');
+    expect(el.textContent).toContain('Télécharger « Ancien » (Français)');
   });
 
-  it("n'envoie pas une expérience incomplète et affiche l'erreur du serveur", () => {
+  it('refuse une image trop lourde ou d’un autre format sans appeler le serveur', () => {
+    api['uploadAlumniPhoto'] = vi.fn(() => of(undefined));
     creer();
-    c['ajouterExperience']();
-    expect(api['addAlumniExperience']).not.toHaveBeenCalled();
-
-    api['addAlumniExperience'].mockReturnValue(throwError(() => new ErreurApi(400, 'INVALID_EXPERIENCE', 'x')));
-    c['experience'].patchValue({ companyName: 'Orange', position: 'CTO', startDate: '2025-01-01' });
-    c['ajouterExperience']();
-    expect(c['erreurExperience']()).toBe("L'expérience est invalide : vérifiez les champs.");
+    for (const fichier of [new File(['x'], 'a.gif', { type: 'image/gif' }),
+      new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'a.png', { type: 'image/png' })]) {
+      c['envoyerImage']('photo', { target: { files: [fichier], value: '' } } as never);
+    }
+    expect(api['uploadAlumniPhoto']).not.toHaveBeenCalled();
+    expect(c['erreur']()).toContain('2 Mo');
   });
 
-  it('modifie une expérience existante puis permet d’annuler une autre modification', () => {
+  it('supprime après confirmation seulement, et dit pourquoi un envoi est refusé', () => {
     creer();
-    c['modifier'](atos);
-    expect(c['experience'].getRawValue().companyName).toBe('Atos');
-    c['experience'].controls.position.setValue('Architecte');
-    c['ajouterExperience']();
+    c['supprimerExperience'](sonatel);
+    c['supprimerElement']({ id: 'e1', title: 'Java' } as never);
+    expect(api['deleteAlumniExperience']).not.toHaveBeenCalled();
+    expect(api['deleteAlumniProfileEntry']).not.toHaveBeenCalled();
 
-    expect(api['updateAlumniExperience']).toHaveBeenCalledWith('al-1', 'x1', expect.objectContaining({ position: 'Architecte', endDate: '2023-06-30' }));
-    expect(c['experiences']().find((e) => e.id === 'x1')?.position).toBe('Architecte');
-    expect(c['succesExperience']()).toBe('Expérience modifiée.');
-    expect(c['edition']()).toBeNull();
+    c['supprimerExperience'](sonatel);
+    c['confirmerSuppression']();
+    c['supprimerElement']({ id: 'e1', title: 'Java' } as never);
+    c['confirmerSuppression']();
+    expect(api['deleteAlumniExperience']).toHaveBeenCalledWith('u1', 'x1');
+    expect(api['deleteAlumniProfileEntry']).toHaveBeenCalledWith('u1', 'e1');
 
-    c['modifier'](sonatel);
-    c['annulerEdition']();
-    expect(c['edition']()).toBeNull();
-    expect(c['experience'].getRawValue().companyName).toBe('');
+    api['deleteAlumniPhoto'] = vi.fn(() => throwError(() => new ErreurApi(400, 'X', 'x')));
+    c['retirerImage']('photo');
+    expect(c['erreur']()).toBeTruthy();
   });
 
-  it("termine le poste actuel à la date du jour : le profil n'a plus de poste actuel", () => {
+  it('ouvre chaque formulaire et ajoute, corrige ou convertit les saisies', () => {
     creer();
-    c['terminer'](sonatel);
+    c['modifierVisibilite']();
+    expect(c['saisie']()?.titre).toBe('Confidentialité');
+    c['modifierEntete']();
+    c['enregistrer']({ graduationYear: '2021' });
+    expect(api['updateAlumniProfile']).toHaveBeenLastCalledWith('u1', { graduationYear: 2021 });
+    c['modifierEntete']();
+    c['enregistrer']({ graduationYear: '' });
+    expect(api['updateAlumniProfile']).toHaveBeenLastCalledWith('u1', { graduationYear: undefined });
 
-    const requete = api['updateAlumniExperience'].mock.calls[0][2];
-    expect(requete.isCurrent).toBe(false);
-    expect(requete.endDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(c['posteActuel']()).toBeNull();
-    expect(c['succesExperience']()).toContain('Poste terminé');
+    c['saisirExperience'](undefined, true);
+    expect(c['saisie']()?.valeurs).toEqual({ employmentType: 'BENEVOLAT' });
+    c['enregistrer']({ position: 'Mentor', endDate: '2024-01-01' });
+    expect(api['addAlumniExperience']).toHaveBeenCalled();
 
-    c['terminer']({ id: 'x9' });
-    expect(api['updateAlumniExperience']).toHaveBeenCalledTimes(1);
-
-    api['updateAlumniExperience'].mockReturnValue(throwError(() => new ErreurApi(403, 'FORBIDDEN', 'x')));
-    c['terminer'](atos);
-    expect(c['erreurExperience']()).toBe('Action non autorisée.');
-    expect(c['operation']()).toBeNull();
+    c['saisirElement'](SECTIONS[0], { id: 'e1' } as never);
+    c['enregistrer']({ title: 'M2', startDate: '2020-01-01', endDate: '2021-01-01' });
+    expect(api['updateAlumniProfileEntry']).toHaveBeenCalled();
+    expect(c['duree']()).toBe('');
   });
 
-  it("supprime une expérience, y compris celle en cours d'édition, et affiche l'erreur", () => {
-    creer();
-    c['modifier'](atos);
-    c['supprimer'](atos);
-
-    expect(api['deleteAlumniExperience']).toHaveBeenCalledWith('al-1', 'x1');
-    expect(c['experiences']().map((e) => e.id)).toEqual(['x2']);
-    expect(c['edition']()).toBeNull();
-
-    c['supprimer']({});
-    expect(api['deleteAlumniExperience']).toHaveBeenCalledTimes(1);
-
-    api['deleteAlumniExperience'].mockReturnValue(throwError(() => new ErreurApi(404, 'NOT_FOUND', 'x')));
-    c['supprimer'](sonatel);
-    expect(c['erreurExperience']()).toBe('Expérience introuvable.');
-  });
-});
-
-describe('datesCoherentes', () => {
-  const groupe = (startDate: string, endDate: string, isCurrent = false) =>
-    new FormGroup({ startDate: new FormControl(startDate), endDate: new FormControl(endDate), isCurrent: new FormControl(isCurrent) });
-
-  it('refuse une fin avant le début, sauf pour un poste en cours', () => {
-    expect(datesCoherentes(groupe('2024-01-01', '2023-01-01'))).toEqual({ datesIncoherentes: true });
-    expect(datesCoherentes(groupe('2024-01-01', '2023-01-01', true))).toBeNull();
-    expect(datesCoherentes(groupe('2024-01-01', '2025-01-01'))).toBeNull();
+  it('signale une session sans compte', () => {
+    creer(undefined, '');
+    expect(c['erreur']()).toBe('Session invalide : reconnectez-vous.');
   });
 });

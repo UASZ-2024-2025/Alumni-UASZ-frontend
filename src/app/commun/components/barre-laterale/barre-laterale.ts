@@ -19,7 +19,6 @@ const ICONES: Record<string, string> = {
   '/mon-espace/profil': 'M8 8a3 3 0 100-6 3 3 0 000 6zM2.5 14c0-3 2.5-5 5.5-5s5.5 2 5.5 5',
   '/espace-alumni/profil': 'M8 2l6 3-6 3-6-3zM4 7v3c0 1.2 1.8 2.5 4 2.5s4-1.3 4-2.5V7',
   '/mon-espace/cv': 'M4 2h6l3 3v9H4zM10 2v3h3M6 8h5M6 11h5',
-  '/espace-alumni/cv': 'M4 2h6l3 3v9H4zM10 2v3h3M6 8h5M6 11h5',
   '/entreprise/ma-fiche': 'M3 14V3h7v11M10 7h3v7M5.5 5.5h2M5.5 8h2M5.5 10.5h2M2 14h12',
   '/administration/entreprises': 'M3 14V3h7v11M10 7h3v7M5.5 5.5h2M5.5 8h2M5.5 10.5h2M2 14h12',
   '/offres-emploi': 'M2 5h12v9H2zM6 5V3h4v2M2 9h12',

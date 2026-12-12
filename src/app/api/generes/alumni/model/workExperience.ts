@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { EmploymentType } from './employmentType';
 
 
 export interface WorkExperience { 
@@ -17,5 +18,11 @@ export interface WorkExperience {
     endDate?: string;
     isCurrent?: boolean;
     description?: string;
+    employmentType?: EmploymentType;
+    location?: string;
+    skills?: Array<string>;
 }
+export namespace WorkExperience {
+}
+
 

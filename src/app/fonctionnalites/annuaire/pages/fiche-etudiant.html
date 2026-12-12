@@ -47,13 +47,15 @@
     </section>
 
     @if (peutVoirCv()) {
-      <section class="fiche">
-        <h2>CV</h2>
-        @if (erreurCv()) { <app-alerte>{{ erreurCv() }}</app-alerte> }
-        @if (estProprietaire() && p.cvHidden) {
-          <app-alerte type="attention">Votre CV est masqué : les autres utilisateurs ne le voient plus.</app-alerte>
-        }
-        @if (donneesCv(); as d) {
+      @if (estProprietaire() && p.cvHidden) {
+        <app-alerte type="attention">Votre CV est masqué : les autres utilisateurs ne le voient plus.</app-alerte>
+      }
+      @if (erreurCv()) { <app-alerte>{{ erreurCv() }}</app-alerte> }
+      @if (p.cvFile; as f) {
+        <section class="fiche"><app-voir-cv [fichier]="f" variante="principal" /></section>
+      } @else if (donneesCv(); as d) {
+        <section class="fiche"><app-bouton (clic)="cvOuvert.set(true)">Voir le CV</app-bouton></section>
+        <app-modale titre="CV" [large]="true" [ouvert]="cvOuvert()" (fermer)="cvOuvert.set(false)">
           @if (ongletsCv().length > 1) {
             <app-onglets [onglets]="ongletsCv()" [actif]="langueAffichee()" (actifChange)="langueAffichee.set($event)" />
           }
@@ -63,10 +65,8 @@
               {{ telechargement() ? 'Téléchargement…' : (d.langue === 'Anglais' ? 'Télécharger le CV anglais (PDF)' : 'Télécharger le CV français (PDF)') }}
             </app-bouton>
           </div>
-        } @else if (!erreurCv()) {
-          <p class="aide">{{ p.cvHidden ? "Ce CV n'est plus consultable : son auteur l'a masqué." : "Cet étudiant n'a pas encore publié de CV." }}</p>
-        }
-      </section>
+        </app-modale>
+      }
     }
   }
 </div>

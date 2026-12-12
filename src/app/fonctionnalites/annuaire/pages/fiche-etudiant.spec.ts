@@ -111,8 +111,15 @@ describe('FicheEtudiant : CV français et anglais (ALUM-274, ALUM-275)', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   };
 
+  const voirCv = (fixture: { detectChanges: () => void }, el: HTMLElement) => {
+    [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Voir le CV'))!.click();
+    fixture.detectChanges();
+  };
+
   it('une entreprise voit les deux versions et télécharge chacune', () => {
     const { fixture, el } = creer('ENTREPRISE', [FR, EN]);
+    expect(el.querySelector('app-apercu-cv')).toBeNull();
+    voirCv(fixture, el);
     expect(el.textContent).toContain('Télécharger le CV français (PDF)');
     [...el.querySelectorAll<HTMLButtonElement>('app-onglets button')].find((b) => b.textContent?.includes('CV anglais'))!.click();
     fixture.detectChanges();
@@ -120,14 +127,15 @@ describe('FicheEtudiant : CV français et anglais (ALUM-274, ALUM-275)', () => {
     expect(el.textContent).toContain('Télécharger le CV anglais (PDF)');
   });
 
-  it("explique qu'un CV masqué n'est plus consultable", () => {
+  it("ne propose rien quand le CV est masqué", () => {
     const { el } = creer('ENTREPRISE', [], { cvHidden: true });
     expect(el.querySelector('app-apercu-cv')).toBeNull();
-    expect(el.textContent).toContain("Ce CV n'est plus consultable");
+    expect(el.textContent).not.toContain('Voir le CV');
   });
 
   it('son auteur voit toujours son CV masqué, avec un rappel', () => {
-    const { el } = creer('ALUMNI', [FR], { cvHidden: true }, 'u-1');
+    const { fixture, el } = creer('ALUMNI', [FR], { cvHidden: true }, 'u-1');
+    voirCv(fixture, el);
     expect(el.querySelector('app-apercu-cv')).not.toBeNull();
     expect(el.textContent).toContain('Votre CV est masqué');
   });

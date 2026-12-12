@@ -37,7 +37,6 @@ export const MENUS: Record<RoleApplicatif, ElementMenu[]> = {
       { libelle: 'Mes candidatures', court: 'Candidatures', chemin: '/candidatures' },
       { libelle: 'Propositions envoyées', court: 'Propositions', chemin: '/propositions' },
       { libelle: 'Annuaire', chemin: '/annuaire' },
-      { libelle: 'Mon CV', chemin: '/espace-alumni/cv' },
     ]),
     groupes,
     ...commun,

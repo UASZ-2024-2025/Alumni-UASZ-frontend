@@ -1,99 +1,200 @@
-<div class="page-pleine">
-  <app-entete-page titre="Mon profil Alumni" description="Mettez à jour votre situation et votre parcours : votre fiche publique dans l'annuaire suit ces informations.">
-    <app-bouton actions variante="secondaire" [lien]="['/annuaire', 'alumni', id()]">Voir ma fiche publique</app-bouton>
-  </app-entete-page>
+<div class="page page--etroite">
+  @if (!edition()) {
+    <a class="lien-retour" routerLink="/annuaire" [queryParams]="{ onglet: 'alumni' }">← Retour à l'annuaire</a>
+  }
+  @if (erreur()) { <app-alerte>{{ erreur() }}</app-alerte> }
 
   @if (chargement()) {
-    <app-spinner libelle="Chargement de votre profil…" />
-  } @else {
-    @if (erreur()) { <app-alerte>{{ erreur() }}</app-alerte> }
-    @if (succes()) { <app-alerte type="succes">Profil enregistré.</app-alerte> }
-
-    <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
-      <app-carte class="fiche">
-<div class="corps">
-        <h2>Situation actuelle</h2>
-        <div class="grille">
-          <app-champ libelle="Année de diplôme" formControlName="graduationYear" type="number" placeholder="Ex. 2023"
-            [erreur]="formulaire.controls.graduationYear.touched && formulaire.controls.graduationYear.invalid ? 'Saisissez une année entre 2000 et 2100.' : null" />
-          <app-champ libelle="Spécialité" formControlName="specialty" placeholder="Ex. Génie Logiciel" />
-        </div>
-        <p class="poste-actuel">
-          <strong>Poste actuel :</strong>
-          @if (posteActuel(); as e) { {{ e.position }} · {{ e.companyName }} }
-          @else { aucun. Cochez « C'est mon poste actuel » sur une expérience de votre parcours. }
-        </p>
-        <app-champ libelle="Profil LinkedIn" formControlName="linkedinUrl" placeholder="https://www.linkedin.com/in/votre-profil"
-            [erreur]="formulaire.controls.linkedinUrl.touched && formulaire.controls.linkedinUrl.invalid ? 'Saisissez une adresse commençant par http:// ou https://.' : null" />
-        <div class="actions">
-          <app-bouton type="submit" [chargement]="enregistrement()">
-            {{ enregistrement() ? 'Enregistrement…' : 'Enregistrer mon profil' }}
-          </app-bouton>
-        </div>
+    <app-spinner libelle="Chargement du profil…" />
+  } @else if (profil(); as p) {
+    <section class="bloc entete">
+      <div class="banniere" [attr.data-theme-banniere]="p.bannerTheme ?? 'UASZ'">
+        @if (images().banniere; as url) { <img [src]="url" alt="" /> }
       </div>
-</app-carte>
-    </form>
+      <div class="identite">
+        @if (images().photo; as url) {
+          <img class="photo" [src]="url" [alt]="'Photo de ' + nom()" />
+        } @else {
+          <app-avatar class="photo" [nom]="nom()" />
+        }
+        @if (edition()) {
+          <div class="images">
+            <label class="choisir">Changer la photo<input type="file" accept="image/jpeg,image/png" (change)="envoyerImage('photo', $event)" /></label>
+            <label class="choisir">Changer la bannière<input type="file" accept="image/jpeg,image/png" (change)="envoyerImage('banniere', $event)" /></label>
+            @if (p.hasPhoto) { <app-bouton variante="discret" [petit]="true" (clic)="retirerImage('photo')">Retirer la photo</app-bouton> }
+            @if (p.hasBanner) { <app-bouton variante="discret" [petit]="true" (clic)="retirerImage('banniere')">Retirer la bannière</app-bouton> }
+          </div>
+        }
+        <h1>{{ nom() }}</h1>
+        @if (p.headline) {
+          <p class="titre-pro">{{ p.headline }}</p>
+        } @else if (posteActuel() && montrerPro()) {
+          <p class="titre-pro">{{ posteActuel()!.position }} chez {{ posteActuel()!.companyName }}</p>
+        }
+        <p class="discret">
+          @if (p.specialty) { <span>UASZ · {{ p.specialty }}@if (p.graduationYear) { · {{ p.graduationYear }} }</span> }
+          @if (p.industry) { <span>{{ p.industry }}</span> }
+          @if (p.location) { <span>{{ p.location }}</span> }
+        </p>
+        @if (montrerContact() && (p.email || p.linkedinUrl)) {
+          <p class="liens">
+            @if (p.email) {
+              <a class="lien" [href]="'mailto:' + p.email"><app-icone [trace]="traces.email" />{{ p.email }}</a>
+            }
+            @if (p.linkedinUrl) {
+              <a class="lien" [href]="p.linkedinUrl" target="_blank" rel="noopener noreferrer" [title]="p.linkedinUrl">
+                <app-icone [trace]="traces.externe" />Profil LinkedIn
+              </a>
+            }
+          </p>
+        }
+        <div class="actions">
+          @if (edition()) {
+            <app-bouton (clic)="modifierEntete()">Modifier le profil</app-bouton>
+            <app-bouton variante="secondaire" (clic)="modifierVisibilite()">Confidentialité</app-bouton>
+            <app-bouton variante="secondaire" [lien]="['/annuaire', 'alumni', p.userId ?? id()]">Voir ma fiche publique</app-bouton>
+          } @else {
+            @if (p.cvFile; as cv) {
+              @if (!cvMasque()) { <app-voir-cv [fichier]="cv" variante="principal" /> }
+            }
+            @if (estProprietaire()) {
+              <app-bouton variante="secondaire" lien="/espace-alumni/profil">Modifier mon profil</app-bouton>
+            } @else if (p.userId) {
+              <app-bouton variante="secondaire" [lien]="['/messagerie', p.userId]">Contacter</app-bouton>
+            }
+          }
+        </div>
+        @if (edition() && p.profileVisible === false) {
+          <app-alerte type="attention">Votre profil est masqué : vous seul et l'administration le voyez.</app-alerte>
+        }
+      </div>
+    </section>
 
-    <app-carte class="fiche">
-<div class="corps">
-      <app-gestion-cv lienEditeur="/espace-alumni/cv" [masquable]="true" />
-    </div>
-</app-carte>
+    @if (edition() || (p.about && montrerPro())) {
+      <section class="bloc">
+        <header>
+          <h2>À propos</h2>
+          @if (edition()) { <app-bouton variante="discret" [petit]="true" libelleAria="Modifier « À propos »" (clic)="modifierApropos()">Modifier</app-bouton> }
+        </header>
+        @if (p.about) { <p class="texte">{{ p.about }}</p> } @else { <p class="discret">Présentez votre parcours en quelques lignes.</p> }
+      </section>
+    }
 
-    <app-carte class="fiche">
-<div class="corps">
-      <h2>Parcours professionnel</h2>
-      @if (experiences().length === 0) {
-        <app-etat-vide scene="offres" titre="Aucune expérience renseignée pour le moment" />
-      } @else {
-        <ol class="chronologie">
-          @for (e of experiences(); track e.id ?? $index) {
-            <li>
-              <strong>{{ e.position }} · {{ e.companyName }}</strong>
-              <p class="periode">{{ periode(e.startDate ?? '', e.isCurrent ? '' : (e.endDate ?? ''), 'Français') }}@if (e.isCurrent) { · poste actuel }</p>
-              @if (e.description) { <p>{{ e.description }}</p> }
-              @if (e.id) {
-                <div class="actions-experience">
-                  <app-bouton variante="secondaire" (clic)="modifier(e)">Modifier</app-bouton>
-                  @if (e.isCurrent) {
-                    <app-bouton variante="secondaire" [chargement]="operation() === e.id" (clic)="terminer(e)">J'ai quitté ce poste</app-bouton>
+    @if (edition() || (montrerPro() && emplois().length)) {
+      <section class="bloc">
+        <header>
+          <h2>Expériences</h2>
+          @if (edition()) { <app-bouton variante="discret" [petit]="true" libelleAria="Ajouter une expérience" (clic)="saisirExperience()">Ajouter</app-bouton> }
+        </header>
+        <ng-container [ngTemplateOutlet]="liste" [ngTemplateOutletContext]="{ $implicit: emplois() }" />
+      </section>
+    }
+
+    @for (r of rubriques(); track r.cle) {
+      <section class="bloc">
+        <header>
+          <h2>{{ r.titre }}</h2>
+          @if (edition()) {
+            <app-bouton variante="discret" [petit]="true" [libelleAria]="'Ajouter ' + r.element" (clic)="saisirElement(r)">Ajouter</app-bouton>
+          }
+        </header>
+        @if (!r.elements.length) { <p class="discret">Rien pour le moment.</p> }
+        <ul [class.puces]="(r.cle === 'SKILL' || r.cle === 'INTEREST') && !edition()">
+          @for (e of r.elements; track e.id) {
+            <li [class.principale]="e.featured">
+              <strong>{{ e.title }}</strong>
+              @if (e.organization || e.subtitle) { <span class="sous-titre">{{ e.organization }}@if (e.organization && e.subtitle) { · }{{ e.subtitle }}</span> }
+              @if (e.startDate) {
+                <span class="discret">{{ duree(e.startDate, e.endDate) }}</span>
+              }
+              @if (e.credentialId) { <span class="discret">Identifiant : {{ e.credentialId }}</span> }
+              @if (e.description) { <p class="texte">{{ e.description }}</p> }
+              @if (e.activities) { <p class="texte discret">{{ e.activities }}</p> }
+              @if (e.tags?.length) { <span class="discret">{{ e.tags!.join(' · ') }}</span> }
+              @if (e.url || e.repositoryUrl) {
+                <span class="liens">
+                  @if (e.url) {
+                    <a class="lien" [href]="e.url" target="_blank" rel="noopener noreferrer" [title]="e.url">
+                      <app-icone [trace]="traces.externe" />{{ libelleLien(r.cle) }}
+                      @if (domaine(e.url); as site) { <span class="site">{{ site }}</span> }
+                    </a>
                   }
-                  <app-bouton variante="danger" [chargement]="operation() === e.id" (clic)="supprimer(e)">Supprimer</app-bouton>
-                </div>
+                  @if (e.repositoryUrl) {
+                    <a class="lien" [href]="e.repositoryUrl" target="_blank" rel="noopener noreferrer" [title]="e.repositoryUrl">
+                      <app-icone [trace]="traces.code" />{{ libelleDepot(e.repositoryUrl) }}
+                    </a>
+                  }
+                </span>
+              }
+              @for (f of e.files ?? []; track f.id) {
+                <span class="liens">
+                  <app-bouton variante="discret" [petit]="true" (clic)="telechargerFichier(f)">{{ f.fileName }}</app-bouton>
+                  @if (edition()) { <app-bouton variante="discret" [petit]="true" [libelleAria]="'Retirer ' + f.fileName" (clic)="retirerFichier(f)">Retirer</app-bouton> }
+                </span>
+              }
+              @if (edition()) {
+                @if (r.cle === 'CERTIFICATION' || r.cle === 'PROJECT') {
+                  <app-champ-fichier libelle="Joindre un document ou une image (PDF, JPEG, PNG)" accept="application/pdf,image/jpeg,image/png"
+                    [ngModel]="null" (ngModelChange)="joindre(e, $event)" />
+                }
+                <span class="liens">
+                  <app-bouton variante="discret" [petit]="true" [libelleAria]="'Modifier ' + e.title" (clic)="saisirElement(r, e)">Modifier</app-bouton>
+                  <app-bouton variante="discret" [petit]="true" [libelleAria]="'Supprimer ' + e.title" (clic)="supprimerElement(e)">Supprimer</app-bouton>
+                </span>
               }
             </li>
           }
-        </ol>
-      }
-    </div>
-</app-carte>
+        </ul>
+      </section>
+    }
 
-    <form [formGroup]="experience" (ngSubmit)="ajouterExperience()" novalidate>
-      <app-carte class="fiche">
-<div class="corps">
-        <h2>{{ edition() ? "Modifier l'expérience" : 'Ajouter une expérience' }}</h2>
-        @if (erreurExperience()) { <app-alerte>{{ erreurExperience() }}</app-alerte> }
-        @if (succesExperience(); as message) { <app-alerte type="succes">{{ message }}</app-alerte> }
-        <div class="grille">
-          <app-champ libelle="Poste" formControlName="position" placeholder="Ingénieur logiciel"
-            [erreur]="experience.controls.position.touched && experience.controls.position.invalid ? 'Le poste est obligatoire.' : null" />
-          <app-champ libelle="Entreprise" formControlName="companyName" placeholder="Orange Sonatel"
-            [erreur]="experience.controls.companyName.touched && experience.controls.companyName.invalid ? 'L\'entreprise est obligatoire.' : null" />
-          <app-champ libelle="Début" formControlName="startDate" type="date"
-            [erreur]="experience.controls.startDate.touched && experience.controls.startDate.invalid ? 'La date de début est obligatoire.' : null" />
-          <app-champ libelle="Fin" formControlName="endDate" type="date" />
-        </div>
-        <app-case-a-cocher libelle="C'est mon poste actuel" formControlName="isCurrent" />
-        @if (experience.errors?.['datesIncoherentes']) { <span class="invalide">La date de fin précède la date de début.</span> }
-        <app-champ libelle="Description" type="textarea" formControlName="description" placeholder="Vos missions et réalisations" />
-        <div class="actions">
-          <app-bouton type="submit" [chargement]="ajout()">
-            {{ ajout() ? 'Enregistrement…' : (edition() ? 'Enregistrer les modifications' : "Ajouter l'expérience") }}
-          </app-bouton>
-          @if (edition()) { <app-bouton variante="secondaire" (clic)="annulerEdition()">Annuler</app-bouton> }
-        </div>
-      </div>
-</app-carte>
-    </form>
+    @if (edition() || (montrerPro() && benevolat().length)) {
+      <section class="bloc">
+        <header>
+          <h2>Bénévolat</h2>
+          @if (edition()) { <app-bouton variante="discret" [petit]="true" libelleAria="Ajouter un bénévolat" (clic)="saisirExperience(undefined, true)">Ajouter</app-bouton> }
+        </header>
+        <ng-container [ngTemplateOutlet]="liste" [ngTemplateOutletContext]="{ $implicit: benevolat() }" />
+      </section>
+    }
+
+    @if (edition()) {
+      <section class="bloc"><app-gestion-cv [masquable]="true" /></section>
+    }
+
+    <app-modale [titre]="saisie()?.titre ?? ''" [ouvert]="!!saisie()" (fermer)="saisie.set(null)">
+      @if (saisie(); as s) {
+        <app-formulaire-profil [champs]="s.champs" [valeurs]="s.valeurs" [envoi]="envoi()" [erreur]="erreurSaisie()"
+          (valider)="enregistrer($event)" (annuler)="saisie.set(null)" />
+      }
+    </app-modale>
   }
+  <app-modale titre="Confirmer la suppression" [ouvert]="!!suppression()" (fermer)="suppression.set(null)">
+    <p>Supprimer « {{ suppression()?.nom }} » ?</p>
+    <span class="liens">
+      <app-bouton variante="secondaire" (clic)="suppression.set(null)">Annuler</app-bouton>
+      <app-bouton (clic)="confirmerSuppression()">Supprimer</app-bouton>
+    </span>
+  </app-modale>
 </div>
+
+<ng-template #liste let-experiences>
+  @if (!experiences.length) { <p class="discret">Rien pour le moment.</p> }
+  <ul>
+    @for (e of experiences; track e.id) {
+      <li>
+        <strong>{{ e.position }}</strong>
+        <span class="sous-titre">{{ e.companyName }}@if (e.employmentType) { · {{ contrats[e.employmentType] }} }</span>
+        <span class="discret">{{ duree(e.startDate, e.endDate, !!e.isCurrent) }}@if (e.location) { · {{ e.location }} }</span>
+        @if (e.description) { <p class="texte">{{ e.description }}</p> }
+        @if (e.skills?.length) { <span class="discret">{{ e.skills.join(' · ') }}</span> }
+        @if (edition()) {
+          <span class="liens">
+            <app-bouton variante="discret" [petit]="true" [libelleAria]="'Modifier ' + e.position" (clic)="saisirExperience(e)">Modifier</app-bouton>
+            <app-bouton variante="discret" [petit]="true" [libelleAria]="'Supprimer ' + e.position" (clic)="supprimerExperience(e)">Supprimer</app-bouton>
+          </span>
+        }
+      </li>
+    }
+  </ul>
+</ng-template>

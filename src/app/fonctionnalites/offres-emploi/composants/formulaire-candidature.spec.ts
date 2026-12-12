@@ -115,10 +115,11 @@ describe('FormulaireCandidature (ALUM-204, ALUM-259, ALUM-273)', () => {
     expect(el.textContent).toContain('Choisissez un fichier PDF.');
   });
 
-  it("mène l'Alumni vers son propre éditeur de CV", () => {
+  it("ne propose plus d'éditeur à l'Alumni, qui peut joindre ses anciennes versions", () => {
     role = 'ALUMNI';
     creer();
-    expect(el.querySelector('a[href="/espace-alumni/cv"]')).not.toBeNull();
+    expect(el.textContent).not.toContain('Modifier mon CV');
+    expect(etudiantsApi.listStudentCvs).toHaveBeenCalledWith('etu-1');
   });
 
   it("déplie et replie l'aperçu du CV", () => {
