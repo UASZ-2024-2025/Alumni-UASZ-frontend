@@ -117,4 +117,89 @@ describe('ProfilAlumni (ALUM-323)', () => {
     creer('p9', 'autre');
     expect(c['erreur']()).toBe('Profil Alumni introuvable.');
   });
+
+  it('envoie puis retire la photo, la bannière et les fichiers joints', () => {
+    URL.createObjectURL = vi.fn(() => 'blob:image');
+    URL.revokeObjectURL = vi.fn();
+    const clic = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    for (const nom of ['uploadAlumniPhoto', 'uploadAlumniBanner', 'deleteAlumniPhoto', 'deleteAlumniBanner',
+      'addAlumniProfileFile', 'deleteAlumniProfileFile']) api[nom] = vi.fn(() => of(undefined));
+    api['getAlumniPhoto'] = vi.fn(() => of(new Blob(['p'])));
+    api['getAlumniBanner'] = vi.fn(() => of(new Blob(['b'])));
+    api['getAlumniProfileFile'] = vi.fn(() => of(new Blob(['f'])));
+    api['getAlumniById'].mockReturnValue(of({ ...profil, hasPhoto: true, hasBanner: true, entries: [
+      { id: 'e2', section: 'PROJECT', title: 'Alumni', files: [{ id: 'f1', fileName: 'a.pdf' }] },
+    ] }));
+    creer();
+    expect(el.querySelectorAll('img')).toHaveLength(2);
+
+    const image = new File(['x'], 'a.png', { type: 'image/png' });
+    for (const champ of el.querySelectorAll<HTMLInputElement>('.choisir input')) {
+      Object.defineProperty(champ, 'files', { value: [image] });
+      champ.dispatchEvent(new Event('change'));
+    }
+    expect(api['uploadAlumniPhoto']).toHaveBeenCalledWith('u1', image);
+    expect(api['uploadAlumniBanner']).toHaveBeenCalledWith('u1', image);
+
+    c['retirerImage']('photo');
+    c['retirerImage']('banniere');
+    c['joindre']({ id: 'e2' } as never, image);
+    c['joindre']({ id: 'e2' } as never, null);
+    c['retirerFichier']({ id: 'f1' });
+    c['telechargerFichier']({ id: 'f1', fileName: 'a.pdf' });
+    expect(api['addAlumniProfileFile']).toHaveBeenCalledTimes(1);
+    expect(api['deleteAlumniProfileFile']).toHaveBeenCalledWith('u1', 'f1');
+    expect(clic).toHaveBeenCalled();
+
+    api['getAlumniProfileFile'].mockReturnValue(throwError(() => new ErreurApi(404, 'FILE_NOT_FOUND', 'x')));
+    c['telechargerFichier']({ id: 'f1' });
+    expect(c['erreur']()).toBe('Impossible de télécharger le fichier.');
+    clic.mockRestore();
+  });
+
+  it('supprime après confirmation seulement, et dit pourquoi un envoi est refusé', () => {
+    const confirmer = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    creer();
+    c['supprimerExperience'](sonatel);
+    c['supprimerElement']({ id: 'e1', title: 'Java' } as never);
+    expect(api['deleteAlumniExperience']).not.toHaveBeenCalled();
+
+    confirmer.mockReturnValue(true);
+    c['supprimerExperience'](sonatel);
+    c['supprimerElement']({ id: 'e1', title: 'Java' } as never);
+    expect(api['deleteAlumniExperience']).toHaveBeenCalledWith('u1', 'x1');
+    expect(api['deleteAlumniProfileEntry']).toHaveBeenCalledWith('u1', 'e1');
+
+    api['deleteAlumniPhoto'] = vi.fn(() => throwError(() => new ErreurApi(400, 'X', 'x')));
+    c['retirerImage']('photo');
+    expect(c['erreur']()).toBeTruthy();
+    confirmer.mockRestore();
+  });
+
+  it('ouvre chaque formulaire et ajoute, corrige ou convertit les saisies', () => {
+    creer();
+    c['modifierVisibilite']();
+    expect(c['saisie']()?.titre).toBe('Confidentialité');
+    c['modifierEntete']();
+    c['enregistrer']({ graduationYear: '2021' });
+    expect(api['updateAlumniProfile']).toHaveBeenLastCalledWith('u1', { graduationYear: 2021 });
+    c['modifierEntete']();
+    c['enregistrer']({ graduationYear: '' });
+    expect(api['updateAlumniProfile']).toHaveBeenLastCalledWith('u1', { graduationYear: undefined });
+
+    c['saisirExperience'](undefined, true);
+    expect(c['saisie']()?.valeurs).toEqual({ employmentType: 'BENEVOLAT' });
+    c['enregistrer']({ position: 'Mentor', endDate: '2024-01-01' });
+    expect(api['addAlumniExperience']).toHaveBeenCalled();
+
+    c['saisirElement'](SECTIONS[0], { id: 'e1' } as never);
+    c['enregistrer']({ title: 'M2', startDate: '2020-01-01', endDate: '2021-01-01' });
+    expect(api['updateAlumniProfileEntry']).toHaveBeenCalled();
+    expect(c['duree']()).toBe('');
+  });
+
+  it('signale une session sans compte', () => {
+    creer(undefined, '');
+    expect(c['erreur']()).toBe('Session invalide : reconnectez-vous.');
+  });
 });

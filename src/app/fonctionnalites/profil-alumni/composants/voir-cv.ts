@@ -1,5 +1,4 @@
-import { Component, inject, input, OnDestroy, signal } from '@angular/core';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { Component, effect, ElementRef, inject, input, OnDestroy, signal, viewChild } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { StudentsService } from '../../../api/generes/alumni/api/students.service';
 import { CvFile } from '../../../api/generes/alumni/model/cvFile';
@@ -16,7 +15,7 @@ import { enregistrerFichier } from '../../profil-etudiant/services/cv-pdf.servic
     <app-bouton [variante]="variante()" [chargement]="chargement()" (clic)="ouvrir()">Voir le CV</app-bouton>
     @if (erreur()) { <app-alerte>{{ erreur() }}</app-alerte> }
     <app-modale titre="CV" [large]="true" [ouvert]="!!adresse()" (fermer)="fermer()">
-      @if (adresse(); as source) { <iframe [src]="source" title="CV au format PDF"></iframe> }
+      <iframe #cadre title="CV au format PDF"></iframe>
       <app-bouton variante="secondaire" (clic)="telecharger()">Télécharger le PDF</app-bouton>
     </app-modale>
   `,
@@ -24,16 +23,23 @@ import { enregistrerFichier } from '../../profil-etudiant/services/cv-pdf.servic
 })
 export class VoirCv implements OnDestroy {
   private readonly api = inject(StudentsService);
-  private readonly nettoyeur = inject(DomSanitizer);
+  private readonly cadre = viewChild<ElementRef<HTMLIFrameElement>>('cadre');
 
   readonly fichier = input.required<CvFile>();
   readonly variante = input<'principal' | 'secondaire'>('secondaire');
 
-  protected readonly adresse = signal<SafeResourceUrl | null>(null);
+  protected readonly adresse = signal('');
   protected readonly chargement = signal(false);
   protected readonly erreur = signal<string | null>(null);
   private pdf: Blob | null = null;
-  private url = '';
+
+  constructor() {
+    // adresse « blob: » créée ici, d'un contenu typé PDF : posée sur le cadre sans désactiver la protection d'Angular
+    effect(() => {
+      const cadre = this.cadre()?.nativeElement;
+      if (cadre && this.adresse()) cadre.src = this.adresse();
+    });
+  }
 
   protected async ouvrir(): Promise<void> {
     this.erreur.set(null);
@@ -41,8 +47,7 @@ export class VoirCv implements OnDestroy {
     try {
       // type imposé : le contenu ne peut pas être interprété comme une page
       this.pdf = new Blob([await firstValueFrom(this.api.downloadCvFile(this.fichier().id!))], { type: 'application/pdf' });
-      this.url = URL.createObjectURL(this.pdf);
-      this.adresse.set(this.nettoyeur.bypassSecurityTrustResourceUrl(this.url));
+      this.adresse.set(URL.createObjectURL(this.pdf));
     } catch {
       this.erreur.set("Ce CV n'est plus consultable.");
     } finally {
@@ -55,9 +60,8 @@ export class VoirCv implements OnDestroy {
   }
 
   protected fermer(): void {
-    this.adresse.set(null);
-    if (this.url) URL.revokeObjectURL(this.url);
-    this.url = '';
+    if (this.adresse()) URL.revokeObjectURL(this.adresse());
+    this.adresse.set('');
   }
 
   ngOnDestroy(): void {
