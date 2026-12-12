@@ -2,6 +2,7 @@ import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { StudentsService } from '../../../api/generes/alumni/api/students.service';
 import { CvFile } from '../../../api/generes/alumni/model/cvFile';
+import { CvResponse } from '../../../api/generes/alumni/model/cvResponse';
 import { Alerte } from '../../../commun/components/alerte/alerte';
 import { Bouton } from '../../../commun/components/bouton/bouton';
 import { ChampFichier } from '../../../commun/components/champ-fichier/champ-fichier';
@@ -39,6 +40,15 @@ import { VoirCv } from '../../profil-alumni/composants/voir-cv';
             ? 'Votre CV est masqué : il n’apparaît plus dans l’annuaire ni dans les candidats suggérés. Vous seul le voyez.'
             : 'Votre CV est publié : entreprises, enseignants et Alumni peuvent le consulter.' }}
         </p>
+      </div>
+    }
+
+    @if (anciens().length) {
+      <p class="lecture-seule">CV créés avec l'ancien éditeur : vous pouvez les télécharger et les joindre à une candidature.</p>
+      <div class="ligne">
+        @for (cv of anciens(); track cv.id) {
+          <app-bouton variante="discret" [petit]="true" (clic)="telechargerAncien(cv)">Télécharger « {{ cv.title }} » ({{ cv.language }})</app-bouton>
+        }
       </div>
     }
 
@@ -80,6 +90,8 @@ export class GestionCv implements OnInit {
   protected readonly tailleMax = TAILLE_MAX_CV_MO;
   protected readonly champ = new FormControl<File | null>(null);
   protected readonly fichier = signal<CvFile | null>(null);
+  /** Versions créées avec l'éditeur, pour qui n'y a plus accès (ALUM-323). */
+  protected readonly anciens = signal<CvResponse[]>([]);
   protected readonly champMasque = new FormControl(false, { nonNullable: true });
   protected readonly masque = signal(false);
   protected readonly enCours = signal(false);
@@ -102,6 +114,9 @@ export class GestionCv implements OnInit {
         if (!(e instanceof ErreurApi && e.statut === 404)) this.erreur.set(messageErreur(e));
       },
     });
+    if (!this.lienEditeur()) {
+      this.api.listStudentCvs(id).subscribe({ next: (cvs) => this.anciens.set(cvs), error: () => undefined });
+    }
     if (this.masquable()) {
       this.api.getStudentById(id).subscribe({ next: (p) => this.afficherMasque(!!p.cvHidden), error: () => undefined });
     }
@@ -160,6 +175,14 @@ export class GestionCv implements OnInit {
         this.erreur.set(messageErreur(e, { 400: `Fichier refusé : choisissez un PDF de ${TAILLE_MAX_CV_MO} Mo maximum.` }));
       },
     });
+  }
+
+  protected async telechargerAncien(cv: CvResponse): Promise<void> {
+    try {
+      await this.pdf.telecharger(this.auth.utilisateur()!.id!, cv.language ?? '', `${cv.title ?? 'cv'}.pdf`);
+    } catch {
+      this.erreur.set('Impossible de télécharger le fichier. Réessayez.');
+    }
   }
 
   protected async telecharger(f: CvFile): Promise<void> {

@@ -169,6 +169,13 @@
       }
     </app-modale>
   }
+  <app-modale titre="Confirmer la suppression" [ouvert]="!!suppression()" (fermer)="suppression.set(null)">
+    <p>Supprimer « {{ suppression()?.nom }} » ?</p>
+    <span class="liens">
+      <app-bouton variante="secondaire" (clic)="suppression.set(null)">Annuler</app-bouton>
+      <app-bouton (clic)="confirmerSuppression()">Supprimer</app-bouton>
+    </span>
+  </app-modale>
 </div>
 
 <ng-template #liste let-experiences>

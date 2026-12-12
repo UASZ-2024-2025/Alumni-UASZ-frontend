@@ -166,7 +166,7 @@ export class FormulaireCandidature implements OnInit {
 
   protected readonly lettreMax = LETTRE_MAX;
   protected readonly tailleMaxCv = TAILLE_MAX_CV_MO;
-  /** Un Alumni n'a plus d'éditeur de CV (ALUM-323) : il joint le PDF de son profil. */
+  /** Un Alumni n'a plus d'éditeur de CV (ALUM-323) ; ses anciennes versions restent joignables. */
   protected readonly lienEditeurCv = this.auth.role() === 'ALUMNI' ? null : LIEN_EDITEUR_CV;
   protected readonly exempleLettre =
     'Madame, Monsieur,\n\nActuellement étudiant(e) en …, je souhaite vous proposer ma candidature pour …';
@@ -210,9 +210,8 @@ export class FormulaireCandidature implements OnInit {
     const absent = <T>(vide: T) =>
       catchError<T, Observable<T>>((e) => (e instanceof ErreurApi && e.statut === 404 ? of(vide) : throwError(() => e)));
     forkJoin({
-      versions: this.lienEditeurCv
-        ? chargerCvsCandidat(this.etudiantsApi, this.etudiantId(), { utilisateur: this.auth.utilisateur() }).pipe(absent<CvCandidat[]>([]))
-        : of<CvCandidat[]>([]),
+      versions: chargerCvsCandidat(this.etudiantsApi, this.etudiantId(), { utilisateur: this.auth.utilisateur() })
+        .pipe(absent<CvCandidat[]>([])),
       fichier: this.etudiantsApi.getMyCvFile().pipe(absent<CvFile | null>(null)),
     }).subscribe({
       next: ({ versions, fichier }) => {

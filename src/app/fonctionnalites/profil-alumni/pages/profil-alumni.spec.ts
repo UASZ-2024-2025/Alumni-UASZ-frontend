@@ -28,6 +28,7 @@ describe('ProfilAlumni (ALUM-323)', () => {
         { provide: AlumniService, useValue: api },
         { provide: StudentsService, useValue: {
           getStudentById: () => of({ cvHidden: false }),
+          listStudentCvs: () => of([{ id: 'v1', title: 'Ancien', language: 'Français' }]),
           getMyCvFile: () => throwError(() => new ErreurApi(404, 'CV_NOT_FOUND', 'x')),
         } },
         { provide: AuthentificationService, useValue: { utilisateur: () => (compte ? { id: compte } : null), role: () => 'ALUMNI' } },
@@ -157,23 +158,39 @@ describe('ProfilAlumni (ALUM-323)', () => {
     clic.mockRestore();
   });
 
+  it('propose au propriétaire de télécharger ses anciens CV', () => {
+    creer();
+    expect(el.textContent).toContain('Télécharger « Ancien » (Français)');
+  });
+
+  it('refuse une image trop lourde ou d’un autre format sans appeler le serveur', () => {
+    api['uploadAlumniPhoto'] = vi.fn(() => of(undefined));
+    creer();
+    for (const fichier of [new File(['x'], 'a.gif', { type: 'image/gif' }),
+      new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'a.png', { type: 'image/png' })]) {
+      c['envoyerImage']('photo', { target: { files: [fichier], value: '' } } as never);
+    }
+    expect(api['uploadAlumniPhoto']).not.toHaveBeenCalled();
+    expect(c['erreur']()).toContain('2 Mo');
+  });
+
   it('supprime après confirmation seulement, et dit pourquoi un envoi est refusé', () => {
-    const confirmer = vi.spyOn(window, 'confirm').mockReturnValue(false);
     creer();
     c['supprimerExperience'](sonatel);
     c['supprimerElement']({ id: 'e1', title: 'Java' } as never);
     expect(api['deleteAlumniExperience']).not.toHaveBeenCalled();
+    expect(api['deleteAlumniProfileEntry']).not.toHaveBeenCalled();
 
-    confirmer.mockReturnValue(true);
     c['supprimerExperience'](sonatel);
+    c['confirmerSuppression']();
     c['supprimerElement']({ id: 'e1', title: 'Java' } as never);
+    c['confirmerSuppression']();
     expect(api['deleteAlumniExperience']).toHaveBeenCalledWith('u1', 'x1');
     expect(api['deleteAlumniProfileEntry']).toHaveBeenCalledWith('u1', 'e1');
 
     api['deleteAlumniPhoto'] = vi.fn(() => throwError(() => new ErreurApi(400, 'X', 'x')));
     c['retirerImage']('photo');
     expect(c['erreur']()).toBeTruthy();
-    confirmer.mockRestore();
   });
 
   it('ouvre chaque formulaire et ajoute, corrige ou convertit les saisies', () => {

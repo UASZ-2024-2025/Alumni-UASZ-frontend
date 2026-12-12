@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { catchError, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, startWith, Subject, switchMap, tap } from 'rxjs';
 import { AlumniService } from '../../../api/generes/alumni/api/alumni.service';
 import { StudentsService } from '../../../api/generes/alumni/api/students.service';
 import { AlumniProfile } from '../../../api/generes/alumni/model/alumniProfile';
@@ -39,6 +39,11 @@ interface Saisie {
 
 type Image = 'photo' | 'banniere';
 
+const IMAGES = {
+  photo: { maxMo: 2, refus: 'Photo refusée : JPEG ou PNG, 2 Mo maximum.' },
+  banniere: { maxMo: 4, refus: 'Image refusée : JPEG ou PNG, 4 Mo maximum.' },
+};
+
 /**
  * Profil professionnel d'un Alumni (ALUM-323). Sans identifiant dans l'adresse, c'est « Mon profil » : chaque
  * rubrique se modifie. Avec un identifiant (annuaire), c'est la vue visiteur : les rubriques vides disparaissent
@@ -68,6 +73,8 @@ export class ProfilAlumni implements OnInit {
   protected readonly saisie = signal<Saisie | null>(null);
   protected readonly envoi = signal(false);
   protected readonly erreurSaisie = signal<string | null>(null);
+  protected readonly suppression = signal<{ nom: string; action: () => Observable<unknown> } | null>(null);
+  private readonly rechargement = new Subject<void>();
 
   protected readonly contrats = CONTRATS;
   protected readonly traces = TRACES_LIEN;
@@ -104,7 +111,8 @@ export class ProfilAlumni implements OnInit {
           this.erreur.set(null);
           this.viderImages();
         }),
-        switchMap(() => this.lire()),
+        // une seule lecture à la fois : une nouvelle action annule la précédente
+        switchMap(() => this.rechargement.pipe(startWith(undefined), switchMap(() => this.lire()))),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
@@ -138,16 +146,16 @@ export class ProfilAlumni implements OnInit {
   }
 
   private recharger(): void {
-    this.lire().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.rechargement.next();
   }
 
   private lireCvMasque(userId: string): void {
     this.etudiants.getStudentById(userId).subscribe({ next: (p) => this.cvMasque.set(!!p.cvHidden), error: () => undefined });
   }
 
+  /** Une image déjà affichée n'est pas relue : seuls l'envoi et le retrait la changent. */
   private lireImage(quoi: Image, presente: boolean): void {
-    this.remplacerImage(quoi, undefined);
-    if (!presente) return;
+    if (!presente || this.images()[quoi]) return;
     const lecture = quoi === 'photo' ? this.api.getAlumniPhoto(this.id()) : this.api.getAlumniBanner(this.id());
     lecture.subscribe({ next: (image) => this.remplacerImage(quoi, URL.createObjectURL(image)), error: () => undefined });
   }
@@ -248,20 +256,29 @@ export class ProfilAlumni implements OnInit {
 
   // --- actions directes --------------------------------------------------------------------------
 
-  private executer(action: Observable<unknown>, refus: string): void {
+  private executer(action: Observable<unknown>, refus: string, apres?: () => void): void {
     this.erreur.set(null);
     action.subscribe({
-      next: () => this.recharger(),
+      next: () => {
+        apres?.();
+        this.recharger();
+      },
       error: (e) => this.erreur.set(messageErreur(e, { 400: refus, 403: 'Action non autorisée.' })),
     });
   }
 
   protected supprimerExperience(e: WorkExperience): void {
-    if (confirm(`Supprimer « ${e.position} » ?`)) this.executer(this.api.deleteAlumniExperience(this.id(), e.id!), 'Suppression impossible.');
+    this.suppression.set({ nom: e.position ?? '', action: () => this.api.deleteAlumniExperience(this.id(), e.id!) });
   }
 
   protected supprimerElement(e: ProfileEntry): void {
-    if (confirm(`Supprimer « ${e.title} » ?`)) this.executer(this.api.deleteAlumniProfileEntry(this.id(), e.id!), 'Suppression impossible.');
+    this.suppression.set({ nom: e.title ?? '', action: () => this.api.deleteAlumniProfileEntry(this.id(), e.id!) });
+  }
+
+  protected confirmerSuppression(): void {
+    const s = this.suppression();
+    this.suppression.set(null);
+    if (s) this.executer(s.action(), 'Suppression impossible.');
   }
 
   protected envoyerImage(quoi: Image, choix: Event): void {
@@ -269,14 +286,24 @@ export class ProfilAlumni implements OnInit {
     const fichier = champ.files?.[0];
     champ.value = '';
     if (!fichier) return;
+    const { maxMo, refus } = IMAGES[quoi];
+    if (!['image/jpeg', 'image/png'].includes(fichier.type) || fichier.size > maxMo * 1024 * 1024) {
+      this.erreur.set(refus);
+      return;
+    }
     this.executer(
       quoi === 'photo' ? this.api.uploadAlumniPhoto(this.id(), fichier) : this.api.uploadAlumniBanner(this.id(), fichier),
-      quoi === 'photo' ? 'Photo refusée : JPEG ou PNG, 2 Mo maximum.' : 'Image refusée : JPEG ou PNG, 4 Mo maximum.',
+      refus,
+      () => this.remplacerImage(quoi, URL.createObjectURL(fichier)),
     );
   }
 
   protected retirerImage(quoi: Image): void {
-    this.executer(quoi === 'photo' ? this.api.deleteAlumniPhoto(this.id()) : this.api.deleteAlumniBanner(this.id()), 'Suppression impossible.');
+    this.executer(
+      quoi === 'photo' ? this.api.deleteAlumniPhoto(this.id()) : this.api.deleteAlumniBanner(this.id()),
+      'Suppression impossible.',
+      () => this.remplacerImage(quoi, undefined),
+    );
   }
 
   protected joindre(element: ProfileEntry, fichier: File | null): void {
