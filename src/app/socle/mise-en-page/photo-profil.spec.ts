@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { AlumniService } from '../../api/generes/alumni/api/alumni.service';
 import { PhotoProfil } from './photo-profil';
 
@@ -23,6 +23,16 @@ describe('PhotoProfil (ALUM-323)', () => {
     expect(photo.adresse()).toBe('');
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:photo');
     expect(lire).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignore la réponse tardive du compte précédent', () => {
+    const photo = TestBed.inject(PhotoProfil);
+    const lente = new Subject<Blob>();
+    lire.mockReturnValue(lente);
+    photo.charger('u1');
+    photo.charger(null);
+    lente.next(new Blob(['p']));
+    expect(photo.adresse()).toBe('');
   });
 
   it('garde les initiales quand il n’y a pas de photo', () => {
