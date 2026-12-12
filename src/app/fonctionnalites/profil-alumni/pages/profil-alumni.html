@@ -173,7 +173,7 @@
     <p>Supprimer « {{ suppression()?.nom }} » ?</p>
     <span class="liens">
       <app-bouton variante="secondaire" (clic)="suppression.set(null)">Annuler</app-bouton>
-      <app-bouton (clic)="confirmerSuppression()">Supprimer</app-bouton>
+      <app-bouton variante="danger" (clic)="confirmerSuppression()">Supprimer</app-bouton>
     </span>
   </app-modale>
 </div>

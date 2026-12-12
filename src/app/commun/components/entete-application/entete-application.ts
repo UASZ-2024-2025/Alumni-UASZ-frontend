@@ -15,6 +15,7 @@ import { RouterLink } from '@angular/router';
 export class EnteteApplication {
   readonly role = input<string>('');
   readonly nom = input<string>('');
+  readonly photo = input<string>('');
   readonly lienProfil = input<string | null>(null);
   readonly menu = output<void>();
 

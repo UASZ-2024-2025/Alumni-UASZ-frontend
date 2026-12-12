@@ -19,6 +19,7 @@ import { Modale } from '../../../commun/components/modale/modale';
 import { Spinner } from '../../../commun/components/spinner/spinner';
 import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
 import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
+import { PhotoProfil } from '../../../socle/mise-en-page/photo-profil';
 import { nomComplet } from '../../annuaire/modeles/cartes';
 import { GestionCv } from '../../profil-etudiant/composants/gestion-cv';
 import { periode } from '../../profil-etudiant/modeles/cv.modele';
@@ -60,6 +61,7 @@ export class ProfilAlumni implements OnInit {
   private readonly api = inject(AlumniService);
   private readonly etudiants = inject(StudentsService);
   private readonly auth = inject(AuthentificationService);
+  private readonly photoCompte = inject(PhotoProfil);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly id = signal('');
@@ -294,7 +296,10 @@ export class ProfilAlumni implements OnInit {
     this.executer(
       quoi === 'photo' ? this.api.uploadAlumniPhoto(this.id(), fichier) : this.api.uploadAlumniBanner(this.id(), fichier),
       refus,
-      () => this.remplacerImage(quoi, URL.createObjectURL(fichier)),
+      () => {
+        this.remplacerImage(quoi, URL.createObjectURL(fichier));
+        if (quoi === 'photo') this.photoCompte.definir(fichier);
+      },
     );
   }
 
@@ -302,7 +307,10 @@ export class ProfilAlumni implements OnInit {
     this.executer(
       quoi === 'photo' ? this.api.deleteAlumniPhoto(this.id()) : this.api.deleteAlumniBanner(this.id()),
       'Suppression impossible.',
-      () => this.remplacerImage(quoi, undefined),
+      () => {
+        this.remplacerImage(quoi, undefined);
+        if (quoi === 'photo') this.photoCompte.definir(null);
+      },
     );
   }
 

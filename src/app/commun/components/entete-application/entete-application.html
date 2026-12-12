@@ -8,12 +8,12 @@
     <span class="separateur" aria-hidden="true"></span>
     @if (lienProfil(); as lien) {
       <a class="profil" [routerLink]="lien" title="Mon profil" aria-label="Ouvrir mon profil">
-        <app-avatar [nom]="nom()" />
+        <app-avatar [nom]="nom()" [photo]="photo()" />
         <span class="identite"><b>{{ nom() }}</b><small>{{ role() }}</small></span>
       </a>
     } @else {
       <div class="profil">
-        <app-avatar [nom]="nom()" />
+        <app-avatar [nom]="nom()" [photo]="photo()" />
         <span class="identite"><b>{{ nom() }}</b><small>{{ role() }}</small></span>
       </div>
     }

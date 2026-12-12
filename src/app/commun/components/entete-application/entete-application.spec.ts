@@ -17,6 +17,12 @@ describe('EnteteApplication', () => {
     fixture.detectChanges();
   });
 
+  it('remplace les initiales par la photo quand elle existe', () => {
+    fixture.componentRef.setInput('photo', 'blob:photo');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-avatar img')).not.toBeNull();
+  });
+
   it('montre la recherche, le nom, le rôle et les initiales en majuscule', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('input[type="search"]')).toBeNull();
