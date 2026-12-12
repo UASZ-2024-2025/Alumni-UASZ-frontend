@@ -3,6 +3,8 @@ export * from './dashboardStats';
 export * from './errorResponse';
 export * from './insertionReportItem';
 export * from './insertionReportResponse';
+export * from './matchOfferType';
+export * from './matchRemoteType';
 export * from './offerMatchResult';
 export * from './skillsGapItem';
 export * from './skillsGapResponse';

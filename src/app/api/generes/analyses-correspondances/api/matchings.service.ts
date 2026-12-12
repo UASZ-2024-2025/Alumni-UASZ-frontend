@@ -113,10 +113,10 @@ export class MatchingsService extends BaseService {
 
     /**
      * Recommander les offres d\&#39;emploi/stage les plus adaptées à un étudiant
-     * Algorithme d\&#39;analyse croisée des compétences, intérêts et disponibilités de l\&#39;étudiant avec les offres publiées.
+     * Offres ouvertes classées « à la LinkedIn » (ALUM-279) : pertinence (compétences, intérêts, disponibilité, voir &#x60;matchScore&#x60;) pondérée par la fraîcheur de l\&#39;offre. Sont exclues les offres auxquelles l\&#39;étudiant a déjà postulé, celles dont la date limite est passée et celles sans aucune compétence ni aucun intérêt en commun avec le profil. 50 offres au plus. 
      * @endpoint get /analytics/matchings/students/{studentId}
      * @param studentId 
-     * @param minScore Score minimal d\&#39;adéquation en pourcentage (ex. 60)
+     * @param minScore Score minimal d\&#39;adéquation en pourcentage (ex. 60). Absent : aucun seuil ; les offres sans compétence ni intérêt en commun restent exclues. 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options

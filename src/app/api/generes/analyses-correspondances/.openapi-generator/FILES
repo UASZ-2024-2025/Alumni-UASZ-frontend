@@ -15,6 +15,8 @@ model/dashboardStats.ts
 model/errorResponse.ts
 model/insertionReportItem.ts
 model/insertionReportResponse.ts
+model/matchOfferType.ts
+model/matchRemoteType.ts
 model/models.ts
 model/offerMatchResult.ts
 model/skillsGapItem.ts

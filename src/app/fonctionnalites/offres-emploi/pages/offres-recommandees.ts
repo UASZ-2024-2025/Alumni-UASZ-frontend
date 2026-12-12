@@ -4,55 +4,54 @@ import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { MatchingsService } from '../../../api/generes/analyses-correspondances/api/matchings.service';
 import { OfferMatchResult } from '../../../api/generes/analyses-correspondances/model/offerMatchResult';
-import { ApplicationsService } from '../../../api/generes/offres-emploi/api/applications.service';
 import { Alerte } from '../../../commun/components/alerte/alerte';
 import { Badge } from '../../../commun/components/badge/badge';
-import { BarreScore } from '../../../commun/components/barre-score/barre-score';
 import { Carte } from '../../../commun/components/carte/carte';
-import { Champ } from '../../../commun/components/champ/champ';
 import { EntetePage } from '../../../commun/components/entete-page/entete-page';
 import { EtatVide } from '../../../commun/components/etat-vide/etat-vide';
 import { PucesCompetences } from '../../../commun/components/puces-competences/puces-competences';
 import { Spinner } from '../../../commun/components/spinner/spinner';
 import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
 import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
-import { EXPLICATION_SCORE, SCORE_MINIMUM_PAR_DEFAUT, SCORES_MINIMUM } from './scores-minimum';
+import { estNouvelle, libelleCloture, libellePublication, ligneContexte, raisons } from './raisons-offre';
 
 const ERREURS: Record<number, string> = {
   401: 'Votre session a expiré. Reconnectez-vous.',
   404: "Votre profil étudiant est introuvable : complétez-le pour recevoir des recommandations.",
 };
 
-/** ALUM-186 : « Offres recommandées pour vous », avec le score et les compétences manquantes de chaque offre. */
+/**
+ * ALUM-186, ALUM-279 : « Offres recommandées pour vous », à la LinkedIn. Pas de note affichée : chaque offre dit
+ * pourquoi elle est proposée. L'ordre (pertinence et fraîcheur) et les exclusions (offres postulées ou expirées)
+ * viennent du backend.
+ */
 @Component({
   selector: 'app-offres-recommandees',
-  imports: [FormsModule, RouterLink, Alerte, Badge, BarreScore, Carte, Champ, EntetePage, EtatVide, PucesCompetences, Spinner],
+  imports: [FormsModule, RouterLink, Alerte, Badge, Carte, EntetePage, EtatVide, PucesCompetences, Spinner],
   templateUrl: './offres-recommandees.html',
   styleUrl: '../offres-emploi.scss',
 })
 export class OffresRecommandees implements OnInit {
   private readonly api = inject(MatchingsService);
-  private readonly candidatures = inject(ApplicationsService);
   private readonly etudiantId = inject(AuthentificationService).utilisateur()?.id ?? '';
   private requete?: Subscription;
 
-  protected readonly optionsScore = SCORES_MINIMUM;
-  protected scoreMin = SCORE_MINIMUM_PAR_DEFAUT;
   protected readonly offres = signal<OfferMatchResult[]>([]);
   protected readonly chargement = signal(true);
   protected readonly erreur = signal<string | null>(null);
-  protected readonly explication = EXPLICATION_SCORE;
-  /** Offres où l'étudiant a déjà postulé : badge « Déjà candidaté » (ALUM-271). */
-  protected readonly dejaPostule = signal<ReadonlySet<string>>(new Set());
+  protected aujourdhui = new Date();
+
+  protected readonly raisons = raisons;
+  protected readonly ligneContexte = ligneContexte;
+  protected readonly estNouvelle = estNouvelle;
 
   ngOnInit(): void {
     this.charger();
-    if (this.etudiantId) {
-      this.candidatures.listMyApplications(this.etudiantId, undefined, 0, 100).subscribe({
-        next: (page) => this.dejaPostule.set(new Set((page.content ?? []).flatMap((c) => (c.offerId ? [c.offerId] : [])))),
-        error: () => undefined, // badge de confort : sans la liste, la page reste utilisable
-      });
-    }
+  }
+
+  /** « Publiée il y a 2 jours · Clôture dans 5 jours », parties absentes omises. */
+  protected dates(o: OfferMatchResult): string {
+    return [libellePublication(o, this.aujourdhui), libelleCloture(o, this.aujourdhui)].filter(Boolean).join(' · ');
   }
 
   protected charger(): void {
@@ -68,10 +67,10 @@ export class OffresRecommandees implements OnInit {
 
     this.chargement.set(true);
     this.erreur.set(null);
-    this.requete = this.api.getMatchingOffersForStudent(this.etudiantId, Number(this.scoreMin)).subscribe({
+    this.aujourdhui = new Date();
+    this.requete = this.api.getMatchingOffersForStudent(this.etudiantId).subscribe({
       next: (liste) => {
-        // Les offres les plus adaptées d'abord
-        this.offres.set([...(liste ?? [])].sort((a, b) => (b.matchScore ?? 0) - (a.matchScore ?? 0)));
+        this.offres.set(liste ?? []);
         this.chargement.set(false);
       },
       error: (e) => {

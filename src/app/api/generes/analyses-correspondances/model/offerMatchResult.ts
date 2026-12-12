@@ -7,6 +7,8 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { MatchRemoteType } from './matchRemoteType';
+import { MatchOfferType } from './matchOfferType';
 
 
 export interface OfferMatchResult { 
@@ -19,5 +21,27 @@ export interface OfferMatchResult {
     matchScore?: number;
     matchingSkills?: Array<string>;
     missingSkills?: Array<string>;
+    /**
+     * Centres d\'intérêt de l\'étudiant retrouvés dans l\'offre (libellés de l\'étudiant)
+     */
+    matchingInterests?: Array<string>;
+    /**
+     * Vrai si la disponibilité de l\'étudiant correspond pleinement au type de l\'offre
+     */
+    availabilityMatch?: boolean;
+    offerType?: MatchOfferType;
+    location?: string;
+    remoteType?: MatchRemoteType;
+    /**
+     * Date de publication de l\'offre
+     */
+    publishedAt?: string;
+    /**
+     * Date limite de candidature
+     */
+    deadline?: string;
 }
+export namespace OfferMatchResult {
+}
+
 
