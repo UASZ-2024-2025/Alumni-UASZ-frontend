@@ -1,13 +1,30 @@
+html { scroll-behavior: smooth; }
 body {
   margin: 0;
   background: var(--g0);
   color: var(--tx);
-  font: 14px/1.5 var(--police);
+  font: 14px/1.55 var(--police);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'ss01', 'cv11';
   // DM Serif Display n'existe qu'en graisse normale : jamais de faux gras.
   font-synthesis-weight: none;
 }
-:focus-visible { outline: 2px solid var(--g7); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--g7); outline-offset: 2px; border-radius: 4px; }
+::selection { background: color-mix(in srgb, var(--ac) 45%, transparent); color: var(--g9); }
+
+// Titres de page et de section : serif pour les grands, Manrope serré pour les petits.
+h1, h2, h3, h4 { color: var(--g9); text-wrap: balance; }
+h2, h3, h4 { letter-spacing: -0.01em; }
+p { text-wrap: pretty; }
+img, svg { max-width: 100%; }
+
+// Barres de défilement fines, teintées de vert.
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--g8) 22%, transparent) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 99px; background: color-mix(in srgb, var(--g8) 22%, transparent) padding-box; }
+*::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--g8) 38%, transparent); }
 
 /* Texte réservé aux lecteurs d'écran (légendes, titres de section). */
 .cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

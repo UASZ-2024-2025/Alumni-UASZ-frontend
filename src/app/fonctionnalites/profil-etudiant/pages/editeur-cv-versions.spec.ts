@@ -77,6 +77,19 @@ describe('EditeurCv : versions française et anglaise (ALUM-272)', () => {
     expect(el.textContent).toContain('Professional Summary');
   });
 
+  it('montre la progression du CV, sans compter les étapes facultatives', async () => {
+    await ouvrir([FR, EN]);
+    const jauge = () => el.querySelector('.parcours [role="progressbar"]')!.getAttribute('aria-valuenow');
+    const faites = () => [...el.querySelectorAll('.parcours .etape.faite')].map((b) => b.textContent!.replace(/\(.*\)/, '').trim());
+    // essentiel, expériences, compétences et langues remplis ; la formation manque
+    expect(jauge()).toBe('80');
+    expect(faites()).toEqual(["L'essentiel", 'Expériences', 'Compétences', 'Langues', 'Informations personnelles']);
+
+    onglet('CV anglais');
+    expect(jauge()).toBe('0');
+    expect(el.querySelector('.parcours')!.textContent).not.toContain('Informations personnelles');
+  });
+
   it('crée la version anglaise à partir de la française, sans rien écraser ni enregistrer', async () => {
     await ouvrir([FR]);
     onglet('CV anglais');

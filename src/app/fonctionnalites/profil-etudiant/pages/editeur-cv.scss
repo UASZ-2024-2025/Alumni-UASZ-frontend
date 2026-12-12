@@ -1,60 +1,140 @@
 // Deux colonnes : formulaire à gauche, aperçu collant à droite ; une colonne sur petit écran.
 .disposition {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.75fr);
   gap: 1.5rem;
   align-items: start;
   @media (max-width: 960px) { grid-template-columns: 1fr; }
 }
 
+// Colonne de droite : panneau collant à hauteur d'écran. Les actions restent en haut, l'aperçu défile dedans.
 .apercu {
   position: sticky;
   top: 1rem;
-  @media (max-width: 960px) { position: static; }
-
+  display: flex; flex-direction: column; gap: 0.75rem;
+  max-height: calc(100dvh - 150px);
+  @media (max-width: 960px) { position: static; max-height: none; }
   h2 { margin: 0 0 0.6rem; font: 800 1rem var(--police); color: var(--tx); }
 }
-
-.barre-actions {
-  display: flex; flex-wrap: wrap; gap: 0.6rem;
-  padding: 0.75rem 0;
+.zone-apercu {
+  flex: 1; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 2px 2px 12px; // laisse respirer l'ombre de la feuille
 }
 
-.titre-ligne { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .lecture-seule { margin: 0; color: var(--mu); font-size: var(--t-s); }
+.fiche { scroll-margin-top: 1rem; }
+.apercu { scroll-margin-top: 1rem; }
+
+// ---------- Progression ----------
+.parcours {
+  margin-bottom: 1.25rem;
+  padding: 14px 16px;
+  border: 1px solid var(--bd);
+  border-radius: var(--rayon-l);
+  background: var(--sf);
+  box-shadow: var(--ombre-carte);
+
+  ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+}
+.jauge {
+  display: flex; align-items: center; gap: 12px;
+  color: var(--mu); font-size: var(--t-s);
+  b { color: var(--g8); }
+  .barre { flex: 1; height: 8px; overflow: hidden; border-radius: var(--rayon-pilule); background: var(--g1); }
+  i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--g7), var(--ac)); transition: width 0.5s var(--courbe); }
+}
+.etape {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 12px 5px 5px;
+  border: 1px solid var(--bd); border-radius: var(--rayon-pilule);
+  background: var(--sf); color: var(--tx);
+  font: 600 var(--t-s) var(--police);
+  cursor: pointer;
+  transition: border-color var(--duree), background var(--duree);
+  &:hover { border-color: var(--g7); background: var(--g0); }
+  &.faite { border-color: transparent; background: var(--g1); color: var(--g6); }
+}
+
+// Pastille numérotée, partagée par la barre et les en-têtes de section.
+.numero {
+  display: grid; place-items: center; flex: none;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--g0); color: var(--g8);
+  font: 800 0.75rem var(--police);
+  box-shadow: inset 0 0 0 1px var(--bd);
+  svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+}
+.faite .numero { background: var(--g7); color: #fff; box-shadow: none; }
+
+// ---------- Sections ----------
+.tete {
+  display: flex; align-items: flex-start; gap: 12px;
+  .numero { width: 30px; height: 30px; background: var(--g8); color: #fff; box-shadow: none; font-size: 0.8125rem; }
+  h2 { margin: 3px 0 2px; }
+}
+
+.entree {
+  display: flex; flex-direction: column; gap: 0.75rem;
+  padding: 0.9rem;
+  border: 1px solid var(--bd); border-radius: var(--rayon-m);
+  background: var(--fond-doux);
+  animation: apparition 0.3s var(--courbe) both;
+}
+.entree-tete {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  b { overflow: hidden; color: var(--tx); text-overflow: ellipsis; white-space: nowrap; }
+  span { overflow: hidden; color: var(--mu); font-size: var(--t-s); text-overflow: ellipsis; white-space: nowrap; }
+  app-bouton { margin-left: auto; }
+}
+.entree--ligne {
+  flex-direction: row; align-items: flex-end;
+  .grille { flex: 1; }
+}
+.corbeille { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.ajout {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 12px;
+  border: 1.5px dashed var(--bord-pointille); border-radius: var(--rayon-m);
+  background: transparent; color: var(--g6);
+  font: 700 var(--t-m) var(--police);
+  cursor: pointer;
+  transition: border-color var(--duree), background var(--duree);
+  &:hover { border-color: var(--g7); background: var(--g0); }
+  svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+}
 
 // Photo du CV (ALUM-256) : vignette ronde comme dans l'aperçu et le PDF.
-.zone-photo {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
+.zone-photo { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .vignette-photo {
-  width: 5.5rem;
-  height: 5.5rem;
-  flex: none;
-  border-radius: 50%;
-  object-fit: cover;
+  width: 5.5rem; height: 5.5rem; flex: none;
+  border-radius: 50%; object-fit: cover;
   border: 1px solid var(--bd);
   &.vide {
-    display: grid;
-    place-items: center;
-    padding: 0.5rem;
-    color: var(--mu);
-    font-size: 0.75rem;
-    text-align: center;
+    display: grid; place-items: center;
+    border: 1.5px dashed var(--bord-pointille); background: var(--g0); color: var(--gris-clair);
+    svg { width: 2.5rem; height: 2.5rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
   }
 }
-.actions-photo {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-  flex: 1;
-  min-width: 14rem;
-}
+.actions-photo { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 0.5rem; min-width: 14rem; }
 
+// ---------- Enregistrement ----------
+.actions-cv {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--bd); border-radius: var(--rayon-l);
+  background: var(--sf);
+  box-shadow: var(--ombre-carte);
+  .boutons { display: grid; gap: 8px; }
+}
+.etat {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--mu); font-size: var(--t-s);
+  &::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--statut-actif); }
+  &.a-enregistrer::before { background: var(--statut-attente); }
+}
+.icone-btn { width: 16px; height: 16px; flex: none; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 // Version absente (ALUM-272) : explication et création assistée.
 .version-absente {

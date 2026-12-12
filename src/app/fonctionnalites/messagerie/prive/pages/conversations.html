@@ -77,7 +77,7 @@
                       </time>
                     </span>
                     <span class="ligne">
-                      <span class="apercu" [class.systeme]="c.lastMessageDeleted">{{ apercu(c) }}</span>
+                      <span class="apercu" [class.systeme]="c.lastMessageDeleted">@if (c.lastMessageDeleted ? null : iconePiece(c.lastMessageType, c.lastMessageAttachmentKind); as d) {<svg class="icone-piece" viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="d" /></svg>}{{ apercu(c) }}</span>
                       <span class="indicateurs">
                         @if (c.preferences?.muted) {
                           <svg class="indicateur" viewBox="0 0 16 16" role="img" aria-label="Notifications coupées">
@@ -110,7 +110,7 @@
     <router-outlet (activate)="filOuvert.set(true)" (deactivate)="filOuvert.set(false)" />
     @if (!filOuvert()) {
       <div class="accueil-fil">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v9H6l-3 3v-3H2z" /></svg>
+        <app-illustration scene="messages" />
         <h2>Messagerie privée</h2>
         <p>Choisissez une discussion dans la liste pour lire et envoyer des messages.</p>
         <p class="discret">Vos échanges ne sont visibles que de vous et de votre interlocuteur.</p>

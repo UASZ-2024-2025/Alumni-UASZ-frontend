@@ -22,7 +22,7 @@
   @if (chargement() && entreprises().length === 0) {
     <app-spinner libelle="Chargement des entreprises…" />
   } @else if (!erreur() && entreprises().length === 0) {
-    <app-etat-vide titre="Aucune entreprise">Aucun résultat pour ces critères.</app-etat-vide>
+    <app-etat-vide scene="recherche" titre="Aucune entreprise">Aucun résultat pour ces critères.</app-etat-vide>
   } @else if (entreprises().length > 0) {
     <app-carte>
       <app-tableau [colonnes]="colonnes" [lignes]="entreprises()" legende="Liste des entreprises">

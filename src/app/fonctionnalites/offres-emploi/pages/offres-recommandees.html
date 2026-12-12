@@ -19,7 +19,7 @@
   @if (chargement()) {
     <app-spinner libelle="Chargement des recommandations…" />
   } @else if (!erreur() && offres().length === 0) {
-    <app-etat-vide titre="Aucune offre recommandée">
+    <app-etat-vide scene="offres" titre="Aucune offre recommandée">
       Complétez vos compétences dans votre CV ou baissez le score minimum pour voir plus d'offres.
     </app-etat-vide>
   } @else if (offres().length > 0) {

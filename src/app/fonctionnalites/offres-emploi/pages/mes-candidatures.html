@@ -16,7 +16,7 @@
     @if (candidatures.chargement() && candidatures.elements().length === 0) {
       <app-spinner libelle="Chargement des candidatures…" />
     } @else if (!candidatures.erreur() && candidatures.elements().length === 0) {
-      <app-etat-vide titre="Aucune candidature">Les offres auxquelles vous postulez apparaîtront ici.</app-etat-vide>
+      <app-etat-vide scene="envoi" titre="Aucune candidature">Les offres auxquelles vous postulez apparaîtront ici.</app-etat-vide>
     } @else if (candidatures.elements().length > 0) {
       <p class="total" aria-live="polite">{{ candidatures.total() }} candidature(s)</p>
       <app-carte>
@@ -50,7 +50,7 @@
     @if (chargementPropositions() && propositions().length === 0) {
       <app-spinner libelle="Chargement des propositions…" />
     } @else if (!erreurPropositions() && propositions().length === 0) {
-      <app-etat-vide titre="Aucune proposition">Les offres que des recruteurs vous proposent apparaîtront ici.</app-etat-vide>
+      <app-etat-vide scene="offres" titre="Aucune proposition">Les offres que des recruteurs vous proposent apparaîtront ici.</app-etat-vide>
     } @else if (propositions().length > 0) {
       <ul class="propositions">
         @for (p of propositionsTriees(); track p.id) {

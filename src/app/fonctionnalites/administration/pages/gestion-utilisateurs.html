@@ -24,7 +24,7 @@
   @if (chargement() && utilisateurs().length === 0) {
     <app-spinner libelle="Chargement des utilisateurs…" />
   } @else if (!erreur() && utilisateurs().length === 0) {
-    <app-etat-vide titre="Aucun utilisateur">Aucun résultat pour ces filtres.</app-etat-vide>
+    <app-etat-vide scene="recherche" titre="Aucun utilisateur">Aucun résultat pour ces filtres.</app-etat-vide>
   } @else if (utilisateurs().length > 0) {
     <app-carte>
       <app-tableau [colonnes]="colonnes" [lignes]="utilisateurs()" legende="Liste des utilisateurs">

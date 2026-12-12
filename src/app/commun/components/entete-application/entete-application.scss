@@ -4,41 +4,47 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  height: 68px;
+  height: 64px;
   padding: 0 var(--marge-page);
-  border-bottom: 1px solid var(--bd);
-  background: #ffffffe6;
-  backdrop-filter: blur(8px);
+  border-bottom: 1px solid color-mix(in srgb, var(--bd) 70%, transparent);
+  background: color-mix(in srgb, var(--sf) 82%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
 }
 
-.burger { display: none; flex: none; width: 40px; height: 40px; place-items: center; border: 1px solid var(--bord-champ); border-radius: var(--rayon); background: var(--sf); color: var(--encre-douce); cursor: pointer; }
-.burger:hover { background: var(--fond-champ); }
+.burger { display: none; flex: none; width: 40px; height: 40px; place-items: center; border: 1px solid var(--bord-champ); border-radius: var(--rayon); background: var(--sf); color: var(--encre-douce); cursor: pointer; transition: background-color var(--duree); }
+.burger:hover { background: var(--fond-champ); color: var(--g8); }
+.marque-mobile { display: none; }
 
 .droite { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-// Bouton de la cloche (contenu projeté) : carré bordé de la maquette.
+// Bouton de la cloche (contenu projeté) : rond, discret, souligné au survol.
 :host ::ng-deep .droite app-cloche-notifications .cloche .btn {
   width: 40px;
   min-height: 40px;
   height: 40px;
   padding: 0;
   justify-content: center;
-  border: 1px solid var(--bord-champ);
-  border-radius: var(--rayon);
-  background: var(--sf);
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--fond-champ);
   color: var(--encre-douce);
+  box-shadow: none;
+  transform: none;
+  &:hover { background: var(--g1); color: var(--g8); }
 }
 .separateur { width: 1px; height: 28px; margin: 0 4px; background: var(--bord-champ); }
 .profil { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
-a.profil { padding: 4px 8px 4px 4px; border-radius: var(--rayon); }
+a.profil { padding: 4px 10px 4px 4px; border-radius: var(--rayon-pilule); transition: background-color var(--duree); }
 a.profil:hover { background: var(--fond-champ); }
 a.profil:focus-visible { outline: 2px solid var(--g8); outline-offset: 2px; }
-app-avatar { width: 38px; background: var(--g7); color: #fff; font-size: 13px; font-weight: 800; }
+app-avatar { width: 38px; background: linear-gradient(135deg, var(--g7), var(--g6)); color: #fff; font-size: 13px; font-weight: 800; box-shadow: 0 0 0 2px var(--sf), 0 0 0 3.5px color-mix(in srgb, var(--ac) 80%, transparent); }
 .identite { display: flex; flex-direction: column; line-height: 1.2; }
-.identite b { font-size: var(--t-s); font-weight: 700; white-space: nowrap; }
+.identite b { color: var(--g9); font-size: var(--t-s); font-weight: 700; white-space: nowrap; }
 .identite small { color: var(--encre-titre-tableau); font-size: 11px; }
 
 @media (max-width: 800px) {
   .burger { display: grid; }
-  .entete { gap: 10px; height: 60px; padding: 0 14px; }
+  .marque-mobile { display: flex; align-items: center; gap: 8px; color: var(--g9); font-weight: 800; text-decoration: none; letter-spacing: -0.01em; }
+  .marque-mobile img { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--bd); }
+  .entete { gap: 10px; height: 58px; padding: 0 14px; }
   .identite, .separateur { display: none; }
 }

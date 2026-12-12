@@ -1,5 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
-import { duree, extension, taille } from './format';
+import { duree, extension, ICONES_PIECE, taille } from './format';
 import { PieceEnPreparation } from './pieces-jointes.service';
 
 /**
@@ -13,7 +13,11 @@ import { PieceEnPreparation } from './pieces-jointes.service';
       @if (piece().apercu) {
         <img class="miniature" [src]="piece().apercu" alt="" />
       } @else {
-        <span class="icone" aria-hidden="true">{{ piece().kind === 'AUDIO' ? '🎤' : format() }}</span>
+        <span class="icone" aria-hidden="true">
+          @if (piece().kind === 'AUDIO') {
+            <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="iconeMicro" /></svg>
+          } @else { {{ format() }} }
+        </span>
       }
       <span class="infos">
         <strong>{{ titre() }}</strong>
@@ -54,6 +58,7 @@ import { PieceEnPreparation } from './pieces-jointes.service';
   `,
 })
 export class PieceAEnvoyer {
+  protected readonly iconeMicro = ICONES_PIECE.AUDIO;
   readonly piece = input.required<PieceEnPreparation>();
   /** Progression de l'envoi (0 à 100), null avant l'envoi. */
   readonly progression = input<number | null>(null);

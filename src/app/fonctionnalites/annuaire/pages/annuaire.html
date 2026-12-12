@@ -30,7 +30,7 @@
     @if (chargement() && cartes().length === 0) {
       <app-spinner libelle="Recherche en cours…" />
     } @else if (!erreur() && cartes().length === 0) {
-      <app-etat-vide titre="Aucun résultat pour ces critères." />
+      <app-etat-vide scene="recherche" titre="Aucun résultat pour ces critères" />
     } @else {
       <p class="total" aria-live="polite">{{ total() }} résultat(s)</p>
       <div class="grille-cartes">

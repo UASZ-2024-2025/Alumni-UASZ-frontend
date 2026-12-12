@@ -27,10 +27,10 @@ describe('format des pièces jointes', () => {
 
   it('texte du dernier message dans les listes, comme WhatsApp', () => {
     expect(texteDernierMessage('STICKER')).toBe('Sticker');
-    expect(texteDernierMessage('ATTACHMENT', 'IMAGE')).toBe('📷 Photo');
-    expect(texteDernierMessage('ATTACHMENT', 'IMAGE', 'Ma soutenance')).toBe('📷 Ma soutenance');
-    expect(texteDernierMessage('ATTACHMENT', 'FILE')).toBe('📄 Document');
-    expect(texteDernierMessage('ATTACHMENT', 'AUDIO', 'ignoré')).toBe('🎤 Message vocal');
+    expect(texteDernierMessage('ATTACHMENT', 'IMAGE')).toBe('Photo');
+    expect(texteDernierMessage('ATTACHMENT', 'IMAGE', 'Ma soutenance')).toBe('Ma soutenance');
+    expect(texteDernierMessage('ATTACHMENT', 'FILE')).toBe('Document');
+    expect(texteDernierMessage('ATTACHMENT', 'AUDIO', 'ignoré')).toBe('Message vocal');
     expect(texteDernierMessage('TEXT', undefined, 'Bonjour')).toBe('Bonjour');
   });
 });
