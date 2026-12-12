@@ -13,6 +13,7 @@ import { WorkExperience } from '../../../api/generes/alumni/model/workExperience
 import { Alerte } from '../../../commun/components/alerte/alerte';
 import { Avatar } from '../../../commun/components/avatar/avatar';
 import { Bouton } from '../../../commun/components/bouton/bouton';
+import { Icone } from '../../../commun/components/icone/icone';
 import { ChampFichier } from '../../../commun/components/champ-fichier/champ-fichier';
 import { Modale } from '../../../commun/components/modale/modale';
 import { Spinner } from '../../../commun/components/spinner/spinner';
@@ -25,7 +26,7 @@ import { enregistrerFichier } from '../../profil-etudiant/services/cv-pdf.servic
 import { FormulaireProfil, Valeurs } from '../composants/formulaire-profil';
 import { VoirCv } from '../composants/voir-cv';
 import {
-  CHAMPS_APROPOS, CHAMPS_ENTETE, CHAMPS_EXPERIENCE, CHAMPS_VISIBILITE, ChampProfil, CONTRATS, SectionProfil, SECTIONS, trierExperiences,
+  CHAMPS_APROPOS, CHAMPS_ENTETE, CHAMPS_EXPERIENCE, CHAMPS_VISIBILITE, ChampProfil, CONTRATS, SectionProfil, SECTIONS, TRACES_LIEN, domaine, libelleDepot, libelleLien, trierExperiences,
 } from '../modeles/sections';
 
 /** Formulaire ouvert dans la fenêtre modale. */
@@ -45,7 +46,7 @@ type Image = 'photo' | 'banniere';
  */
 @Component({
   selector: 'app-profil-alumni',
-  imports: [NgTemplateOutlet, FormsModule, RouterLink, Alerte, Avatar, Bouton, ChampFichier, Modale, Spinner, GestionCv, FormulaireProfil, VoirCv],
+  imports: [NgTemplateOutlet, FormsModule, RouterLink, Alerte, Avatar, Bouton, Icone, ChampFichier, Modale, Spinner, GestionCv, FormulaireProfil, VoirCv],
   templateUrl: './profil-alumni.html',
   styleUrl: './profil-alumni.scss',
 })
@@ -69,6 +70,10 @@ export class ProfilAlumni implements OnInit {
   protected readonly erreurSaisie = signal<string | null>(null);
 
   protected readonly contrats = CONTRATS;
+  protected readonly traces = TRACES_LIEN;
+  protected readonly domaine = domaine;
+  protected readonly libelleLien = libelleLien;
+  protected readonly libelleDepot = libelleDepot;
   protected readonly nom = computed(() => (this.profil() ? nomComplet(this.profil()!) : ''));
   protected readonly estProprietaire = computed(() => this.auth.utilisateur()?.id === this.profil()?.userId);
   /** Le propriétaire qui consulte sa fiche publique la voit comme les autres. */

@@ -127,3 +127,32 @@ export function datesCoherentes(g: AbstractControl): ValidationErrors | null {
   const encours = g.get('isCurrent')?.value as boolean;
   return !encours && d && f && f < d ? { datesIncoherentes: true } : null;
 }
+
+/** Nom du site d'un lien, sans « www. » ; vide si l'adresse est illisible. */
+export function domaine(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}
+
+const LIBELLES_LIEN: Partial<Record<ProfileSection, string>> = {
+  CERTIFICATION: 'Vérifier la certification', PROJECT: 'Voir le projet', PUBLICATION: 'Lire la publication',
+};
+
+export function libelleLien(section: ProfileSection): string {
+  return LIBELLES_LIEN[section] ?? 'Consulter';
+}
+
+export function libelleDepot(url: string): string {
+  const site = domaine(url);
+  return site === 'github.com' ? 'GitHub' : site === 'gitlab.com' ? 'GitLab' : 'Code source';
+}
+
+/** Tracés des icônes de liens (voir app-icone). */
+export const TRACES_LIEN = {
+  externe: 'M9.5 2.5h4v4M13.5 2.5 7.5 8.5M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3',
+  code: 'M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5',
+  email: 'M2 3.5h12v9H2zM2.5 4l5.5 4.5L13.5 4',
+};

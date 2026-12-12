@@ -63,6 +63,16 @@ describe('ProfilAlumni (ALUM-323)', () => {
     expect(el.textContent).toContain('Voir le CV');
   });
 
+  it('présente chaque lien avec un libellé clair et le nom du site', () => {
+    api['getAlumniById'].mockReturnValue(of({ ...profil, linkedinUrl: 'https://linkedin.com/in/awa', entries: [
+      { id: 'e2', section: 'PROJECT', title: 'Alumni', url: 'https://www.example.org/demo', repositoryUrl: 'https://github.com/awa/x' },
+    ] }));
+    creer('p1', 'autre');
+
+    const liens = [...el.querySelectorAll('a.lien')].map((a) => a.textContent!.replace(/\s+/g, ' ').trim());
+    expect(liens).toEqual(['awa@uasz.sn', 'Profil LinkedIn', 'Voir le projet example.org', 'GitHub']);
+  });
+
   it('le propriétaire a toutes les rubriques et ses actions', () => {
     creer();
 

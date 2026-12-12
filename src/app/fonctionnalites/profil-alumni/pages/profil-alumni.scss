@@ -29,3 +29,8 @@ ul.puces { display: flex; flex-wrap: wrap; gap: .5rem; }
 ul.puces li { display: block; padding: .3rem .8rem; border: 1px solid var(--bd); border-radius: var(--rayon-pilule); }
 ul.puces li > .sous-titre { display: none; }
 ul.puces li.principale { border-color: var(--g7); background: var(--g0); }
+p.liens { margin: .2rem 0 0; }
+.lien { display: inline-flex; align-items: center; gap: .45rem; max-width: 100%; min-height: 34px; padding: .3rem .85rem; border: 1px solid var(--bd); border-radius: var(--rayon-pilule); background: var(--sf); color: var(--g8); font-size: var(--t-s); font-weight: 700; text-decoration: none; overflow-wrap: anywhere; transition: border-color var(--duree), background-color var(--duree); }
+.lien:hover { border-color: var(--g7); background: var(--g0); }
+.lien:focus-visible { outline: 2px solid var(--g7); outline-offset: 2px; }
+.site { color: var(--mu); font-weight: 500; }

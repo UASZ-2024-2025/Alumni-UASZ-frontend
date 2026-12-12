@@ -37,9 +37,15 @@
           @if (p.location) { <span>{{ p.location }}</span> }
         </p>
         @if (montrerContact() && (p.email || p.linkedinUrl)) {
-          <p class="discret">
-            @if (p.email) { <a [href]="'mailto:' + p.email">{{ p.email }}</a> }
-            @if (p.linkedinUrl) { <a [href]="p.linkedinUrl" target="_blank" rel="noopener noreferrer">LinkedIn</a> }
+          <p class="liens">
+            @if (p.email) {
+              <a class="lien" [href]="'mailto:' + p.email"><app-icone [trace]="traces.email" />{{ p.email }}</a>
+            }
+            @if (p.linkedinUrl) {
+              <a class="lien" [href]="p.linkedinUrl" target="_blank" rel="noopener noreferrer" [title]="p.linkedinUrl">
+                <app-icone [trace]="traces.externe" />Profil LinkedIn
+              </a>
+            }
           </p>
         }
         <div class="actions">
@@ -107,8 +113,17 @@
               @if (e.tags?.length) { <span class="discret">{{ e.tags!.join(' · ') }}</span> }
               @if (e.url || e.repositoryUrl) {
                 <span class="liens">
-                  @if (e.url) { <a [href]="e.url" target="_blank" rel="noopener noreferrer">Voir le lien</a> }
-                  @if (e.repositoryUrl) { <a [href]="e.repositoryUrl" target="_blank" rel="noopener noreferrer">Code source</a> }
+                  @if (e.url) {
+                    <a class="lien" [href]="e.url" target="_blank" rel="noopener noreferrer" [title]="e.url">
+                      <app-icone [trace]="traces.externe" />{{ libelleLien(r.cle) }}
+                      @if (domaine(e.url); as site) { <span class="site">{{ site }}</span> }
+                    </a>
+                  }
+                  @if (e.repositoryUrl) {
+                    <a class="lien" [href]="e.repositoryUrl" target="_blank" rel="noopener noreferrer" [title]="e.repositoryUrl">
+                      <app-icone [trace]="traces.code" />{{ libelleDepot(e.repositoryUrl) }}
+                    </a>
+                  }
                 </span>
               }
               @for (f of e.files ?? []; track f.id) {
