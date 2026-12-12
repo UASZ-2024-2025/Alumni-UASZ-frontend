@@ -6,6 +6,7 @@ import { Proposal } from '../../../api/generes/offres-emploi/model/proposal';
 import { ProposalStatus } from '../../../api/generes/offres-emploi/model/proposalStatus';
 import { Alerte } from '../../../commun/components/alerte/alerte';
 import { Bouton } from '../../../commun/components/bouton/bouton';
+import { Avatar } from '../../../commun/components/avatar/avatar';
 import { Badge } from '../../../commun/components/badge/badge';
 import { Carte } from '../../../commun/components/carte/carte';
 import { Champ } from '../../../commun/components/champ/champ';
@@ -20,7 +21,7 @@ import { EntetePage } from '../../../commun/components/entete-page/entete-page';
 /** ALUM-175 : le recruteur (Alumni ou Entreprise) suit les propositions envoyées et la réponse des étudiants. */
 @Component({
   selector: 'app-propositions-envoyees',
-  imports: [DatePipe, FormsModule, Alerte, Badge, Bouton, Carte, Champ, EtatVide, Spinner, Tableau, EntetePage],
+  imports: [Avatar, DatePipe, FormsModule, Alerte, Badge, Bouton, Carte, Champ, EtatVide, Spinner, Tableau, EntetePage],
   templateUrl: './propositions-envoyees.html',
   styleUrl: '../offres-emploi.scss',
 })

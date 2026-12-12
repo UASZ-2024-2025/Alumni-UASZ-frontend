@@ -4,13 +4,14 @@ import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { MatchingsService } from '../../../api/generes/analyses-correspondances/api/matchings.service';
 import { OfferMatchResult } from '../../../api/generes/analyses-correspondances/model/offerMatchResult';
-import { Alerte } from '../../../commun/components/alerte/alerte';
+import { Avatar } from '../../../commun/components/avatar/avatar';
 import { Badge } from '../../../commun/components/badge/badge';
-import { Carte } from '../../../commun/components/carte/carte';
+import { Bouton } from '../../../commun/components/bouton/bouton';
 import { EntetePage } from '../../../commun/components/entete-page/entete-page';
 import { EtatVide } from '../../../commun/components/etat-vide/etat-vide';
 import { PucesCompetences } from '../../../commun/components/puces-competences/puces-competences';
 import { Spinner } from '../../../commun/components/spinner/spinner';
+import { ErreurApi } from '../../../commun/modeles/erreur-api.model';
 import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
 import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
 import { estNouvelle, libelleCloture, libellePublication, ligneContexte, raisons } from './raisons-offre';
@@ -27,7 +28,7 @@ const ERREURS: Record<number, string> = {
  */
 @Component({
   selector: 'app-offres-recommandees',
-  imports: [FormsModule, RouterLink, Alerte, Badge, Carte, EntetePage, EtatVide, PucesCompetences, Spinner],
+  imports: [FormsModule, RouterLink, Avatar, Badge, Bouton, EntetePage, EtatVide, PucesCompetences, Spinner],
   templateUrl: './offres-recommandees.html',
   styleUrl: '../offres-emploi.scss',
 })
@@ -39,6 +40,8 @@ export class OffresRecommandees implements OnInit {
   protected readonly offres = signal<OfferMatchResult[]>([]);
   protected readonly chargement = signal(true);
   protected readonly erreur = signal<string | null>(null);
+  /** L'erreur vient d'un profil étudiant absent : la page mène au profil plutôt que de proposer de réessayer. */
+  protected readonly profilManquant = signal(false);
   protected aujourdhui = new Date();
 
   protected readonly raisons = raisons;
@@ -61,12 +64,14 @@ export class OffresRecommandees implements OnInit {
     if (!this.etudiantId) {
       this.offres.set([]);
       this.chargement.set(false);
+      this.profilManquant.set(true);
       this.erreur.set(ERREURS[404]);
       return;
     }
 
     this.chargement.set(true);
     this.erreur.set(null);
+    this.profilManquant.set(false);
     this.aujourdhui = new Date();
     this.requete = this.api.getMatchingOffersForStudent(this.etudiantId).subscribe({
       next: (liste) => {
@@ -76,6 +81,7 @@ export class OffresRecommandees implements OnInit {
       error: (e) => {
         this.offres.set([]);
         this.chargement.set(false);
+        this.profilManquant.set(e instanceof ErreurApi && e.statut === 404);
         this.erreur.set(messageErreur(e, ERREURS));
       },
     });

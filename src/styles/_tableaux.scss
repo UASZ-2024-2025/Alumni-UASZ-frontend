@@ -51,3 +51,13 @@
   &:hover:not(:disabled) { background: var(--fond-champ); color: var(--g8); }
   &.btn--danger { color: var(--dg); &:hover:not(:disabled) { background: var(--erreur-fond); color: var(--dg); filter: none; } }
 }
+
+// Première colonne d'une liste : une vignette (icône ou initiales) devant le nom, pour repérer les lignes d'un coup d'œil.
+.cellule-titre { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.vignette {
+  display: grid; place-items: center; flex: none;
+  width: 34px; height: 34px; border-radius: 10px;
+  background: var(--g1); color: var(--g8);
+  svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+}
+.vignette-personne { flex: none; width: 34px; height: 34px; font-size: 0.75rem; }

@@ -6,6 +6,7 @@ import { Alerte } from '../../../commun/components/alerte/alerte';
 import { Badge } from '../../../commun/components/badge/badge';
 import { Bouton } from '../../../commun/components/bouton/bouton';
 import { Carte } from '../../../commun/components/carte/carte';
+import { EtatVide } from '../../../commun/components/etat-vide/etat-vide';
 import { EntetePage } from '../../../commun/components/entete-page/entete-page';
 import { Champ } from '../../../commun/components/champ/champ';
 import { Spinner } from '../../../commun/components/spinner/spinner';
@@ -27,14 +28,16 @@ const MESSAGES: Record<number, string> = {
  */
 @Component({
   selector: 'app-ma-fiche-entreprise',
-  imports: [ReactiveFormsModule, Alerte, Badge, Bouton, Carte, Champ, EntetePage, Spinner],
+  imports: [ReactiveFormsModule, Alerte, Badge, Bouton, Carte, Champ, EntetePage, EtatVide, Spinner],
   template: `
     <app-entete-page titre="Ma fiche entreprise" description="Présentez votre entreprise : la fiche apparaît dans l'annuaire et accompagne vos offres." />
     @if (chargement()) {
       <app-spinner libelle="Chargement de votre fiche entreprise…" />
     } @else if (erreurChargement()) {
-      <app-alerte>{{ erreurChargement() }}</app-alerte>
-      <app-bouton variante="secondaire" (clic)="charger()">Réessayer</app-bouton>
+      <app-etat-vide scene="erreur" titre="Votre fiche n'a pas pu être chargée">
+        {{ erreurChargement() }}
+        <app-bouton action variante="secondaire" (clic)="charger()">Réessayer</app-bouton>
+      </app-etat-vide>
     } @else {
       @if (fiche(); as f) {
         <app-carte [titre]="f.name ?? 'Ma fiche entreprise'">

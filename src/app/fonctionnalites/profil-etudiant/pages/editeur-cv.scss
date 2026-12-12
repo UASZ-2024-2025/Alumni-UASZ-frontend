@@ -129,11 +129,14 @@
   .boutons { display: grid; gap: 8px; }
 }
 .etat {
-  display: inline-flex; align-items: center; gap: 8px;
-  color: var(--mu); font-size: var(--t-s);
-  &::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--statut-actif); }
-  &.a-enregistrer::before { background: var(--statut-attente); }
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border-radius: var(--rayon-pilule);
+  background: var(--g0); color: var(--g8); font-size: var(--t-s); font-weight: 600;
+  svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  &[data-ton='ok'] { background: color-mix(in srgb, var(--statut-actif) 14%, transparent); }
+  &[data-ton='attention'] { background: color-mix(in srgb, var(--statut-attente) 20%, transparent); color: var(--tx); }
 }
+.tourne { animation: tourne 1s linear infinite; }
+@keyframes tourne { to { transform: rotate(360deg); } }
 .icone-btn { width: 16px; height: 16px; flex: none; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 // Version absente (ALUM-272) : explication et création assistée.

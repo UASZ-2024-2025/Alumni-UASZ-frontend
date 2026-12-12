@@ -178,14 +178,33 @@ export class EditeurCv implements OnInit {
   protected readonly erreur = signal<string | null>(null);
   protected readonly succes = signal<string | null>(null);
   protected readonly preRempli = signal(false);
-  /** Modèle enregistré avec la version affichée (celui qu'on retrouvera à la prochaine visite). */
-  private readonly modeleEnregistre = computed(() => this.versions()[this.langue()]?.template ?? modeleCv(null, this.langue()).code);
-  protected readonly modeleAEnregistrer = computed(() => this.donnees().modele !== this.modeleEnregistre());
 
-  /** Où en est la version affichée : jamais enregistrée, modifiée, ou à jour. Lu à chaque rendu (formulaire.dirty). */
+  // ----- Enregistrement automatique : chaque saisie part au serveur peu après, sans bouton à presser -----
+  /** Délai après la dernière frappe (modifiable par les tests). */
+  protected delaiAuto = 1500;
+  private minuterie: ReturnType<typeof setTimeout> | undefined;
+  /** Vrai pendant qu'on remplit le formulaire par programme (chargement, changement de langue) : rien à enregistrer. */
+  private applicationEnCours = false;
+  /** Compte les saisies : une saisie faite pendant l'envoi relance un enregistrement. */
+  private modifications = 0;
+  private relancer = false;
+  /** Raison pour laquelle la saisie ne peut pas encore partir (titre manquant, dates incohérentes). */
+  protected readonly attente = signal<string | null>(null);
+
+  /** Où en est la version affichée. Lu à chaque rendu (formulaire.dirty). */
   protected etat(): string {
-    if (this.formulaire.dirty) return 'Modifications non enregistrées';
-    return this.nouveau() ? 'Pas encore enregistré' : `CV ${NOM_CV[this.langue()]} à jour`;
+    if (this.enregistrement()) return 'Enregistrement…';
+    if (this.attente()) return this.attente()!;
+    if (this.erreur() && this.formulaire.dirty) return 'Non enregistré';
+    if (this.formulaire.dirty) return 'Modifications en cours…';
+    return this.nouveau() ? 'Pas encore enregistré' : 'Toutes les modifications sont enregistrées';
+  }
+
+  /** Ton de la pastille d'état : à jour, en cours, ou à corriger. */
+  protected tonEtat(): 'ok' | 'en-cours' | 'attention' {
+    if (this.attente() || (this.erreur() && this.formulaire.dirty)) return 'attention';
+    if (this.enregistrement() || this.formulaire.dirty || this.nouveau()) return 'en-cours';
+    return 'ok';
   }
 
   get experiences(): FormArray<FormGroup> { return this.formulaire.controls.experiences; }
@@ -229,6 +248,16 @@ export class EditeurCv implements OnInit {
   }
 
   constructor() {
+    this.formulaire.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      if (this.applicationEnCours) return;
+      this.modifications++;
+      this.planifier();
+    });
+    // En quittant la page, la dernière saisie part quand même.
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.minuterie);
+      if (this.formulaire.dirty) void this.sauvegarder(true);
+    });
     // Pas de second choix tant que le premier n'est pas enregistré, sinon le retour arrière se trompe de photo.
     effect(() => {
       if (this.photoEnCours()) this.champPhoto.disable({ emitEvent: false });
@@ -245,8 +274,14 @@ export class EditeurCv implements OnInit {
   protected changerLangue(cle: string): void {
     const vers = langueCv(cle);
     if (vers === this.langue()) return;
-    if (this.formulaire.dirty) this.brouillons[this.langue()] = this.donnees();
+    if (this.formulaire.dirty) {
+      this.brouillons[this.langue()] = this.donnees();
+      // la saisie de la langue quittée part tout de suite, avec ses propres données
+      clearTimeout(this.minuterie);
+      void this.sauvegarder(true);
+    }
     this.langue.set(vers);
+    this.attente.set(null);
     this.erreur.set(null);
     this.succes.set(null);
     this.afficherVersion();
@@ -271,6 +306,7 @@ export class EditeurCv implements OnInit {
     this.appliquer(autreVersion({ ...source, photo: this.photo() }, this.langue()));
     this.formulaire.markAsDirty();
     this.preRempli.set(true);
+    this.planifier();
   }
 
   /** Photo déjà enregistrée : en cas d'échec, le CV garde simplement les initiales. */
@@ -353,6 +389,15 @@ export class EditeurCv implements OnInit {
   }
 
   private appliquer(d: DonneesCv): void {
+    this.applicationEnCours = true;
+    try {
+      this.remplir(d);
+    } finally {
+      this.applicationEnCours = false;
+    }
+  }
+
+  private remplir(d: DonneesCv): void {
     this.formulaire.patchValue({
       titre: d.titre,
       modele: modeleCv(d.modele, this.langue()).code,
@@ -414,46 +459,73 @@ export class EditeurCv implements OnInit {
     return !!startDate && !!endDate && endDate < startDate;
   }
 
-  private versionValide(): boolean {
+  /**
+   * La saisie peut-elle partir ? En automatique, un titre manquant ou des dates incohérentes mettent l'enregistrement
+   * en attente avec une indication discrète ; à la demande (téléchargement, nouvel essai), c'est une erreur.
+   */
+  private versionValide(auto: boolean): boolean {
+    let raison: string | null = null;
     if (this.formulaire.invalid) {
-      this.formulaire.markAllAsTouched();
-      this.erreur.set('Renseignez au minimum le titre du CV.');
-      return false;
+      this.formulaire.controls.titre.markAsTouched();
+      raison = auto ? 'Ajoutez un titre pour enregistrer' : 'Renseignez au minimum le titre du CV.';
+    } else if ([...this.experiences.controls, ...this.formations.controls].some((g) => this.datesInvalides(g))) {
+      raison = auto ? 'Corrigez les dates pour enregistrer' : 'Dans une expérience ou une formation, la date de fin précède la date de début.';
     }
-    const mauvaise = [...this.experiences.controls, ...this.formations.controls].some((g) => this.datesInvalides(g));
-    if (mauvaise) {
-      this.erreur.set('Dans une expérience ou une formation, la date de fin précède la date de début.');
-      return false;
-    }
-    return true;
+    if (raison && auto) this.attente.set(raison);
+    else if (raison) this.erreur.set(raison);
+    return !raison;
   }
 
+  /** Programme l'enregistrement automatique après la dernière saisie. */
+  private planifier(): void {
+    clearTimeout(this.minuterie);
+    this.attente.set(null);
+    this.minuterie = setTimeout(() => {
+      if (!this.formulaire.dirty) return;
+      if (this.enregistrement()) this.relancer = true;
+      else void this.sauvegarder(true);
+    }, this.delaiAuto);
+  }
+
+  /** Nouvel essai après un échec d'enregistrement. */
   protected enregistrer(): void {
-    void this.sauvegarder();
+    clearTimeout(this.minuterie);
+    void this.sauvegarder(false);
   }
 
-  /** Enregistre la version affichée ; vrai si elle l'est. */
-  private async sauvegarder(): Promise<boolean> {
+  /** Enregistre la version affichée ; vrai si elle l'est. Les données sont lues avant l'envoi. */
+  private async sauvegarder(auto: boolean): Promise<boolean> {
     const id = this.id;
     this.erreur.set(null);
     this.succes.set(null);
-    if (!id || !this.versionValide()) return false;
+    this.attente.set(null);
+    if (!id || !this.versionValide(auto)) return false;
 
     const langue = this.langue();
+    const requete = versRequeteCv(this.donnees());
+    const saisies = this.modifications;
     this.enregistrement.set(true);
     try {
-      const cv = await firstValueFrom(this.api.updateStudentCv(id, versRequeteCv(this.donnees())));
+      const cv = await firstValueFrom(this.api.updateStudentCv(id, requete));
       this.versions.update((v) => ({ ...v, [langue]: cv }));
-      delete this.brouillons[langue];
-      this.formulaire.markAsPristine();
-      this.preRempli.set(false);
-      this.succes.set(`CV ${NOM_CV[langue]} enregistré.`);
+      if (this.langue() !== langue) {
+        // on a changé de langue pendant l'envoi : le brouillon gardé est celui qui vient de partir
+        delete this.brouillons[langue];
+      } else if (saisies === this.modifications) {
+        delete this.brouillons[langue];
+        this.formulaire.markAsPristine();
+        this.preRempli.set(false);
+      }
       return true;
     } catch (e) {
       this.erreur.set(messageErreur(e, { 400: 'Certaines informations du CV sont invalides.', 403: 'Vous ne pouvez modifier que votre propre CV.' }));
       return false;
     } finally {
       this.enregistrement.set(false);
+      if (this.relancer || (this.formulaire.dirty && saisies !== this.modifications && this.langue() === langue)) {
+        this.relancer = false;
+        this.planifier();
+      }
     }
   }
 
@@ -461,7 +533,8 @@ export class EditeurCv implements OnInit {
   protected async telecharger(): Promise<void> {
     const id = this.id;
     if (!id) return;
-    if ((this.formulaire.dirty || this.nouveau()) && !(await this.sauvegarder())) return;
+    clearTimeout(this.minuterie);
+    if ((this.formulaire.dirty || this.nouveau()) && !(await this.sauvegarder(false))) return;
     this.telechargement.set(true);
     try {
       await this.pdf.telecharger(id, this.langue(), nomFichierPdf(this.donnees()));

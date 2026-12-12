@@ -32,12 +32,32 @@ blockquote { margin: 0; padding: .6rem .9rem; border-left: 3px solid var(--g7); 
 // Candidats suggérés (ALUM-274) : accès au profil et au CV.
 .actions-candidat { margin: 8px 0; }
 
-// Offres recommandées à la LinkedIn (ALUM-279) : raisons cochées, dates discrètes, compétences dépliables.
-app-carte:has(.recommandation) { transition: box-shadow var(--duree) var(--courbe); }
-app-carte:has(.recommandation):hover { box-shadow: var(--ombre-survol); }
-.raisons { display: grid; gap: 4px; margin: .25rem 0 0; padding: 0; list-style: none; font-size: var(--t-m); color: var(--tx); }
-.raisons li { display: flex; gap: 8px; align-items: baseline; }
-.raisons li::before { content: '✔'; color: var(--ac-encre); font-weight: 700; }
+// Offres recommandées à la LinkedIn (ALUM-279) : logo, raisons cochées, dates discrètes, compétences dépliables.
+.grille-offres { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); align-items: start; }
+.offre-reco {
+  display: flex; flex-direction: column; gap: 14px;
+  height: 100%; padding: 20px; box-sizing: border-box;
+  border: 1px solid var(--bd); border-radius: var(--rayon-l);
+  background: var(--sf); box-shadow: var(--ombre-carte);
+  transition: box-shadow var(--duree) var(--courbe), transform var(--duree) var(--courbe), border-color var(--duree);
+  animation: apparition .45s var(--courbe) both;
+  &:hover { border-color: color-mix(in srgb, var(--g7) 35%, var(--bd)); box-shadow: var(--ombre-survol); transform: translateY(-2px); }
+}
+.offre-tete { display: flex; align-items: flex-start; gap: 12px; }
+.offre-tete .logo { flex: none; width: 48px; height: 48px; border-radius: 12px; font-size: 1rem; }
+.offre-titre { flex: 1; min-width: 0; }
+.offre-titre h2 { margin: 0 0 2px; font: 700 1.0625rem/1.3 var(--police); }
+.offre-titre h2 a { color: var(--g9); text-decoration: none; }
+.offre-titre h2 a:hover { color: var(--g6); text-decoration: underline; }
+.pourquoi { padding: 12px 14px; border-radius: var(--rayon-m); background: var(--ac-pale); }
+.pourquoi-titre { display: block; margin-bottom: 6px; color: var(--ac-encre); font-size: var(--t-xs); font-weight: 800; }
+.raisons { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: var(--t-m); color: var(--tx); }
+.raisons li { display: flex; gap: 8px; align-items: flex-start; }
+.raisons li::before {
+  content: ''; flex: none; width: 16px; height: 16px; margin-top: 2px; border-radius: 50%;
+  background: var(--ac-encre) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.6 2.6L12 5.5'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+.offre-pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--ligne); }
 .dates { margin: 0; color: var(--mu); font-size: var(--t-s); }
-.detail-competences summary { cursor: pointer; width: fit-content; color: var(--ac-encre); font-size: var(--t-s); font-weight: 600; }
+.detail-competences summary { cursor: pointer; width: fit-content; color: var(--g6); font-size: var(--t-s); font-weight: 700; }
 .detail-competences[open] summary { margin-bottom: .5rem; }

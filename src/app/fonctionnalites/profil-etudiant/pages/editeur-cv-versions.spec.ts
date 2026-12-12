@@ -30,6 +30,7 @@ describe('EditeurCv : versions française et anglaise (ALUM-272)', () => {
       useValue: { role: () => role, utilisateur: () => ({ id: 'u-1', firstName: 'Awa', lastName: 'Diop' }) },
     });
     fixture = TestBed.createComponent(EditeurCv);
+    (fixture.componentInstance as unknown as { delaiAuto: number }).delaiAuto = 0;
     fixture.detectChanges();
     await attendre();
     fixture.detectChanges();
@@ -90,7 +91,7 @@ describe('EditeurCv : versions française et anglaise (ALUM-272)', () => {
     expect(el.querySelector('.parcours')!.textContent).not.toContain('Informations personnelles');
   });
 
-  it('crée la version anglaise à partir de la française, sans rien écraser ni enregistrer', async () => {
+  it('crée la version anglaise à partir de la française, sans écraser la française, puis l’enregistre seule', async () => {
     await ouvrir([FR]);
     onglet('CV anglais');
     bouton('Créer la version anglaise')!.click();
@@ -100,8 +101,9 @@ describe('EditeurCv : versions française et anglaise (ALUM-272)', () => {
     expect(el.textContent).toContain('pré-remplie à partir de la version française');
     expect(api['updateStudentCv']).not.toHaveBeenCalled();
 
-    bouton('Enregistrer le CV anglais')!.click();
     await attendre();
+    await attendre();
+    expect(api['updateStudentCv']).toHaveBeenCalledTimes(1);
     const requete = api['updateStudentCv'].mock.calls[0][1];
     expect(requete).toMatchObject({ language: 'Anglais', template: 'RESUME_CLASSIC', summary: undefined, birthDate: undefined });
     expect(requete.experiences[0]).toMatchObject({ position: 'Intern', companyName: 'Sonatel' });
@@ -109,6 +111,20 @@ describe('EditeurCv : versions française et anglaise (ALUM-272)', () => {
     // la version française n'a pas bougé
     onglet('CV français');
     expect(titre()).toBe('Développeuse Java');
+  });
+
+  it('enregistre la saisie de la langue quittée, avec ses propres données', async () => {
+    await ouvrir([FR, EN]);
+    const champ = el.querySelector<HTMLInputElement>('app-champ[formcontrolname="titre"] input')!;
+    champ.value = 'Développeuse Java senior';
+    champ.dispatchEvent(new Event('input'));
+    onglet('CV anglais');
+    await attendre();
+    await attendre();
+
+    expect(api['updateStudentCv']).toHaveBeenCalledTimes(1);
+    expect(api['updateStudentCv'].mock.calls[0][1]).toMatchObject({ language: 'Français', title: 'Développeuse Java senior' });
+    expect(titre()).toBe('Java developer');
   });
 
   it("ne propose pas la création assistée quand l'autre version n'existe pas", async () => {
