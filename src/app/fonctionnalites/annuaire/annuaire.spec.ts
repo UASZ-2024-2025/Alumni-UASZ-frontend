@@ -1,9 +1,9 @@
 import { FormBuilder } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
-import { datesCoherentes } from '../profil-alumni/pages/profil-alumni';
+import { datesCoherentes } from '../profil-alumni/modeles/sections';
 import { formaterDate } from '../profil-etudiant/modeles/cv.modele';
 import { carteAlumni, carteEntreprise, carteEtudiant, initiales, ongletValide } from './modeles/cartes';
-import { trierExperiences } from './pages/fiche-alumni';
+import { trierExperiences } from '../profil-alumni/modeles/sections';
 
 describe('cartes de l’annuaire', () => {
   it('résume un étudiant disponible', () => {

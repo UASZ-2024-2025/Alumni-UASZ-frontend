@@ -13,6 +13,8 @@ import { Badge } from '../../../commun/components/badge/badge';
 import { Bouton } from '../../../commun/components/bouton/bouton';
 import { PucesCompetences } from '../../../commun/components/puces-competences/puces-competences';
 import { Spinner } from '../../../commun/components/spinner/spinner';
+import { Modale } from '../../../commun/components/modale/modale';
+import { VoirCv } from '../../profil-alumni/composants/voir-cv';
 import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
 import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
 import { ApercuCv } from '../../profil-etudiant/composants/apercu-cv';
@@ -25,7 +27,7 @@ import { nomComplet } from '../modeles/cartes';
 
 @Component({
   selector: 'app-fiche-etudiant',
-  imports: [RouterLink, Alerte, ApercuCv, Onglets, Recommander, ProposerOffre, Avatar, Badge, Bouton, PucesCompetences, Spinner, FormsModule],
+  imports: [RouterLink, Alerte, ApercuCv, Onglets, Recommander, ProposerOffre, Avatar, Badge, Bouton, PucesCompetences, Spinner, FormsModule, Modale, VoirCv],
   templateUrl: './fiche-etudiant.html',
   styleUrls: ['../../profil-etudiant/pages/profil-etudiant.scss', '../annuaire.scss'],
 })
@@ -50,6 +52,8 @@ export class FicheEtudiant implements OnInit {
   protected readonly chargement = signal(true);
   protected readonly erreur = signal<string | null>(null);
   protected readonly erreurCv = signal<string | null>(null);
+  /** Le CV ne s'affiche qu'à la demande (ALUM-323). */
+  protected readonly cvOuvert = signal(false);
   protected readonly telechargement = signal(false);
 
   protected readonly nom = computed(() => (this.profil() ? nomComplet(this.profil()!) : ''));
@@ -84,6 +88,7 @@ export class FicheEtudiant implements OnInit {
           this.chargement.set(true);
           this.erreur.set(null);
           this.cvs.set([]);
+          this.cvOuvert.set(false);
           this.erreurCv.set(null);
         }),
         switchMap((p) => {

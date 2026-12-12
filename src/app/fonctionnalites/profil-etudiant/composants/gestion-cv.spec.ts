@@ -37,7 +37,7 @@ describe('GestionCv (ALUM-273, ALUM-275)', () => {
 
   it("masque puis réaffiche le CV de l'Alumni inséré", () => {
     const { fixture, el } = monter(true);
-    expect(el.textContent).toContain('Je suis inséré : masquer mon CV');
+    expect(el.textContent).toContain('Masquer mon CV');
     expect(caseMasquer(el)!.checked).toBe(false);
 
     caseMasquer(el)!.click();
@@ -48,7 +48,7 @@ describe('GestionCv (ALUM-273, ALUM-275)', () => {
     caseMasquer(el)!.click();
     fixture.detectChanges();
     expect(api['updateStudentCvVisibility']).toHaveBeenLastCalledWith('u-1', { hidden: false });
-    expect(el.textContent).toContain('Votre CV est visible');
+    expect(el.textContent).toContain('Votre CV est publié');
   });
 
   it("revient à l'état précédent si le serveur refuse", () => {
@@ -60,7 +60,7 @@ describe('GestionCv (ALUM-273, ALUM-275)', () => {
     expect(el.textContent).toContain('Vous ne pouvez masquer que votre propre CV.');
   });
 
-  it("n'offre pas l'interrupteur à l'étudiant, mais l'import d'un PDF", () => {
+  it("sans interrupteur, propose tout de même l'import d'un PDF", () => {
     const { fixture, el } = monter(false);
     expect(caseMasquer(el)).toBeNull();
     expect(el.textContent).toContain('Aucun CV importé');

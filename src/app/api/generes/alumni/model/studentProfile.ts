@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { AvailabilityStatus } from './availabilityStatus';
+import { CvFile } from './cvFile';
 
 
 export interface StudentProfile { 
@@ -27,6 +28,7 @@ export interface StudentProfile {
      * Le CV est caché aux autres (« Je suis inséré », ALUM-275).
      */
     cvHidden?: boolean;
+    cvFile?: CvFile;
 }
 export namespace StudentProfile {
 }

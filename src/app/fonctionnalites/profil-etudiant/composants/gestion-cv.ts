@@ -11,30 +11,33 @@ import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
 import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
 import { TAILLE_MAX_CV_MO, verifierCvPdf } from '../../offres-emploi/composants/formulaire-candidature';
 import { CvPdfService } from '../services/cv-pdf.service';
+import { VoirCv } from '../../profil-alumni/composants/voir-cv';
 
 /**
  * Bloc « Mon CV » des profils (ALUM-273, ALUM-275) : accès à l'éditeur (versions française et anglaise),
- * CV importé en PDF (5 Mo au plus) et, pour un Alumni, l'interrupteur « Je suis inséré : masquer mon CV ».
+ * CV importé en PDF (5 Mo au plus) et, l'interrupteur « Masquer mon CV ».
  * Un CV masqué disparaît de l'annuaire, des candidats suggérés et des téléchargements des autres ;
  * son auteur le voit toujours et peut le réafficher.
  */
 @Component({
   selector: 'app-gestion-cv',
-  imports: [ReactiveFormsModule, Alerte, Bouton, CaseACocher, ChampFichier],
+  imports: [ReactiveFormsModule, Alerte, Bouton, CaseACocher, ChampFichier, VoirCv],
   template: `
     <h2>Mon CV</h2>
-    <p class="lecture-seule">Deux versions distinctes, en français et en anglais, téléchargeables séparément.</p>
-    <div class="ligne">
-      <app-bouton variante="secondaire" [lien]="lienEditeur()">Modifier mon CV</app-bouton>
-    </div>
+    @if (lienEditeur()) {
+      <p class="lecture-seule">Deux versions distinctes, en français et en anglais, téléchargeables séparément.</p>
+      <div class="ligne">
+        <app-bouton variante="secondaire" [lien]="lienEditeur()">Modifier mon CV</app-bouton>
+      </div>
+    }
 
     @if (masquable()) {
       <div class="visibilite">
-        <app-case-a-cocher libelle="Je suis inséré : masquer mon CV" [formControl]="champMasque" />
+        <app-case-a-cocher libelle="Masquer mon CV" [formControl]="champMasque" />
         <p class="lecture-seule" role="status">
           {{ masque()
             ? 'Votre CV est masqué : il n’apparaît plus dans l’annuaire ni dans les candidats suggérés. Vous seul le voyez.'
-            : 'Votre CV est visible des entreprises, des enseignants et des Alumni.' }}
+            : 'Votre CV est publié : entreprises, enseignants et Alumni peuvent le consulter.' }}
         </p>
       </div>
     }
@@ -43,6 +46,7 @@ import { CvPdfService } from '../services/cv-pdf.service';
     @if (fichier(); as f) {
       <div class="ligne">
         <span class="nom-fichier">{{ f.fileName }}</span>
+        <app-voir-cv [fichier]="f" />
         <app-bouton variante="discret" [petit]="true" (clic)="telecharger(f)">Télécharger</app-bouton>
       </div>
     } @else {
@@ -68,8 +72,9 @@ export class GestionCv implements OnInit {
   private readonly auth = inject(AuthentificationService);
   private readonly pdf = inject(CvPdfService);
 
-  readonly lienEditeur = input.required<string>();
-  /** Interrupteur « Je suis inséré » (profil Alumni). */
+  /** Éditeur de CV de la plateforme (étudiants seulement) ; absent : CV importé uniquement. */
+  readonly lienEditeur = input<string | null>(null);
+  /** Publier ou masquer son CV. */
   readonly masquable = input(false);
 
   protected readonly tailleMax = TAILLE_MAX_CV_MO;

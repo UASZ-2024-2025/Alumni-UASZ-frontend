@@ -8,6 +8,9 @@
  * Do not edit the class manually.
  */
 import { WorkExperience } from './workExperience';
+import { ProfileEntry } from './profileEntry';
+import { CvFile } from './cvFile';
+import { BannerTheme } from './bannerTheme';
 
 
 export interface AlumniProfile { 
@@ -22,5 +25,29 @@ export interface AlumniProfile {
     currentPosition?: string;
     linkedinUrl?: string;
     experiences?: Array<WorkExperience>;
+    headline?: string;
+    industry?: string;
+    location?: string;
+    about?: string;
+    bannerTheme?: BannerTheme;
+    hasPhoto?: boolean;
+    hasBanner?: boolean;
+    /**
+     * Faux, le profil n\'est lu que par son propriétaire et l\'administrateur
+     */
+    profileVisible?: boolean;
+    /**
+     * Faux, « À propos », expériences et sections sont masqués aux autres
+     */
+    professionalVisible?: boolean;
+    /**
+     * Faux, l\'email et le lien LinkedIn sont masqués aux autres
+     */
+    contactVisible?: boolean;
+    entries?: Array<ProfileEntry>;
+    cvFile?: CvFile;
 }
+export namespace AlumniProfile {
+}
+
 

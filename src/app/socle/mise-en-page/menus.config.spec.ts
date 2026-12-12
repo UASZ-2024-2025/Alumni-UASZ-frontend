@@ -30,6 +30,6 @@ describe('Navigation (ALUM-277)', () => {
   });
 
   it('donne à l’Alumni son CV et ses candidatures (ALUM-273)', () => {
-    expect(MENUS.ALUMNI.map((e) => e.chemin)).toEqual(expect.arrayContaining(['/espace-alumni/cv', '/candidatures']));
+    expect(MENUS.ALUMNI.map((e) => e.chemin)).toEqual(expect.arrayContaining(['/candidatures']));
   });
 });

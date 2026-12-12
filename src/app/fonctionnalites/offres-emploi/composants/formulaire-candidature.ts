@@ -19,7 +19,6 @@ import { CvCandidat, chargerCvsCandidat } from '../services/cv-candidat';
 export const LETTRE_MAX = 3000;
 export const MESSAGE_DEJA_POSTULE = 'Vous avez déjà postulé à cette offre.';
 export const LIEN_EDITEUR_CV = '/mon-espace/cv';
-export const LIEN_EDITEUR_CV_ALUMNI = '/espace-alumni/cv';
 /** Taille maximale d'un CV importé en PDF (ALUM-273), comme côté serveur. */
 export const TAILLE_MAX_CV_MO = 5;
 
@@ -50,14 +49,14 @@ export function verifierCvPdf(fichier: File): string | null {
     } @else if (!versions().length && !fichier()) {
       <div class="sans-cv">
         <p><strong>Vous n'avez pas encore de CV.</strong></p>
-        <p>Créez-le sur la plateforme en quelques minutes, ou importez votre CV en PDF ({{ tailleMaxCv }} Mo maximum).</p>
+        <p>{{ lienEditeurCv ? 'Créez-le sur la plateforme en quelques minutes, ou importez' : 'Importez' }} votre CV en PDF ({{ tailleMaxCv }} Mo maximum).</p>
         <app-champ-fichier libelle="Importer mon CV (PDF)" accept="application/pdf" [tailleMaxMo]="tailleMaxCv" [formControl]="champImport" />
         @if (importEnCours()) { <app-spinner libelle="Import du CV…" /> }
         @if (erreurImport(); as message) { <app-alerte>{{ message }}</app-alerte> }
       </div>
       <div class="pied">
         <app-bouton variante="secondaire" (clic)="annuler.emit()">Fermer</app-bouton>
-        <app-bouton [lien]="lienEditeurCv">Créer mon CV</app-bouton>
+        @if (lienEditeurCv) { <app-bouton [lien]="lienEditeurCv">Créer mon CV</app-bouton> }
       </div>
     } @else {
       <form class="formulaire" [formGroup]="formulaire" (ngSubmit)="soumettre()" novalidate>
@@ -91,7 +90,7 @@ export function verifierCvPdf(fichier: File): string | null {
               <app-bouton variante="secondaire" [petit]="true" [etendu]="apercuOuvert()" controle="apercu-cv-candidature"
                 (clic)="apercuOuvert.set(!apercuOuvert())">{{ apercuOuvert() ? "Masquer l'aperçu" : "Voir l'aperçu" }}</app-bouton>
             }
-            <app-bouton variante="discret" [petit]="true" [lien]="lienEditeurCv">Modifier mon CV</app-bouton>
+            @if (lienEditeurCv) { <app-bouton variante="discret" [petit]="true" [lien]="lienEditeurCv">Modifier mon CV</app-bouton> }
           </div>
           <app-champ-fichier [libelle]="fichier() ? 'Remplacer mon CV importé (PDF, ' + tailleMaxCv + ' Mo max.)' : 'Importer un CV en PDF (' + tailleMaxCv + ' Mo max.)'"
             accept="application/pdf" [tailleMaxMo]="tailleMaxCv" [formControl]="champImport" />
@@ -167,7 +166,8 @@ export class FormulaireCandidature implements OnInit {
 
   protected readonly lettreMax = LETTRE_MAX;
   protected readonly tailleMaxCv = TAILLE_MAX_CV_MO;
-  protected readonly lienEditeurCv = this.auth.role() === 'ALUMNI' ? LIEN_EDITEUR_CV_ALUMNI : LIEN_EDITEUR_CV;
+  /** Un Alumni n'a plus d'éditeur de CV (ALUM-323) : il joint le PDF de son profil. */
+  protected readonly lienEditeurCv = this.auth.role() === 'ALUMNI' ? null : LIEN_EDITEUR_CV;
   protected readonly exempleLettre =
     'Madame, Monsieur,\n\nActuellement étudiant(e) en …, je souhaite vous proposer ma candidature pour …';
   /** Versions du CV de la plateforme (française d'abord). */
@@ -210,8 +210,9 @@ export class FormulaireCandidature implements OnInit {
     const absent = <T>(vide: T) =>
       catchError<T, Observable<T>>((e) => (e instanceof ErreurApi && e.statut === 404 ? of(vide) : throwError(() => e)));
     forkJoin({
-      versions: chargerCvsCandidat(this.etudiantsApi, this.etudiantId(), { utilisateur: this.auth.utilisateur() })
-        .pipe(absent<CvCandidat[]>([])),
+      versions: this.lienEditeurCv
+        ? chargerCvsCandidat(this.etudiantsApi, this.etudiantId(), { utilisateur: this.auth.utilisateur() }).pipe(absent<CvCandidat[]>([]))
+        : of<CvCandidat[]>([]),
       fichier: this.etudiantsApi.getMyCvFile().pipe(absent<CvFile | null>(null)),
     }).subscribe({
       next: ({ versions, fichier }) => {

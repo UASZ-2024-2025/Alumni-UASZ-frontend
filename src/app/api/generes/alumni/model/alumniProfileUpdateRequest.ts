@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { BannerTheme } from './bannerTheme';
 
 
 /**
@@ -16,5 +17,16 @@ export interface AlumniProfileUpdateRequest {
     graduationYear?: number;
     specialty?: string;
     linkedinUrl?: string;
+    headline?: string;
+    industry?: string;
+    location?: string;
+    about?: string;
+    bannerTheme?: BannerTheme;
+    profileVisible?: boolean;
+    professionalVisible?: boolean;
+    contactVisible?: boolean;
 }
+export namespace AlumniProfileUpdateRequest {
+}
+
 

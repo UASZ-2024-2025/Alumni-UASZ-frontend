@@ -19,6 +19,7 @@ model/alumniPagedResponse.ts
 model/alumniProfile.ts
 model/alumniProfileUpdateRequest.ts
 model/availabilityStatus.ts
+model/bannerTheme.ts
 model/company.ts
 model/companyCreateRequest.ts
 model/companyOwnerRequest.ts
@@ -31,11 +32,16 @@ model/cvLanguage.ts
 model/cvRequest.ts
 model/cvResponse.ts
 model/cvVisibilityRequest.ts
+model/employmentType.ts
 model/errorResponse.ts
 model/models.ts
 model/platformStats.ts
+model/profileEntry.ts
+model/profileEntryRequest.ts
+model/profileFile.ts
 model/profileProvisioningRequest.ts
 model/profileProvisioningResponse.ts
+model/profileSection.ts
 model/promotion.ts
 model/promotionCreateRequest.ts
 model/provisionedProfileType.ts

@@ -1,252 +1,292 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { GestionCv } from '../../profil-etudiant/composants/gestion-cv';
-import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { forkJoin, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { NgTemplateOutlet } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { catchError, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
 import { AlumniService } from '../../../api/generes/alumni/api/alumni.service';
+import { StudentsService } from '../../../api/generes/alumni/api/students.service';
 import { AlumniProfile } from '../../../api/generes/alumni/model/alumniProfile';
+import { ProfileEntry } from '../../../api/generes/alumni/model/profileEntry';
+import { ProfileFile } from '../../../api/generes/alumni/model/profileFile';
 import { WorkExperience } from '../../../api/generes/alumni/model/workExperience';
 import { Alerte } from '../../../commun/components/alerte/alerte';
+import { Avatar } from '../../../commun/components/avatar/avatar';
 import { Bouton } from '../../../commun/components/bouton/bouton';
-import { EntetePage } from '../../../commun/components/entete-page/entete-page';
-import { Carte } from '../../../commun/components/carte/carte';
-import { CaseACocher } from '../../../commun/components/case-a-cocher/case-a-cocher';
-import { Champ } from '../../../commun/components/champ/champ';
-import { EtatVide } from '../../../commun/components/etat-vide/etat-vide';
+import { ChampFichier } from '../../../commun/components/champ-fichier/champ-fichier';
+import { Modale } from '../../../commun/components/modale/modale';
 import { Spinner } from '../../../commun/components/spinner/spinner';
 import { messageErreur } from '../../../commun/utilitaires/messages-erreur';
 import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
-import { trierExperiences } from '../../annuaire/pages/fiche-alumni';
+import { nomComplet } from '../../annuaire/modeles/cartes';
+import { GestionCv } from '../../profil-etudiant/composants/gestion-cv';
 import { periode } from '../../profil-etudiant/modeles/cv.modele';
+import { enregistrerFichier } from '../../profil-etudiant/services/cv-pdf.service';
+import { FormulaireProfil, Valeurs } from '../composants/formulaire-profil';
+import { VoirCv } from '../composants/voir-cv';
+import {
+  CHAMPS_APROPOS, CHAMPS_ENTETE, CHAMPS_EXPERIENCE, CHAMPS_VISIBILITE, ChampProfil, CONTRATS, SectionProfil, SECTIONS, trierExperiences,
+} from '../modeles/sections';
 
-/** La date de fin ne peut pas précéder la date de début. */
-export function datesCoherentes(g: AbstractControl): ValidationErrors | null {
-  const debut = g.get('startDate')?.value as string;
-  const fin = g.get('endDate')?.value as string;
-  const encours = g.get('isCurrent')?.value as boolean;
-  return !encours && debut && fin && fin < debut ? { datesIncoherentes: true } : null;
+/** Formulaire ouvert dans la fenêtre modale. */
+interface Saisie {
+  titre: string;
+  champs: ChampProfil[];
+  valeurs: object;
+  envoyer: (v: Valeurs) => Observable<unknown>;
 }
 
+type Image = 'photo' | 'banniere';
+
+/**
+ * Profil professionnel d'un Alumni (ALUM-323). Sans identifiant dans l'adresse, c'est « Mon profil » : chaque
+ * rubrique se modifie. Avec un identifiant (annuaire), c'est la vue visiteur : les rubriques vides disparaissent
+ * et le serveur ne renvoie que ce que l'auteur laisse visible.
+ */
 @Component({
   selector: 'app-profil-alumni',
-  imports: [ReactiveFormsModule, Alerte, Bouton, EntetePage, Carte, CaseACocher, Champ, EtatVide, GestionCv, Spinner],
+  imports: [NgTemplateOutlet, FormsModule, RouterLink, Alerte, Avatar, Bouton, ChampFichier, Modale, Spinner, GestionCv, FormulaireProfil, VoirCv],
   templateUrl: './profil-alumni.html',
-  styleUrls: ['../../profil-etudiant/pages/profil-etudiant.scss', '../../annuaire/annuaire.scss'],
-  styles: `
-    .page-pleine { max-width: 760px; margin-inline: auto; }
-    .poste-actuel { margin: 0.5rem 0 1rem; color: var(--g8); }
-    .actions-experience { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
-  `,
+  styleUrl: './profil-alumni.scss',
 })
 export class ProfilAlumni implements OnInit {
-  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly route = inject(ActivatedRoute);
   private readonly api = inject(AlumniService);
+  private readonly etudiants = inject(StudentsService);
   private readonly auth = inject(AuthentificationService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly id = computed(() => this.auth.utilisateur()?.id ?? '');
+  protected readonly id = signal('');
+  protected readonly edition = signal(false);
   protected readonly profil = signal<AlumniProfile | null>(null);
   protected readonly experiences = signal<WorkExperience[]>([]);
+  protected readonly images = signal<Partial<Record<Image, string>>>({});
+  protected readonly cvMasque = signal(false);
   protected readonly chargement = signal(true);
-  protected readonly enregistrement = signal(false);
-  protected readonly ajout = signal(false);
   protected readonly erreur = signal<string | null>(null);
-  protected readonly erreurExperience = signal<string | null>(null);
-  protected readonly succes = signal(false);
-  protected readonly succesExperience = signal<string | null>(null);
-  /** Expérience en cours de modification (le formulaire du bas sert à l'ajout et à la modification). */
-  protected readonly edition = signal<WorkExperience | null>(null);
-  /** Expérience dont la fin ou la suppression est en cours d'envoi. */
-  protected readonly operation = signal<string | null>(null);
-  /** Le poste actuel découle du parcours : c'est l'expérience cochée « poste actuel » (ALUM-271). */
-  protected readonly posteActuel = computed(() => this.experiences().find((e) => e.isCurrent) ?? null);
-  protected readonly periode = periode;
+  protected readonly saisie = signal<Saisie | null>(null);
+  protected readonly envoi = signal(false);
+  protected readonly erreurSaisie = signal<string | null>(null);
 
-  protected readonly formulaire = this.fb.group({
-    graduationYear: ['', [Validators.min(2000), Validators.max(2100)]],
-    specialty: ['', Validators.maxLength(150)],
-    linkedinUrl: ['', [Validators.maxLength(300), Validators.pattern(/^$|^https?:\/\/\S+$/i)]],
-  });
-
-  protected readonly experience = this.fb.group(
-    {
-      companyName: ['', [Validators.required, Validators.maxLength(150)]],
-      position: ['', [Validators.required, Validators.maxLength(150)]],
-      startDate: ['', Validators.required],
-      endDate: [''],
-      isCurrent: [false],
-      description: ['', Validators.maxLength(2000)],
-    },
-    { validators: datesCoherentes },
+  protected readonly contrats = CONTRATS;
+  protected readonly nom = computed(() => (this.profil() ? nomComplet(this.profil()!) : ''));
+  protected readonly estProprietaire = computed(() => this.auth.utilisateur()?.id === this.profil()?.userId);
+  /** Le propriétaire qui consulte sa fiche publique la voit comme les autres. */
+  private readonly apercu = computed(() => !this.edition() && this.estProprietaire());
+  protected readonly montrerPro = computed(() => !(this.apercu() && this.profil()?.professionalVisible === false));
+  protected readonly montrerContact = computed(() => !(this.apercu() && this.profil()?.contactVisible === false));
+  protected readonly emplois = computed(() => this.experiences().filter((e) => e.employmentType !== 'BENEVOLAT'));
+  protected readonly benevolat = computed(() => this.experiences().filter((e) => e.employmentType === 'BENEVOLAT'));
+  protected readonly posteActuel = computed(() => this.emplois().find((e) => e.isCurrent) ?? null);
+  protected readonly rubriques = computed(() =>
+    SECTIONS.map((section) => ({
+      ...section,
+      elements: (this.montrerPro() ? (this.profil()?.entries ?? []) : [])
+        .filter((e) => e.section === section.cle)
+        // compétences principales d'abord, le reste de la plus récente à la plus ancienne
+        .sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || (b.startDate ?? '').localeCompare(a.startDate ?? '')),
+    })).filter((r) => this.edition() || r.elements.length),
   );
 
   ngOnInit(): void {
+    this.route.paramMap
+      .pipe(
+        tap((p) => {
+          this.edition.set(!p.get('id'));
+          this.id.set(p.get('id') ?? this.auth.utilisateur()?.id ?? '');
+          this.profil.set(null);
+          this.chargement.set(true);
+          this.erreur.set(null);
+          this.viderImages();
+        }),
+        switchMap(() => this.lire()),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+    this.destroyRef.onDestroy(() => this.viderImages());
+  }
+
+  private lire(): Observable<unknown> {
     if (!this.id()) {
       this.erreur.set('Session invalide : reconnectez-vous.');
       this.chargement.set(false);
-      return;
+      return of(null);
     }
-    this.experience.controls.isCurrent.valueChanges.subscribe((enCours) => {
-      if (enCours) this.experience.controls.endDate.setValue('');
-    });
-    forkJoin({
+    return forkJoin({
       profil: this.api.getAlumniById(this.id()),
-      experiences: this.api.getAlumniExperiences(this.id()).pipe(catchError(() => of([] as WorkExperience[]))),
-    }).subscribe({
-      next: ({ profil, experiences }) => {
+      experiences: this.api.getAlumniExperiences(this.id()).pipe(catchError(() => of(null))),
+    }).pipe(
+      tap(({ profil, experiences }) => {
         this.profil.set(profil);
-        this.formulaire.patchValue({
-          graduationYear: profil.graduationYear == null ? '' : String(profil.graduationYear),
-          specialty: profil.specialty ?? '',
-          linkedinUrl: profil.linkedinUrl ?? '',
-        });
-        this.experiences.set(trierExperiences(experiences.length ? experiences : (profil.experiences ?? [])));
+        this.experiences.set(trierExperiences(experiences ?? profil.experiences ?? []));
         this.chargement.set(false);
-      },
-      error: (e) => {
+        this.lireImage('photo', !!profil.hasPhoto);
+        this.lireImage('banniere', !!profil.hasBanner);
+        if (this.apercu()) this.lireCvMasque(profil.userId ?? '');
+      }),
+      catchError((e) => {
         this.erreur.set(messageErreur(e, { 404: 'Profil Alumni introuvable.', 403: 'Accès refusé.' }));
         this.chargement.set(false);
-      },
-    });
+        return of(null);
+      }),
+    );
   }
 
-  protected enregistrer(): void {
-    if (this.formulaire.invalid) {
-      this.formulaire.markAllAsTouched();
-      return;
-    }
-    const v = this.formulaire.getRawValue();
-    this.erreur.set(null);
-    this.succes.set(false);
-    this.enregistrement.set(true);
-    this.api
-      .updateAlumniProfile(this.id(), {
-        graduationYear: v.graduationYear ? Number(v.graduationYear) : undefined,
-        specialty: v.specialty.trim() || undefined,
-        linkedinUrl: v.linkedinUrl.trim() || undefined,
-      })
-      .subscribe({
-        next: (p) => {
-          this.profil.set(p);
-          this.enregistrement.set(false);
-          this.succes.set(true);
-        },
-        error: (e) => {
-          this.enregistrement.set(false);
-          this.erreur.set(messageErreur(e, { 400: 'Certaines informations sont invalides.', 403: 'Vous ne pouvez modifier que votre propre profil.' }));
-        },
-      });
+  private recharger(): void {
+    this.lire().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 
-  protected ajouterExperience(): void {
-    if (this.experience.invalid) {
-      this.experience.markAllAsTouched();
-      return;
-    }
-    const v = this.experience.getRawValue();
-    const requete = {
-      companyName: v.companyName.trim(),
-      position: v.position.trim(),
-      startDate: v.startDate,
-      endDate: v.isCurrent || !v.endDate ? undefined : v.endDate,
-      isCurrent: v.isCurrent,
-      description: v.description.trim() || undefined,
-    };
-    const enEdition = this.edition();
-    this.erreurExperience.set(null);
-    this.succesExperience.set(null);
-    this.ajout.set(true);
-    const envoi = enEdition?.id
-      ? this.api.updateAlumniExperience(this.id(), enEdition.id, requete)
-      : this.api.addAlumniExperience(this.id(), requete);
-    envoi.subscribe({
-      next: (e) => {
-        this.remplacer(e, enEdition?.id);
-        this.experience.reset();
-        this.edition.set(null);
-        this.ajout.set(false);
-        this.succesExperience.set(enEdition ? 'Expérience modifiée.' : 'Expérience ajoutée.');
+  private lireCvMasque(userId: string): void {
+    this.etudiants.getStudentById(userId).subscribe({ next: (p) => this.cvMasque.set(!!p.cvHidden), error: () => undefined });
+  }
+
+  private lireImage(quoi: Image, presente: boolean): void {
+    this.remplacerImage(quoi, undefined);
+    if (!presente) return;
+    const lecture = quoi === 'photo' ? this.api.getAlumniPhoto(this.id()) : this.api.getAlumniBanner(this.id());
+    lecture.subscribe({ next: (image) => this.remplacerImage(quoi, URL.createObjectURL(image)), error: () => undefined });
+  }
+
+  private remplacerImage(quoi: Image, url: string | undefined): void {
+    const ancienne = this.images()[quoi];
+    if (ancienne) URL.revokeObjectURL(ancienne);
+    this.images.update((images) => ({ ...images, [quoi]: url }));
+  }
+
+  private viderImages(): void {
+    this.remplacerImage('photo', undefined);
+    this.remplacerImage('banniere', undefined);
+    this.cvMasque.set(false);
+  }
+
+  protected duree(debut?: string, fin?: string, encours = false): string {
+    return debut ? periode(debut, encours ? '' : (fin ?? debut), 'Français') : '';
+  }
+
+  // --- fenêtre de saisie -------------------------------------------------------------------------
+
+  private ouvrir(saisie: Saisie): void {
+    this.erreurSaisie.set(null);
+    this.saisie.set(saisie);
+  }
+
+  protected enregistrer(valeurs: Valeurs): void {
+    const saisie = this.saisie();
+    if (!saisie || this.envoi()) return;
+    this.envoi.set(true);
+    this.erreurSaisie.set(null);
+    saisie.envoyer(valeurs).subscribe({
+      next: () => {
+        this.envoi.set(false);
+        this.saisie.set(null);
+        this.recharger();
       },
       error: (e) => {
-        this.ajout.set(false);
-        this.erreurExperience.set(messageErreur(e, { 400: "L'expérience est invalide : vérifiez les champs.", 403: 'Action non autorisée.', 404: 'Expérience introuvable.' }));
+        this.envoi.set(false);
+        this.erreurSaisie.set(messageErreur(e, { 400: 'Certaines informations sont invalides.', 403: 'Action non autorisée.' }));
       },
     });
   }
 
-  protected modifier(e: WorkExperience): void {
-    this.edition.set(e);
-    this.succesExperience.set(null);
-    this.erreurExperience.set(null);
-    this.experience.reset({
-      companyName: e.companyName ?? '',
-      position: e.position ?? '',
-      startDate: e.startDate ?? '',
-      endDate: e.endDate ?? '',
-      isCurrent: !!e.isCurrent,
-      description: e.description ?? '',
+  private modifierProfil(titre: string, champs: ChampProfil[]): void {
+    this.ouvrir({
+      titre,
+      champs,
+      valeurs: this.profil() ?? {},
+      envoyer: (v) => this.api.updateAlumniProfile(this.id(), {
+        ...v,
+        ...('graduationYear' in v ? { graduationYear: v['graduationYear'] ? Number(v['graduationYear']) : undefined } : {}),
+      }),
     });
   }
 
-  protected annulerEdition(): void {
-    this.edition.set(null);
-    this.experience.reset();
-  }
+  protected modifierEntete(): void { this.modifierProfil('Modifier le profil', CHAMPS_ENTETE); }
+  protected modifierApropos(): void { this.modifierProfil('À propos', CHAMPS_APROPOS); }
+  protected modifierVisibilite(): void { this.modifierProfil('Confidentialité', CHAMPS_VISIBILITE); }
 
-  /** Fin du poste actuel : date de fin = aujourd'hui, le profil n'a plus de poste actuel. */
-  protected terminer(e: WorkExperience): void {
-    if (!e.id || !e.companyName || !e.position || !e.startDate) return;
-    this.operation.set(e.id);
-    this.erreurExperience.set(null);
-    this.api
-      .updateAlumniExperience(this.id(), e.id, {
-        companyName: e.companyName,
-        position: e.position,
-        startDate: e.startDate,
-        endDate: aujourdhui(),
-        isCurrent: false,
-        description: e.description,
-      })
-      .subscribe({
-        next: (maj) => {
-          this.remplacer(maj, e.id);
-          this.operation.set(null);
-          this.succesExperience.set('Poste terminé : il reste dans votre parcours.');
-        },
-        error: (err) => {
-          this.operation.set(null);
-          this.erreurExperience.set(messageErreur(err, { 400: 'Impossible de terminer ce poste.', 403: 'Action non autorisée.' }));
-        },
-      });
-  }
-
-  protected supprimer(e: WorkExperience): void {
-    if (!e.id) return;
-    const id = e.id;
-    this.operation.set(id);
-    this.erreurExperience.set(null);
-    this.api.deleteAlumniExperience(this.id(), id).subscribe({
-      next: () => {
-        this.experiences.set(this.experiences().filter((x) => x.id !== id));
-        if (this.edition()?.id === id) this.annulerEdition();
-        this.operation.set(null);
-        this.succesExperience.set('Expérience supprimée.');
-      },
-      error: (err) => {
-        this.operation.set(null);
-        this.erreurExperience.set(messageErreur(err, { 403: 'Action non autorisée.', 404: 'Expérience introuvable.' }));
+  protected saisirExperience(e?: WorkExperience, benevole = false): void {
+    this.ouvrir({
+      titre: e ? "Modifier l'expérience" : 'Ajouter une expérience',
+      champs: CHAMPS_EXPERIENCE,
+      valeurs: e ?? (benevole ? { employmentType: 'BENEVOLAT' } : {}),
+      envoyer: (v) => {
+        const requete = {
+          ...v,
+          employmentType: v['employmentType'] || undefined,
+          endDate: v['isCurrent'] || !v['endDate'] ? undefined : v['endDate'],
+        } as unknown as Parameters<AlumniService['addAlumniExperience']>[1];
+        return e?.id
+          ? this.api.updateAlumniExperience(this.id(), e.id, requete)
+          : this.api.addAlumniExperience(this.id(), requete);
       },
     });
   }
 
-  /** Une seule expérience courante : le serveur décoche les autres, on fait de même à l'écran. */
-  private remplacer(e: WorkExperience, ancienId?: string): void {
-    let liste = this.experiences().filter((x) => x.id !== (ancienId ?? e.id));
-    if (e.isCurrent) liste = liste.map((x) => (x.isCurrent ? { ...x, isCurrent: false } : x));
-    this.experiences.set(trierExperiences([...liste, e]));
+  protected saisirElement(section: SectionProfil, element?: ProfileEntry): void {
+    this.ouvrir({
+      titre: element ? `Modifier ${section.element}` : `Ajouter ${section.element}`,
+      champs: section.champs,
+      valeurs: element ?? {},
+      envoyer: (v) => {
+        const requete = {
+          ...v,
+          section: section.cle,
+          startDate: v['startDate'] || undefined,
+          endDate: v['endDate'] || undefined,
+        } as unknown as Parameters<AlumniService['addAlumniProfileEntry']>[1];
+        return element?.id
+          ? this.api.updateAlumniProfileEntry(this.id(), element.id, requete)
+          : this.api.addAlumniProfileEntry(this.id(), requete);
+      },
+    });
   }
-}
 
-function aujourdhui(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  // --- actions directes --------------------------------------------------------------------------
+
+  private executer(action: Observable<unknown>, refus: string): void {
+    this.erreur.set(null);
+    action.subscribe({
+      next: () => this.recharger(),
+      error: (e) => this.erreur.set(messageErreur(e, { 400: refus, 403: 'Action non autorisée.' })),
+    });
+  }
+
+  protected supprimerExperience(e: WorkExperience): void {
+    if (confirm(`Supprimer « ${e.position} » ?`)) this.executer(this.api.deleteAlumniExperience(this.id(), e.id!), 'Suppression impossible.');
+  }
+
+  protected supprimerElement(e: ProfileEntry): void {
+    if (confirm(`Supprimer « ${e.title} » ?`)) this.executer(this.api.deleteAlumniProfileEntry(this.id(), e.id!), 'Suppression impossible.');
+  }
+
+  protected envoyerImage(quoi: Image, choix: Event): void {
+    const champ = choix.target as HTMLInputElement;
+    const fichier = champ.files?.[0];
+    champ.value = '';
+    if (!fichier) return;
+    this.executer(
+      quoi === 'photo' ? this.api.uploadAlumniPhoto(this.id(), fichier) : this.api.uploadAlumniBanner(this.id(), fichier),
+      quoi === 'photo' ? 'Photo refusée : JPEG ou PNG, 2 Mo maximum.' : 'Image refusée : JPEG ou PNG, 4 Mo maximum.',
+    );
+  }
+
+  protected retirerImage(quoi: Image): void {
+    this.executer(quoi === 'photo' ? this.api.deleteAlumniPhoto(this.id()) : this.api.deleteAlumniBanner(this.id()), 'Suppression impossible.');
+  }
+
+  protected joindre(element: ProfileEntry, fichier: File | null): void {
+    if (fichier) {
+      this.executer(this.api.addAlumniProfileFile(this.id(), element.id!, fichier), 'Fichier refusé : PDF, JPEG ou PNG, 5 Mo maximum.');
+    }
+  }
+
+  protected retirerFichier(f: ProfileFile): void {
+    this.executer(this.api.deleteAlumniProfileFile(this.id(), f.id!), 'Suppression impossible.');
+  }
+
+  protected telechargerFichier(f: ProfileFile): void {
+    this.api.getAlumniProfileFile(this.id(), f.id!).pipe(map((b) => enregistrerFichier(b, f.fileName ?? 'fichier'))).subscribe({
+      error: () => this.erreur.set('Impossible de télécharger le fichier.'),
+    });
+  }
 }
