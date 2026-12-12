@@ -172,7 +172,7 @@
                 <div class="actions-photo">
                   <app-champ-fichier [libelle]="photo() ? 'Remplacer la photo (JPEG ou PNG, ' + taillePhotoMo + ' Mo max.)' : 'Ajouter une photo (JPEG ou PNG, ' + taillePhotoMo + ' Mo max.)'"
                     accept="image/jpeg,image/png" [tailleMaxMo]="taillePhotoMo" [formControl]="champPhoto" />
-                  @if (photoEnCours()) { <app-spinner libelle="Enregistrement de la photo…" /> }
+                  @if (photoEnCours()) { <app-spinner libelle="Enregistrement de la photo…" [compact]="true" /> }
                   @if (photo() && !photoEnCours()) {
                     <app-bouton variante="danger" [petit]="true" (clic)="supprimerPhoto()">Supprimer la photo</app-bouton>
                   }

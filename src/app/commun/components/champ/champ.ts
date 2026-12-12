@@ -44,7 +44,11 @@ export class Champ implements ControlValueAccessor {
   writeValue(v: string | null): void { this.valeur.set(v ?? ''); }
   registerOnChange(fn: (v: string) => void): void { this.surChangement = fn; }
   registerOnTouched(fn: () => void): void { this.surContact = fn; }
-  setDisabledState(d: boolean): void { this.desactive.set(d); }
+  setDisabledState(d: boolean): void {
+    this.desactive.set(d);
+    // pendant l'envoi du formulaire, le mot de passe ne reste pas affiché en clair
+    if (d) this.visible.set(false);
+  }
 
   protected saisie(v: string): void {
     this.valeur.set(v);

@@ -52,7 +52,7 @@ export function verifierCvPdf(fichier: File): string | null {
         <p><strong>Vous n'avez pas encore de CV.</strong></p>
         <p>Créez-le sur la plateforme en quelques minutes, ou importez votre CV en PDF ({{ tailleMaxCv }} Mo maximum).</p>
         <app-champ-fichier libelle="Importer mon CV (PDF)" accept="application/pdf" [tailleMaxMo]="tailleMaxCv" [formControl]="champImport" />
-        @if (importEnCours()) { <app-spinner libelle="Import du CV…" /> }
+        @if (importEnCours()) { <app-spinner libelle="Import du CV…" [compact]="true" /> }
         @if (erreurImport(); as message) { <app-alerte>{{ message }}</app-alerte> }
       </div>
       <div class="pied">
@@ -95,7 +95,7 @@ export function verifierCvPdf(fichier: File): string | null {
           </div>
           <app-champ-fichier [libelle]="fichier() ? 'Remplacer mon CV importé (PDF, ' + tailleMaxCv + ' Mo max.)' : 'Importer un CV en PDF (' + tailleMaxCv + ' Mo max.)'"
             accept="application/pdf" [tailleMaxMo]="tailleMaxCv" [formControl]="champImport" />
-          @if (importEnCours()) { <app-spinner libelle="Import du CV…" /> }
+          @if (importEnCours()) { <app-spinner libelle="Import du CV…" [compact]="true" /> }
           @if (erreurImport(); as message) { <app-alerte>{{ message }}</app-alerte> }
           @if (apercuOuvert() && dossier(); as d) {
             <div id="apercu-cv-candidature" class="apercu">
