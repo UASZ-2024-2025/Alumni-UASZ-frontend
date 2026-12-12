@@ -24,7 +24,7 @@
       <app-tableau [colonnes]="colonnes" [lignes]="propositions()" legende="Propositions envoyées">
         <ng-template #cellule let-p let-cle="cle">
           @switch (cle) {
-            @case ('etudiant') { <strong>{{ p.studentName || '—' }}</strong> }
+            @case ('etudiant') { <span class="cellule-titre"><app-avatar class="vignette-personne" [nom]="p.studentName || '?'" aria-hidden="true" /><strong>{{ p.studentName || '—' }}</strong></span> }
             @case ('offre') { {{ p.offerTitle || '—' }} }
             @case ('date') { {{ p.createdAt ? (p.createdAt | date: 'dd/MM/yyyy') : '—' }} }
             @default { <app-badge [ton]="tonProposition(p.status)">{{ libelleProposition(p.status) }}</app-badge> }

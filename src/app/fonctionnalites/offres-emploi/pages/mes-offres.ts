@@ -54,6 +54,7 @@ const MESSAGES_LISTE: Record<number, string> = {
       >
         <ng-template #cellule let-ligne let-cle="cle">
           @switch (cle) {
+            @case ('title') { <span class="cellule-titre"><span class="vignette" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 5h12v9H2zM6 5V3h4v2M2 9h12" /></svg></span><strong>{{ ligne.title }}</strong></span> }
             @case ('type') { {{ ligne.type === typeStage ? 'Stage' : 'Emploi' }} }
             @case ('status') {
               <app-badge [ton]="ton(ligne.status)">{{ libelleStatut(ligne.status) }}</app-badge>

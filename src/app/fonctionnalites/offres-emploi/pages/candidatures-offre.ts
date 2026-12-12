@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Application } from '../../../api/generes/offres-emploi/model/application';
 import { ApplicationStatus } from '../../../api/generes/offres-emploi/model/applicationStatus';
 import { Alerte } from '../../../commun/components/alerte/alerte';
+import { Avatar } from '../../../commun/components/avatar/avatar';
 import { Badge } from '../../../commun/components/badge/badge';
 import { Bouton } from '../../../commun/components/bouton/bouton';
 import { Carte } from '../../../commun/components/carte/carte';
@@ -44,7 +45,7 @@ const ERREURS_STATUT: Record<number, string> = {
  */
 @Component({
   selector: 'app-candidatures-offre',
-  imports: [DatePipe, FormsModule, Alerte, Badge, Bouton, Carte, Champ, DossierCandidature, EtatVide, Modale, Spinner, Tableau, EntetePage],
+  imports: [Avatar, DatePipe, FormsModule, Alerte, Badge, Bouton, Carte, Champ, DossierCandidature, EtatVide, Modale, Spinner, Tableau, EntetePage],
   templateUrl: './candidatures-offre.html',
   styleUrl: '../offres-emploi.scss',
 })

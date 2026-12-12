@@ -24,7 +24,7 @@
       <app-tableau [colonnes]="colonnes" [lignes]="candidatures()" legende="Candidatures reçues pour l'offre">
         <ng-template #cellule let-c let-cle="cle">
           @switch (cle) {
-            @case ('etudiant') { <strong>{{ c.studentName || '—' }}</strong> }
+            @case ('etudiant') { <span class="cellule-titre"><app-avatar class="vignette-personne" [nom]="c.studentName || '?'" aria-hidden="true" /><strong>{{ c.studentName || '—' }}</strong></span> }
             @case ('date') { {{ c.createdAt ? (c.createdAt | date: 'dd/MM/yyyy') : '—' }} }
             @case ('dossier') {
               <div class="dossier">
