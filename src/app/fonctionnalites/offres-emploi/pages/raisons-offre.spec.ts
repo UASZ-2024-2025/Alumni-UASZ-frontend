@@ -18,6 +18,12 @@ describe('raisons-offre', () => {
       );
     });
 
+    it("n'affiche pas de ligne compétences si aucune ne correspond", () => {
+      expect(raisons({ matchingSkills: [], missingSkills: ['Java', 'Spring'], matchingInterests: ['Cloud'] })).toEqual([
+        "Correspond à vos centres d'intérêt : Cloud",
+      ]);
+    });
+
     it("n'affiche pas de ligne compétences si l'offre n'en exige pas", () => {
       expect(raisons({ matchingSkills: [], missingSkills: [], matchingInterests: ['Cloud'] })).toEqual([
         "Correspond à vos centres d'intérêt : Cloud",

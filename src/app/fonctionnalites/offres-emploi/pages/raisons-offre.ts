@@ -35,7 +35,8 @@ export function raisons(o: Offre): string[] {
   const communes = o.matchingSkills?.length ?? 0;
   const exigees = communes + (o.missingSkills?.length ?? 0);
   const lignes: string[] = [];
-  if (exigees > 0) {
+  // « 0 compétence sur 2 » serait une raison contre l'offre : la ligne n'apparaît que s'il y a des compétences communes
+  if (communes > 0) {
     lignes.push(
       communes > 1
         ? `${communes} compétences sur ${exigees} correspondent à votre profil`
