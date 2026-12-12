@@ -31,3 +31,13 @@ blockquote { margin: 0; padding: .6rem .9rem; border-left: 3px solid var(--g7); 
 
 // Candidats suggérés (ALUM-274) : accès au profil et au CV.
 .actions-candidat { margin: 8px 0; }
+
+// Offres recommandées à la LinkedIn (ALUM-279) : raisons cochées, dates discrètes, compétences dépliables.
+app-carte:has(.recommandation) { transition: box-shadow var(--duree) var(--courbe); }
+app-carte:has(.recommandation):hover { box-shadow: var(--ombre-survol); }
+.raisons { display: grid; gap: 4px; margin: .25rem 0 0; padding: 0; list-style: none; font-size: var(--t-m); color: var(--tx); }
+.raisons li { display: flex; gap: 8px; align-items: baseline; }
+.raisons li::before { content: '✔'; color: var(--ac-encre); font-weight: 700; }
+.dates { margin: 0; color: var(--mu); font-size: var(--t-s); }
+.detail-competences summary { cursor: pointer; width: fit-content; color: var(--ac-encre); font-size: var(--t-s); font-weight: 600; }
+.detail-competences[open] summary { margin-bottom: .5rem; }
