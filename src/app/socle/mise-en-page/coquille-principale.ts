@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -10,6 +10,7 @@ import { PiedDePage } from '../../commun/components/pied-de-page/pied-de-page';
 import { AuthentificationService } from '../authentification/services/authentification.service';
 import { ClocheNotifications } from '../notifications/cloche-notifications';
 import { MENUS, PROFILS } from './menus.config';
+import { PhotoProfil } from './photo-profil';
 import { libelleRole } from '../../commun/utilitaires/libelles';
 
 @Component({
@@ -18,11 +19,11 @@ import { libelleRole } from '../../commun/utilitaires/libelles';
   template: `
     <div class="cadre">
       <div class="lateral" [class.ouvert]="menuOuvert()" (click)="menuOuvert.set(false)">
-        <app-barre-laterale [elements]="menu()" [nom]="nomComplet()" [role]="libelleRole()" (deconnexion)="auth.deconnecter()" (click)="$event.stopPropagation()" />
+        <app-barre-laterale [elements]="menu()" [nom]="nomComplet()" [photo]="photo.adresse()" [role]="libelleRole()" (deconnexion)="auth.deconnecter()" (click)="$event.stopPropagation()" />
       </div>
       <div class="voile" [class.ouvert]="menuOuvert()" (click)="menuOuvert.set(false)"></div>
       <div class="colonne">
-        <app-entete-application [nom]="nomComplet()" [role]="libelleRole()" [lienProfil]="lienProfil()" (menu)="menuOuvert.set(true)"><app-cloche-notifications /></app-entete-application>
+        <app-entete-application [nom]="nomComplet()" [photo]="photo.adresse()" [role]="libelleRole()" [lienProfil]="lienProfil()" (menu)="menuOuvert.set(true)"><app-cloche-notifications /></app-entete-application>
         <main class="contenu"><router-outlet /></main>
         <app-pied-de-page />
       </div>
@@ -86,8 +87,15 @@ import { libelleRole } from '../../commun/utilitaires/libelles';
 export class CoquillePrincipale {
   protected readonly menuOuvert = signal(false);
   protected readonly auth = inject(AuthentificationService);
+  protected readonly photo = inject(PhotoProfil);
+
+  private readonly idAlumni = computed(() => (this.auth.role() === 'ALUMNI' ? (this.auth.utilisateur()?.id ?? null) : null));
 
   constructor() {
+    effect(() => {
+      const id = this.idAlumni();
+      untracked(() => this.photo.charger(id));
+    });
     // Sur mobile, le tiroir se referme dès qu'une navigation aboutit.
     inject(Router).events
       .pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed())

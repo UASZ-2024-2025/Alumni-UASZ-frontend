@@ -70,6 +70,7 @@ export function iconePourUrl(url: string): string {
 export class BarreLaterale {
   readonly elements = input.required<ElementNavigation[]>();
   readonly nom = input<string>('');
+  readonly photo = input<string>('');
   readonly role = input<string>('');
   readonly deconnexion = output<void>();
   protected readonly menuOuvert = signal(false);
