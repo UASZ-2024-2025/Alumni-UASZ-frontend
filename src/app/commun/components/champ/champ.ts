@@ -38,6 +38,9 @@ export class Champ implements ControlValueAccessor {
   private surChangement: (v: string) => void = () => undefined;
   private surContact: () => void = () => undefined;
 
+  /** Mot de passe affiché en clair à la demande (bouton œil). */
+  protected readonly visible = signal(false);
+
   writeValue(v: string | null): void { this.valeur.set(v ?? ''); }
   registerOnChange(fn: (v: string) => void): void { this.surChangement = fn; }
   registerOnTouched(fn: () => void): void { this.surContact = fn; }

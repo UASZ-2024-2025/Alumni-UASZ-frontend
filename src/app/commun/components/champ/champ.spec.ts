@@ -26,6 +26,25 @@ describe('Champ', () => {
     expect(el.querySelector('input')!.value).toBe('Awa');
   });
 
+  it('affiche puis masque le mot de passe', () => {
+    const fixture = TestBed.createComponent(Champ);
+    fixture.componentRef.setInput('libelle', 'Mot de passe');
+    fixture.componentRef.setInput('type', 'password');
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const [champ, bouton] = [el.querySelector('input')!, el.querySelector('button')!];
+    expect(champ.type).toBe('password');
+
+    bouton.click();
+    fixture.detectChanges();
+    expect(champ.type).toBe('text');
+    expect(bouton.getAttribute('aria-label')).toBe('Masquer le mot de passe');
+
+    bouton.click();
+    fixture.detectChanges();
+    expect(champ.type).toBe('password');
+  });
+
   it('répercute la saisie dans le contrôle', () => {
     const fixture = monter();
     const input: HTMLInputElement = fixture.nativeElement.querySelector('input');

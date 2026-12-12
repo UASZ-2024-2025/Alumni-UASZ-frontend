@@ -11,3 +11,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--g7); background:
 :disabled { background: var(--ligne); color: var(--mu); }
 .erreur { color: var(--dg); font-size: var(--t-s); }
 .cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.saisie { position: relative; }
+.secret input { padding-right: 2.75rem; }
+.oeil { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: var(--rayon); background: none; color: var(--mu); cursor: pointer; }
+.oeil:hover:not(:disabled) { color: var(--g8); }
+.oeil:focus-visible { outline: 2px solid var(--g8); outline-offset: -2px; }
+.oeil:disabled { cursor: not-allowed; background: none; }
+.oeil svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
