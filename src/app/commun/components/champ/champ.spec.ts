@@ -45,6 +45,20 @@ describe('Champ', () => {
     expect(champ.type).toBe('password');
   });
 
+  it('remasque le mot de passe quand le champ est désactivé', () => {
+    const fixture = TestBed.createComponent(Champ);
+    fixture.componentRef.setInput('libelle', 'Mot de passe');
+    fixture.componentRef.setInput('type', 'password');
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    el.querySelector('button')!.click();
+    fixture.detectChanges();
+
+    fixture.componentInstance.setDisabledState(true);
+    fixture.detectChanges();
+    expect(el.querySelector('input')!.type).toBe('password');
+  });
+
   it('répercute la saisie dans le contrôle', () => {
     const fixture = monter();
     const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
