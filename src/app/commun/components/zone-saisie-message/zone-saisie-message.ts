@@ -86,7 +86,7 @@ type Panneau = 'emojis' | 'stickers' | 'joindre' | null;
         }
         <app-champ type="textarea" [libelle]="libelle()" [libelleCache]="true" [placeholder]="placeholder()" [lignes]="lignes()"
           [longueurMax]="longueurMax()" [ngModel]="texte()" (ngModelChange)="texte.set($event)" [ngModelOptions]="{ standalone: true }"
-          (keydown)="touche($event)" (focusout)="memoriserCurseur()" />
+          (keydown)="touche($event)" (paste)="coller($event)" (focusout)="memoriserCurseur()" />
         @if (micro()) {
           <button type="button" class="envoi" aria-label="Enregistrer un message vocal" title="Message vocal" [disabled]="envoiEnCours()"
             (click)="demarrerVocal()">
@@ -215,6 +215,14 @@ export class ZoneSaisieMessage {
     if (!fichier) return;
     this.fichier.emit({ fichier, kind });
     this.focus();
+  }
+
+  /** Une image ou un fichier collé (Ctrl+V) devient la pièce à envoyer, comme avec le trombone ; le texte se colle normalement. */
+  protected coller(e: ClipboardEvent): void {
+    const fichier = e.clipboardData?.files?.[0];
+    if (!fichier || !this.piecesJointes() || this.edition()) return;
+    e.preventDefault();
+    this.fichier.emit({ fichier, kind: fichier.type.startsWith('image/') ? 'IMAGE' : 'FILE' });
   }
 
   protected demarrerVocal(): void {
