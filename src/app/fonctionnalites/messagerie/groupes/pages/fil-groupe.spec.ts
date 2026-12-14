@@ -9,6 +9,7 @@ import { ConfirmationService } from '../../../../commun/services/confirmation.se
 import { ToastService } from '../../../../commun/services/toast.service';
 import { AuthentificationService } from '../../../../socle/authentification/services/authentification.service';
 import { GroupesStore } from '../groupes.store';
+import { DELAI_APPUI_LONG } from '../../appui-long';
 import { FilGroupe } from './fil-groupe';
 
 const groupe: Group = {
@@ -181,6 +182,37 @@ describe('FilGroupe', () => {
     creer();
     expect(el.querySelector('textarea')).toBeNull();
     expect(el.querySelector('.lecture-seule')?.textContent).toContain('Seuls les administrateurs peuvent envoyer des messages');
+  });
+
+  describe('appui long sur une bulle, comme sur WhatsApp', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+    const appuyer = (bulle: Element) => {
+      bulle.dispatchEvent(Object.assign(new MouseEvent('pointerdown', { bubbles: true }), { pointerType: 'touch', isPrimary: true }));
+      vi.advanceTimersByTime(DELAI_APPUI_LONG);
+      fixture.detectChanges();
+    };
+    const action = (libelle: string) => el.querySelector<HTMLButtonElement>(`app-barre-selection button[aria-label="${libelle}"]`);
+
+    it('un membre ne peut que copier le message d’un autre', () => {
+      creer();
+      appuyer(el.querySelector('.bulle:not(.moi)')!);
+      expect(action('Copier')).not.toBeNull();
+      expect(action('Supprimer')).toBeNull();
+      expect(action('Modifier')).toBeNull();
+    });
+
+    it('un administrateur du groupe peut supprimer le message d’un autre depuis la barre', async () => {
+      api.getGroupById.mockReturnValue(of({ ...groupe, members: [groupe.members![0], { userId: 'moi', groupRole: 'ADMIN' }] }));
+      creer();
+      appuyer(el.querySelector('.bulle:not(.moi)')!);
+      action('Supprimer')!.click();
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+      expect(confirmation.demander).toHaveBeenCalled();
+      expect(api.deleteGroupMessage).toHaveBeenCalledWith('g1', 'm1');
+      expect(el.querySelector('app-barre-selection')).toBeNull();
+    });
   });
 
   it('épingle le groupe depuis le menu ⋮', () => {

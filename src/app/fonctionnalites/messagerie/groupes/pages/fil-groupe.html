@@ -24,6 +24,10 @@
     </div>
   }
   @case ('pret') {
+    @if (selection(); as m) {
+      <app-barre-selection [copiable]="estCopiable(m)" [modifiable]="peutModifier(m)" [supprimable]="peutSupprimer(m)"
+        (copier)="copier(m)" (modifier)="depuisSelection('modifier', m)" (supprimer)="depuisSelection('supprimer', m)" (fermer)="selection.set(null)" />
+    }
     @if (groupe(); as g) {
       <header class="entete-fil">
         <a class="retour" routerLink="/groupes" aria-label="Retour à mes groupes">
@@ -92,7 +96,8 @@
               <li class="evenement"><span>{{ el.message.content }}</span></li>
             } @else {
               <li class="bulle" [class.moi]="el.moi" [class.debut]="el.debutSerie" [class.supprime]="el.message.deleted"
-                [class.en-edition]="edition()?.id === el.message.id"
+                [class.en-edition]="edition()?.id === el.message.id" [class.selectionne]="selection()?.id === el.message.id"
+                appAppuiLong (appuiLong)="selectionner(el.message)"
                 [class.sticker]="el.message.type === 'STICKER' && !el.message.deleted" [class.media]="!!el.message.attachment && !el.message.deleted">
                 @if (!el.moi && el.debutSerie) {
                   <span class="auteur" [style.color]="couleurAuteur(el.message.senderId)">{{ el.message.senderName || 'Membre' }}</span>

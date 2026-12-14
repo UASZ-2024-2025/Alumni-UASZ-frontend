@@ -19,6 +19,9 @@ import { ConfirmationService } from '../../../../commun/services/confirmation.se
 import { ToastService } from '../../../../commun/services/toast.service';
 import { messageErreur } from '../../../../commun/utilitaires/messages-erreur';
 import { AuthentificationService } from '../../../../socle/authentification/services/authentification.service';
+import { AppuiLong } from '../../appui-long';
+import { BarreSelection } from '../../barre-selection';
+import { copierMessage, estCopiable } from '../../copie-message';
 import { encoreModifiable, ERREURS_MODIFICATION } from '../../edition-message';
 import { ContenuPiece } from '../../pieces-jointes/contenu-piece';
 import { PieceAEnvoyer } from '../../pieces-jointes/piece-a-envoyer';
@@ -43,10 +46,10 @@ const ERREURS_ENVOI: Record<number, string> = {
 /** Fil d'un groupe (route `/groupes/:id`) : seuls les membres y ont accès, le back renvoie 403 aux autres. */
 @Component({
   selector: 'app-fil-groupe',
-  imports: [RouterLink, Alerte, Avatar, Bouton, ContenuPiece, InfosGroupe, Modale, PieceAEnvoyer, Spinner, ZoneSaisieMessage],
+  imports: [RouterLink, Alerte, AppuiLong, Avatar, BarreSelection, Bouton, ContenuPiece, InfosGroupe, Modale, PieceAEnvoyer, Spinner, ZoneSaisieMessage],
   templateUrl: './fil-groupe.html',
   styleUrl: './fil-groupe.scss',
-  host: { '(document:click)': 'menuOuvert.set(false)', '(document:keydown.escape)': 'echap()' },
+  host: { '(document:click)': 'fermerMenus()', '(document:keydown.escape)': 'echap()' },
 })
 export class FilGroupe {
   private readonly api = inject(GroupMessagingService);
@@ -84,6 +87,8 @@ export class FilGroupe {
   protected readonly menuOuvert = signal(false);
   /** Message en cours de modification : la saisie le reprend, « Enregistrer » remplace « Envoyer ». */
   protected readonly edition = signal<GroupMessage | null>(null);
+  /** Message sélectionné par appui long : la barre d'actions remplace l'en-tête. */
+  protected readonly selection = signal<GroupMessage | null>(null);
   private brouillonAvantEdition = '';
   /** Photo, document ou vocal en attente au-dessus de la saisie (ALUM-262), et progression de son envoi. */
   protected readonly piece = signal<PieceEnPreparation | null>(null);
@@ -136,6 +141,7 @@ export class FilGroupe {
     this.erreurEnvoi.set(null);
     this.infosOuvertes.set(false);
     this.menuOuvert.set(false);
+    this.selection.set(null);
     this.edition.set(null);
     this.retirerPiece();
 
@@ -423,8 +429,37 @@ export class FilGroupe {
   }
 
   protected echap(): void {
-    this.menuOuvert.set(false);
+    this.fermerMenus();
     this.annulerEdition();
+  }
+
+  protected fermerMenus(): void {
+    this.menuOuvert.set(false);
+    this.selection.set(null);
+  }
+
+  // --- Appui long sur une bulle (mobile), comme sur WhatsApp : barre Copier / Modifier / Supprimer ---
+  protected readonly estCopiable = estCopiable;
+
+  protected selectionner(m: GroupMessage): void {
+    this.menuOuvert.set(false);
+    this.selection.set(m.deleted || m.type === 'SYSTEM' ? null : m);
+  }
+
+  protected async copier(m: GroupMessage): Promise<void> {
+    this.selection.set(null);
+    try {
+      await copierMessage(m);
+      this.toast.succes(m.type === 'STICKER' ? 'Sticker copié.' : 'Message copié.');
+    } catch {
+      this.toast.erreur("Ce message n'a pas pu être copié.");
+    }
+  }
+
+  protected depuisSelection(action: 'modifier' | 'supprimer', m: GroupMessage): void {
+    this.selection.set(null);
+    if (action === 'modifier') this.commencerEdition(m);
+    else void this.supprimerMessage(m);
   }
 
   protected preference(changement: GroupPreferencesUpdateRequest, confirmationToast: string): void {
