@@ -98,4 +98,51 @@ describe('ZoneSaisieMessage : stickers, pièces jointes et vocal', () => {
     expect(sansStockage.bouton('Joindre une photo ou un document')).toBeNull();
     expect(sansStockage.bouton('Stickers')).not.toBeNull();
   });
+
+  describe('coller une image ou un fichier', () => {
+    /** Collage (Ctrl+V) dans la saisie : le presse-papiers porte des fichiers et/ou du texte. */
+    const coller = (el: HTMLElement, fichiers: File[], texte = '') => {
+      const e = new Event('paste', { bubbles: true, cancelable: true });
+      Object.defineProperty(e, 'clipboardData', {
+        value: { files: fichiers, getData: (format: string) => (format === 'text/plain' ? texte : '') },
+      });
+      el.querySelector('textarea')!.dispatchEvent(e);
+      return e;
+    };
+
+    it('une image collée devient une photo à envoyer, comme avec le trombone', () => {
+      const { el, sortie } = monter();
+      const image = new File(['png'], 'image.png', { type: 'image/png' });
+      const e = coller(el, [image]);
+      expect(sortie.fichiers).toEqual([{ fichier: image, kind: 'IMAGE' }]);
+      expect(e.defaultPrevented).toBe(true);
+    });
+
+    it('un autre fichier collé devient un document', () => {
+      const { el, sortie } = monter();
+      const pdf = new File(['%PDF'], 'cours.pdf', { type: 'application/pdf' });
+      coller(el, [pdf]);
+      expect(sortie.fichiers).toEqual([{ fichier: pdf, kind: 'FILE' }]);
+    });
+
+    it('le texte collé reste collé normalement', () => {
+      const { el, sortie } = monter();
+      const e = coller(el, [], 'Bonjour');
+      expect(sortie.fichiers).toEqual([]);
+      expect(e.defaultPrevented).toBe(false);
+    });
+
+    it('ignore les fichiers en modification ou sans pièces jointes', () => {
+      const image = new File(['png'], 'image.png', { type: 'image/png' });
+      const edition = monter({ texte: 'Bonjour' });
+      edition.f.componentRef.setInput('edition', true);
+      edition.f.detectChanges();
+      coller(edition.el, [image]);
+      expect(edition.sortie.fichiers).toEqual([]);
+
+      const sansStockage = monter({ piecesJointes: false });
+      coller(sansStockage.el, [image]);
+      expect(sansStockage.sortie.fichiers).toEqual([]);
+    });
+  });
 });
