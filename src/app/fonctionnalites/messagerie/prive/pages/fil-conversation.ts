@@ -17,6 +17,9 @@ import { ConfirmationService } from '../../../../commun/services/confirmation.se
 import { ToastService } from '../../../../commun/services/toast.service';
 import { messageErreur } from '../../../../commun/utilitaires/messages-erreur';
 import { AuthentificationService } from '../../../../socle/authentification/services/authentification.service';
+import { AppuiLong } from '../../appui-long';
+import { BarreSelection } from '../../barre-selection';
+import { copierMessage, estCopiable } from '../../copie-message';
 import { encoreModifiable, ERREURS_MODIFICATION } from '../../edition-message';
 import { ContenuPiece } from '../../pieces-jointes/contenu-piece';
 import { PieceAEnvoyer } from '../../pieces-jointes/piece-a-envoyer';
@@ -44,10 +47,10 @@ const ERREURS_ENVOI: Record<number, string> = {
  */
 @Component({
   selector: 'app-fil-conversation',
-  imports: [RouterLink, Alerte, Avatar, Bouton, ContenuPiece, PieceAEnvoyer, Spinner, ZoneSaisieMessage],
+  imports: [RouterLink, Alerte, AppuiLong, Avatar, BarreSelection, Bouton, ContenuPiece, PieceAEnvoyer, Spinner, ZoneSaisieMessage],
   templateUrl: './fil-conversation.html',
   styleUrl: '../../groupes/pages/fil-groupe.scss',
-  host: { '(document:click)': 'menuOuvert.set(false)', '(document:keydown.escape)': 'echap()' },
+  host: { '(document:click)': 'fermerMenus()', '(document:keydown.escape)': 'echap()' },
 })
 export class FilConversation {
   private readonly api = inject(PrivateMessagingService);
@@ -79,6 +82,8 @@ export class FilConversation {
   protected readonly menuOuvert = signal(false);
   /** Message en cours de modification : la saisie le reprend, « Enregistrer » remplace « Envoyer ». */
   protected readonly edition = signal<PrivateMessage | null>(null);
+  /** Message sélectionné par appui long : la barre d'actions remplace l'en-tête. */
+  protected readonly selection = signal<PrivateMessage | null>(null);
   private brouillonAvantEdition = '';
   /** Photo, document ou vocal en attente au-dessus de la saisie (ALUM-262), et progression de son envoi. */
   protected readonly piece = signal<PieceEnPreparation | null>(null);
@@ -139,6 +144,7 @@ export class FilConversation {
     this.brouillon.set('');
     this.erreurEnvoi.set(null);
     this.menuOuvert.set(false);
+    this.selection.set(null);
     this.edition.set(null);
     this.retirerPiece();
     this.marquageEchoue = false;
@@ -384,8 +390,41 @@ export class FilConversation {
   }
 
   protected echap(): void {
-    this.menuOuvert.set(false);
+    this.fermerMenus();
     this.annulerEdition();
+  }
+
+  protected fermerMenus(): void {
+    this.menuOuvert.set(false);
+    this.selection.set(null);
+  }
+
+  // --- Appui long sur une bulle (mobile), comme sur WhatsApp : barre Copier / Modifier / Supprimer ---
+  protected readonly estCopiable = estCopiable;
+
+  protected estAMoi(m: PrivateMessage): boolean {
+    return m.senderId === this.moiId;
+  }
+
+  protected selectionner(m: PrivateMessage): void {
+    this.menuOuvert.set(false);
+    this.selection.set(m.deleted ? null : m);
+  }
+
+  protected async copier(m: PrivateMessage): Promise<void> {
+    this.selection.set(null);
+    try {
+      await copierMessage(m);
+      this.toast.succes(m.type === 'STICKER' ? 'Sticker copié.' : 'Message copié.');
+    } catch {
+      this.toast.erreur("Ce message n'a pas pu être copié.");
+    }
+  }
+
+  protected depuisSelection(action: 'modifier' | 'supprimer', m: PrivateMessage): void {
+    this.selection.set(null);
+    if (action === 'modifier') this.commencerEdition(m);
+    else void this.supprimerMessage(m);
   }
 
   protected preference(changement: GroupPreferencesUpdateRequest, confirmationToast: string): void {

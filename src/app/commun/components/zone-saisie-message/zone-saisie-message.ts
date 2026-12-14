@@ -4,6 +4,7 @@ import { Champ } from '../champ/champ';
 import { EnregistreurVocal, enregistrementPossible, VocalEnregistre } from '../enregistreur-vocal/enregistreur-vocal';
 import { SelecteurEmoji } from '../selecteur-emoji/selecteur-emoji';
 import { SelecteurSticker } from '../selecteur-sticker/selecteur-sticker';
+import { codeStickerDansHtml } from '../selecteur-sticker/stickers';
 
 /** Fichier choisi avec le trombone : une photo ou un document. */
 export interface FichierChoisi {
@@ -12,6 +13,26 @@ export interface FichierChoisi {
 }
 
 type Panneau = 'emojis' | 'stickers' | 'joindre' | null;
+
+const EXTENSIONS_IMAGE: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif' };
+
+/** Premier fichier du presse-papiers (certains navigateurs ne le donnent que dans `items`). */
+function fichierColle(presse: DataTransfer): File | null {
+  const direct = presse.files?.[0];
+  if (direct) return direct;
+  for (const item of Array.from(presse.items ?? [])) {
+    const f = item.kind === 'file' ? item.getAsFile() : null;
+    if (f) return f;
+  }
+  return null;
+}
+
+/** Une image collée s'appelle souvent « image.png », parfois « blob » ou rien : le serveur juge le format à l'extension. */
+function nommerImage(f: File): File {
+  const ext = EXTENSIONS_IMAGE[f.type];
+  if (!ext || /\.[a-z0-9]+$/i.test(f.name)) return f;
+  return new File([f], `image-collee.${ext}`, { type: f.type });
+}
 
 /**
  * Zone de saisie d'un message : champ multiligne et bouton rond à icône, comme WhatsApp (avion en papier, coche en modification).
@@ -217,12 +238,49 @@ export class ZoneSaisieMessage {
     this.focus();
   }
 
-  /** Une image ou un fichier collé (Ctrl+V) devient la pièce à envoyer, comme avec le trombone ; le texte se colle normalement. */
+  /**
+   * Collage (Ctrl+V) : un sticker de la messagerie repart comme sticker ; une image ou un fichier devient la pièce
+   * à envoyer, comme avec le trombone ; une image copiée d'une page (HTML seul) est récupérée. Le texte se colle normalement.
+   */
   protected coller(e: ClipboardEvent): void {
-    const fichier = e.clipboardData?.files?.[0];
-    if (!fichier || !this.piecesJointes() || this.edition()) return;
-    e.preventDefault();
-    this.fichier.emit({ fichier, kind: fichier.type.startsWith('image/') ? 'IMAGE' : 'FILE' });
+    const presse = e.clipboardData;
+    if (!presse || this.edition()) return;
+    const html = presse.getData('text/html');
+    const code = this.stickers() ? codeStickerDansHtml(html) : null;
+    if (code) {
+      e.preventDefault();
+      this.choisirSticker(code);
+      return;
+    }
+    if (!this.piecesJointes()) return;
+    const fichier = fichierColle(presse);
+    if (fichier) {
+      e.preventDefault();
+      this.joindreColle(fichier);
+      return;
+    }
+    const src = html.match(/<img\b[^>]*\bsrc="([^"]+)"/i)?.[1];
+    if (src && !presse.getData('text/plain').trim()) {
+      e.preventDefault();
+      void this.recupererImage(src.replace(/&amp;/g, '&'));
+    }
+  }
+
+  private joindreColle(fichier: File): void {
+    const kind = fichier.type.startsWith('image/') ? 'IMAGE' : 'FILE';
+    this.fichier.emit({ fichier: kind === 'IMAGE' ? nommerImage(fichier) : fichier, kind });
+  }
+
+  /** Image d'une page web : récupérable seulement si le site l'autorise (sinon, « Copier l'image » la met en fichier). */
+  private async recupererImage(src: string): Promise<void> {
+    try {
+      const reponse = await fetch(src);
+      const blob = reponse.ok ? await reponse.blob() : null;
+      if (!blob?.type.startsWith('image/')) throw new Error('pas une image');
+      this.joindreColle(new File([blob], 'image-collee', { type: blob.type }));
+    } catch {
+      this.erreur.emit('Cette image ne peut pas être collée telle quelle : faites un clic droit dessus, « Copier l’image », puis collez-la ici.');
+    }
   }
 
   protected demarrerVocal(): void {

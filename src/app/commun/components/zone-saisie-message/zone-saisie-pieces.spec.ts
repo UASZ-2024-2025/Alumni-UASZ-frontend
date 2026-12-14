@@ -101,10 +101,10 @@ describe('ZoneSaisieMessage : stickers, pièces jointes et vocal', () => {
 
   describe('coller une image ou un fichier', () => {
     /** Collage (Ctrl+V) dans la saisie : le presse-papiers porte des fichiers et/ou du texte. */
-    const coller = (el: HTMLElement, fichiers: File[], texte = '') => {
+    const coller = (el: HTMLElement, fichiers: File[], texte = '', html = '') => {
       const e = new Event('paste', { bubbles: true, cancelable: true });
       Object.defineProperty(e, 'clipboardData', {
-        value: { files: fichiers, getData: (format: string) => (format === 'text/plain' ? texte : '') },
+        value: { files: fichiers, items: [], getData: (format: string) => (format === 'text/plain' ? texte : format === 'text/html' ? html : '') },
       });
       el.querySelector('textarea')!.dispatchEvent(e);
       return e;
@@ -130,6 +130,53 @@ describe('ZoneSaisieMessage : stickers, pièces jointes et vocal', () => {
       const e = coller(el, [], 'Bonjour');
       expect(sortie.fichiers).toEqual([]);
       expect(e.defaultPrevented).toBe(false);
+    });
+
+    it('un sticker de la messagerie copié puis collé repart comme sticker', () => {
+      const { el, sortie } = monter();
+      const e = coller(el, [], '', '<meta charset="utf-8"><img src="https://alumni.example/stickers/bravo.svg" alt="Sticker Bravo !">');
+      expect(sortie.stickers).toEqual(['bravo']);
+      expect(sortie.fichiers).toEqual([]);
+      expect(e.defaultPrevented).toBe(true);
+    });
+
+    it('un sticker inconnu ou une image d’un autre site ne passent pas pour un sticker', () => {
+      const { el, sortie } = monter();
+      coller(el, [new File(['png'], 'image.png', { type: 'image/png' })], '', '<img src="https://ailleurs.example/stickers/inconnu.svg">');
+      expect(sortie.stickers).toEqual([]);
+      expect(sortie.fichiers.length).toBe(1);
+    });
+
+    it('une image collée sans nom de fichier reçoit une extension d’après son type', () => {
+      const { el, sortie } = monter();
+      coller(el, [new File(['webp'], 'blob', { type: 'image/webp' })]);
+      expect(sortie.fichiers[0].kind).toBe('IMAGE');
+      expect(sortie.fichiers[0].fichier.name).toBe('image-collee.webp');
+      expect(sortie.fichiers[0].fichier.type).toBe('image/webp');
+    });
+
+    it('une image copiée depuis une page (HTML seul) est récupérée puis jointe', async () => {
+      const blob = new Blob(['gif'], { type: 'image/gif' });
+      vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: true, blob: () => Promise.resolve(blob) })));
+      const { el, sortie } = monter();
+      const e = coller(el, [], '', '<img src="https://ailleurs.example/sticker.gif">');
+      expect(e.defaultPrevented).toBe(true);
+      await vi.waitFor(() => expect(sortie.fichiers.length).toBe(1));
+      expect(fetch).toHaveBeenCalledWith('https://ailleurs.example/sticker.gif');
+      expect(sortie.fichiers[0]).toEqual({ fichier: expect.objectContaining({ name: 'image-collee.gif' }), kind: 'IMAGE' });
+      vi.unstubAllGlobals();
+    });
+
+    it('explique quoi faire si l’image de la page ne peut pas être récupérée', async () => {
+      vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('CORS'))));
+      const { f, el, sortie } = monter();
+      const erreurs: string[] = [];
+      f.componentInstance.erreur.subscribe((m) => erreurs.push(m));
+      coller(el, [], '', '<img src="https://ailleurs.example/sticker.webp">');
+      await vi.waitFor(() => expect(erreurs.length).toBe(1));
+      expect(erreurs[0]).toContain('Copier l’image');
+      expect(sortie.fichiers).toEqual([]);
+      vi.unstubAllGlobals();
     });
 
     it('ignore les fichiers en modification ou sans pièces jointes', () => {

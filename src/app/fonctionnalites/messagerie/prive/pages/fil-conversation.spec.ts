@@ -8,6 +8,7 @@ import { ConfirmationService } from '../../../../commun/services/confirmation.se
 import { ToastService } from '../../../../commun/services/toast.service';
 import { AuthentificationService } from '../../../../socle/authentification/services/authentification.service';
 import { ConversationsStore } from '../conversations.store';
+import { DELAI_APPUI_LONG } from '../../appui-long';
 import { FilConversation } from './fil-conversation';
 
 const MOI = 'u-1';
@@ -300,6 +301,59 @@ describe('FilConversation', () => {
       await soumettre();
       expect(el.querySelector('.erreur-envoi')?.textContent).toContain('15 minutes');
       expect((el.querySelector('textarea') as HTMLTextAreaElement).value).toBe('Trop tard');
+    });
+  });
+
+  describe('appui long sur une bulle, comme sur WhatsApp', () => {
+    const appuyer = async (bulle: Element) => {
+      bulle.dispatchEvent(Object.assign(new MouseEvent('pointerdown', { bubbles: true }), { pointerType: 'touch', isPrimary: true }));
+      await stabiliser(DELAI_APPUI_LONG);
+    };
+    const barre = () => el.querySelector('app-barre-selection');
+    const action = (libelle: string) => barre()?.querySelector<HTMLButtonElement>(`button[aria-label="${libelle}"]`) ?? null;
+
+    it('sélectionne mon message et propose Copier, Modifier et Supprimer à la place de l’en-tête', async () => {
+      vi.setSystemTime(new Date('2026-11-18T09:10:00Z'));
+      await ouvrir();
+      expect(barre()).toBeNull();
+      await appuyer(el.querySelector('.bulle.moi')!);
+      expect(el.querySelector('.bulle.moi')!.classList).toContain('selectionne');
+      expect(action('Copier')).not.toBeNull();
+      expect(action('Modifier')).not.toBeNull();
+      expect(action('Supprimer')).not.toBeNull();
+
+      action('Modifier')!.click();
+      await stabiliser();
+      expect(barre()).toBeNull();
+      expect((el.querySelector('textarea') as HTMLTextAreaElement).value).toBe('Bonjour Awa');
+    });
+
+    it('supprime après confirmation depuis la barre', async () => {
+      await ouvrir();
+      await appuyer(el.querySelector('.bulle.moi')!);
+      action('Supprimer')!.click();
+      await stabiliser();
+      expect(confirmation.demander).toHaveBeenCalled();
+      expect(api.deletePrivateMessage).toHaveBeenCalledWith('m2');
+      expect(barre()).toBeNull();
+    });
+
+    it('sur un message de l’autre, propose seulement de copier ; Échap désélectionne', async () => {
+      const ecrire = vi.fn(() => Promise.resolve());
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: ecrire } });
+      await ouvrir();
+      await appuyer(el.querySelector('.bulle:not(.moi)')!);
+      expect(action('Modifier')).toBeNull();
+      expect(action('Supprimer')).toBeNull();
+      action('Copier')!.click();
+      await stabiliser();
+      expect(ecrire).toHaveBeenCalledWith('Bonjour Moussa');
+      expect(barre()).toBeNull();
+
+      await appuyer(el.querySelector('.bulle:not(.moi)')!);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await stabiliser();
+      expect(barre()).toBeNull();
     });
   });
 
