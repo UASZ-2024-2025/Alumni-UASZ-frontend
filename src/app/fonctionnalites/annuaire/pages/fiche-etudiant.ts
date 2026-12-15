@@ -21,6 +21,7 @@ import { ApercuCv } from '../../profil-etudiant/composants/apercu-cv';
 import { Onglets } from '../../../commun/components/onglets/onglets';
 import { cvInitial, depuisCvEnregistre, DonneesCv, formaterDate, LIBELLES_DISPONIBILITE, nomFichierPdf } from '../../profil-etudiant/modeles/cv.modele';
 import { CvPdfService } from '../../profil-etudiant/services/cv-pdf.service';
+import { PhotoCvService } from '../../profil-etudiant/services/photo-cv.service';
 import { Recommander } from '../composants/recommander';
 import { ProposerOffre } from '../../offres-emploi/composants/proposer-offre';
 import { nomComplet } from '../modeles/cartes';
@@ -36,6 +37,7 @@ export class FicheEtudiant implements OnInit {
   private readonly api = inject(StudentsService);
   private readonly auth = inject(AuthentificationService);
   private readonly pdf = inject(CvPdfService);
+  private readonly photos = inject(PhotoCvService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly libelles = LIBELLES_DISPONIBILITE;
@@ -44,6 +46,8 @@ export class FicheEtudiant implements OnInit {
   protected readonly profil = signal<StudentProfile | null>(null);
   /** Versions du CV (française, anglaise) lisibles par le visiteur (ALUM-272, ALUM-274). */
   protected readonly cvs = signal<CvResponse[]>([]);
+  /** Photo du CV français, lue à part (GET /students/{id}/cv/photo) ; `null` : les initiales s'affichent. */
+  protected readonly photoCv = signal<string | null>(null);
   protected readonly langueAffichee = signal('Français');
   protected readonly cv = computed(() => this.cvs().find((c) => c.language === this.langueAffichee()) ?? this.cvs()[0] ?? null);
   protected readonly ongletsCv = computed(() =>
@@ -74,7 +78,10 @@ export class FicheEtudiant implements OnInit {
   protected readonly donneesCv = computed<DonneesCv | null>(() => {
     const p = this.profil();
     const c = this.cv();
-    return p && c ? depuisCvEnregistre(c, cvInitial(null, p)) : null;
+    if (!p || !c) return null;
+    const donnees = depuisCvEnregistre(c, cvInitial(null, p));
+    // Pas de photo dans le CV anglais, comme dans l'éditeur.
+    return c.language === 'Anglais' ? donnees : { ...donnees, photo: this.photoCv() };
   });
   protected readonly dispo = computed(() => {
     const s = this.profil()?.availabilityStatus;
@@ -88,6 +95,7 @@ export class FicheEtudiant implements OnInit {
           this.chargement.set(true);
           this.erreur.set(null);
           this.cvs.set([]);
+          this.photoCv.set(null);
           this.cvOuvert.set(false);
           this.erreurCv.set(null);
         }),
@@ -124,6 +132,7 @@ export class FicheEtudiant implements OnInit {
       next: (cvs) => {
         this.cvs.set(cvs);
         this.langueAffichee.set(cvs[0]?.language ?? 'Français');
+        if (cvs.find((c) => c.language === 'Français')?.hasPhoto) this.chargerPhoto(id);
       },
       error: (e) => {
         // 404 = pas encore de CV : ce n'est pas une erreur à afficher en rouge.
@@ -137,6 +146,20 @@ export class FicheEtudiant implements OnInit {
           );
         }
       },
+    });
+  }
+
+  /** Échec = on garde les initiales, sans message : la photo n'est pas essentielle à la lecture du CV. */
+  private chargerPhoto(id: string): void {
+    this.api.getStudentCvPhoto(id).subscribe({
+      next: async (image) => {
+        try {
+          this.photoCv.set(await this.photos.carree(image));
+        } catch {
+          /* initiales */
+        }
+      },
+      error: () => undefined,
     });
   }
 
