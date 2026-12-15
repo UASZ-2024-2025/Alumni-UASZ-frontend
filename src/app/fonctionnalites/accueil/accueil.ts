@@ -122,7 +122,11 @@ interface EtatBloc extends Omit<Bloc, 'source'> {
     .alerte svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
     .alerte-texte { flex: 1; min-width: 12rem; }
 
-    .blocs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 14px; }
+    /* Les quatre blocs tiennent sur une ligne dès que la place le permet, sinon 2 × 2, puis 1 sur téléphone. */
+    :host { display: block; container-type: inline-size; }
+    .blocs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    @container (min-width: 520px) { .blocs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @container (min-width: 860px) { .blocs { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); } }
     .bloc {
       position: relative; display: flex; flex-direction: column; gap: 2px; min-height: 132px; padding: 18px 20px;
       border: 1px solid var(--bd); border-radius: var(--rayon-l); background: var(--sf); color: inherit; text-decoration: none;
@@ -145,8 +149,8 @@ interface EtatBloc extends Omit<Bloc, 'source'> {
       stroke-linecap: round; stroke-linejoin: round; opacity: 0.5; transition: transform var(--duree) var(--courbe), opacity var(--duree); }
     .bloc:hover .aller { transform: translateX(3px); opacity: 1; }
 
-    /* Action principale du rôle : deux colonnes, aux couleurs de l'université. */
-    .principal { grid-column: span 2; border-color: transparent; color: #fff;
+    /* Action principale du rôle : la colonne la plus large, aux couleurs de l'université. */
+    .principal { border-color: transparent; color: #fff;
       background:
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80' fill='none' stroke='%238dc63f' stroke-width='1.4'%3E%3Cpath opacity='.35' d='M0 40c25-8 45-8 70 0s45 8 70 0 45-8 70 0 45 8 70 0 45-8 70 0 45 8 50 0'/%3E%3Cpath opacity='.18' d='M0 60c25-8 45-8 70 0s45 8 70 0 45-8 70 0 45 8 70 0 45-8 70 0 45 8 50 0'/%3E%3C/svg%3E") right bottom / 70% auto no-repeat,
         linear-gradient(135deg, var(--g8), var(--g9)); }
@@ -161,7 +165,6 @@ interface EtatBloc extends Omit<Bloc, 'source'> {
       .bandeau { min-height: 0; padding: 24px 20px 120px; border-radius: var(--rayon-l); }
       .campus { inset: auto 0 0 0; height: 130px; mask-image: none; }
     }
-    @media (max-width: 520px) { .principal { grid-column: auto; } }
   `,
 })
 export class Accueil implements OnInit {
