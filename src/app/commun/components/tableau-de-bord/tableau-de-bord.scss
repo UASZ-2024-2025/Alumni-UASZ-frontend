@@ -1,7 +1,10 @@
 // Mise en page du tableau de bord ; chaque bloc porte ses propres styles (sous-composants du dossier).
-:host { display: flex; flex-direction: column; gap: 22px; }
+:host { display: flex; flex-direction: column; gap: 22px; container-type: inline-size; }
 
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+// Les quatre indicateurs sur une ligne dès que la place le permet, sinon 2 × 2 (jamais 3 + 1).
+.kpis { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+@container (min-width: 440px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 700px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .kpis app-carte-kpi { height: 100%; box-sizing: border-box; }
 
 .grille { display: grid; gap: 16px; }
