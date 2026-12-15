@@ -5,6 +5,7 @@ import { ErreurApi } from '../../../commun/modeles/erreur-api.model';
 import { StudentsService } from '../../../api/generes/alumni/api/students.service';
 import { StudentProfile } from '../../../api/generes/alumni/model/studentProfile';
 import { AuthentificationService } from '../../../socle/authentification/services/authentification.service';
+import { PhotoCvService } from '../../profil-etudiant/services/photo-cv.service';
 import { FicheEtudiant } from './fiche-etudiant';
 
 describe('FicheEtudiant : bouton Contacter', () => {
@@ -143,5 +144,55 @@ describe('FicheEtudiant : CV français et anglais (ALUM-274, ALUM-275)', () => {
   it("un étudiant ne voit pas le CV d'un autre étudiant", () => {
     const { el } = creer('ETUDIANT', [FR]);
     expect(el.querySelector('app-apercu-cv')).toBeNull();
+  });
+});
+
+describe('FicheEtudiant : photo du CV', () => {
+  const creer = (hasPhoto: boolean, photo$ = of(new Blob(['x'], { type: 'image/png' }))) => {
+    const getStudentCvPhoto = vi.fn(() => photo$);
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: 's1' })) } },
+        { provide: AuthentificationService, useValue: { utilisateur: () => ({ id: 'rh-1' }), role: () => 'ALUMNI' } },
+        { provide: PhotoCvService, useValue: { carree: vi.fn(async () => 'data:image/jpeg;base64,AAA') } },
+        {
+          provide: StudentsService,
+          useValue: {
+            getStudentById: vi.fn(() => of({ id: 's1', userId: 'u-1', firstName: 'Awa', lastName: 'Diop' } as StudentProfile)),
+            listStudentCvs: vi.fn(() => of([{ id: 'cv-fr', title: 'Dev', language: 'Français', hasPhoto, skills: [] }])),
+            getStudentCvPhoto,
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(FicheEtudiant);
+    fixture.detectChanges();
+    return { fixture, el: fixture.nativeElement as HTMLElement, getStudentCvPhoto };
+  };
+  const ouvrir = async (fixture: { detectChanges: () => void; whenStable: () => Promise<unknown> }, el: HTMLElement) => {
+    await fixture.whenStable();
+    [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Voir le CV'))!.click();
+    fixture.detectChanges();
+  };
+
+  it("affiche la photo de l'étudiant dans son CV", async () => {
+    const { fixture, el, getStudentCvPhoto } = creer(true);
+    await ouvrir(fixture, el);
+    expect(getStudentCvPhoto).toHaveBeenCalledWith('s1');
+    expect(el.querySelector('app-apercu-cv img.photo')?.getAttribute('src')).toBe('data:image/jpeg;base64,AAA');
+  });
+
+  it("ne demande pas la photo quand l'étudiant n'en a pas", async () => {
+    const { fixture, el, getStudentCvPhoto } = creer(false);
+    await ouvrir(fixture, el);
+    expect(getStudentCvPhoto).not.toHaveBeenCalled();
+    expect(el.querySelector('app-apercu-cv img.photo')).toBeNull();
+  });
+
+  it('garde les initiales si la photo ne se charge pas', async () => {
+    const { fixture, el } = creer(true, throwError(() => new ErreurApi(500, 'ERR', 'x')) as never);
+    await ouvrir(fixture, el);
+    expect(el.querySelector('app-apercu-cv img.photo')).toBeNull();
   });
 });
