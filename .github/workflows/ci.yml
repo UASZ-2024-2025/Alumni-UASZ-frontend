@@ -1,4 +1,5 @@
 # CI du frontend (AL-13) : installation, build de production et tests Vitest,
+# tests de bout en bout Playwright sur l'environnement Docker Compose (ALUM-189),
 # puis un job récapitulatif « CI success ».
 #
 # Même nom de check obligatoire que dans uasz-alumni-backend : dans la protection
@@ -40,12 +41,68 @@ jobs:
       - name: Tests
         run: npx ng test --watch=false
 
+  # Tests de bout en bout (ALUM-189) : toute la plateforme (Caddy, front de la branche, PostgreSQL,
+  # Mailpit, 5 microservices) tourne en Docker Compose, puis Playwright joue les parcours clés.
+  # Tourne sur chaque PR vers develop et main, donc avant chaque livraison sur main.
+  e2e:
+    name: Tests de bout en bout
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: e2e
+    steps:
+      - uses: actions/checkout@v4
+      # Le back fournit deploy/demo/compose.yml ; ses images (ghcr, tag develop) sont publiques.
+      - uses: actions/checkout@v4
+        with:
+          repository: UASZ-2024-2025/uasz-alumni-backend
+          ref: develop
+          path: uasz-alumni-backend
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - name: Installation de Playwright
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      # Secrets aléatoires propres à ce run (.env.e2e), jamais stockés dans le dépôt.
+      - name: Variables de l'environnement de test
+        run: npm run env
+      # Construit l'image du front depuis la branche, puis attend que tous les services soient prêts.
+      - name: Démarrage de la plateforme
+        run: npm run stack:up
+        env:
+          BACKEND_DIR: ../uasz-alumni-backend
+      - name: Tests de bout en bout
+        run: npx playwright test
+      # Rapport HTML (traces, captures et vidéos des échecs) téléchargeable depuis le run.
+      - name: Rapport Playwright
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-playwright
+          path: e2e/playwright-report/
+          retention-days: 14
+      - name: Journaux des services en cas d'échec
+        if: failure()
+        run: npm run stack:logs
+        env:
+          BACKEND_DIR: ../uasz-alumni-backend
+      - name: Arrêt de la plateforme
+        if: always()
+        run: npm run stack:down
+        env:
+          BACKEND_DIR: ../uasz-alumni-backend
+
   # Check obligatoire de la protection de branche. if: always() le fait tourner
   # même quand le build échoue, pour que le check ne reste jamais « en attente ».
   ci-success:
     name: CI success
     if: always()
-    needs: [build]
+    needs: [build, e2e]
     runs-on: ubuntu-latest
     steps:
       - name: Echec si un job a echoue ou a ete annule

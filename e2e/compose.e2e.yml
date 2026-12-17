@@ -1,0 +1,51 @@
+# Surcharge de l'environnement Docker Compose de la démo pour les tests de bout en bout (ALUM-189).
+#
+# S'applique PAR-DESSUS deploy/demo/compose.yml du dépôt uasz-alumni-backend : même plateforme
+# (Caddy, frontend, PostgreSQL, Mailpit, 5 microservices), mais
+#   - en HTTP sur http://localhost:${E2E_PORT} (pas de certificat : DEMO_DOMAIN vaut « :80 ») ;
+#   - avec l'image du frontend construite depuis la branche testée (FRONTEND_IMAGE / FRONTEND_TAG) ;
+#   - sans aucun autre port publié, pour ne pas gêner des services déjà lancés en local (make up) ;
+#   - avec une limite de débit relevée sur l'inscription et la connexion : tous les comptes de test viennent
+#     de la même IP et une exécution en crée plusieurs par minute (la limite reste active, juste plus haute).
+#
+# Lancement : npm run stack:up (voir outils/stack.mjs), jamais à la main.
+
+x-url-e2e: &url-e2e http://localhost:${E2E_PORT:-8090}
+
+services:
+  caddy:
+    # Seul point d'entrée : front, API (/<service>/v1) et Mailpit (/mailpit/)
+    ports: !override ['127.0.0.1:${E2E_PORT:-8090}:80']
+
+  db:
+    ports: !reset []
+
+  user-service:
+    ports: !reset []
+    environment:
+      CORS_ALLOWED_ORIGINS: *url-e2e
+      # Lien de confirmation des e-mails, lu par les tests dans Mailpit
+      FRONTEND_URL: *url-e2e
+      RATE_LIMIT_MAX_REQUESTS: '500'
+      RATE_LIMIT_LOGIN_MAX_REQUESTS: '1000'
+
+  alumni-student-company-service:
+    ports: !reset []
+    environment:
+      CORS_ALLOWED_ORIGINS: *url-e2e
+
+  job-offer-service:
+    ports: !reset []
+    environment:
+      CORS_ALLOWED_ORIGINS: *url-e2e
+
+  analytics-matching-service:
+    ports: !reset []
+    environment:
+      CORS_ALLOWED_ORIGINS: *url-e2e
+
+  notification-messaging-service:
+    ports: !reset []
+    environment:
+      CORS_ALLOWED_ORIGINS: *url-e2e
+      FRONTEND_URL: *url-e2e
