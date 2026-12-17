@@ -27,6 +27,7 @@ Interface web de la plateforme Alumni de l'Université Assane Seck de Ziguinchor
 | Langage | TypeScript 5.9 | Les modèles générés depuis les contrats sont typés de bout en bout |
 | Client API | `openapi-generator-cli` (typescript-angular) | Aucun appel HTTP écrit à la main : les contrats restent la source de vérité |
 | Tests | Vitest | Test runner par défaut d'Angular 21 |
+| Tests de bout en bout | Playwright | Navigateur réel sur toute la plateforme en Docker Compose, attentes automatiques (pas de délais fixes), traces et vidéos des échecs |
 | Qualité | SonarQube Community | Détection des bugs, vulnérabilités, duplications et suivi de la couverture |
 
 **Stockage du JWT.** Les jetons sont conservés dans le `localStorage`, via un seul service (`jeton.service.ts`). C'est un compromis : ce stockage est exposé en cas de faille XSS. Une alternative plus sûre (refresh token en cookie `HttpOnly`) demanderait une évolution côté back. Changer de stockage ne modifie que ce fichier.
@@ -78,6 +79,32 @@ service.mesOffres.mockReturnValue(
 ```
 
 Avec un `HttpErrorResponse`, `messageErreur()` renvoie toujours « Une erreur est survenue. ». Les tests du **service** (qui passent par `HttpTestingController`, sans intercepteur) vérifient, eux, le statut HTTP brut.
+
+### Tests de bout en bout (Playwright)
+
+Le dossier `e2e/` (ALUM-189) joue les parcours clés dans Chromium, sur toute la plateforme lancée en Docker Compose : Caddy, ce front (construit depuis la branche courante), PostgreSQL, Mailpit et les 5 microservices. L'environnement réutilise `deploy/demo/compose.yml` du dépôt `uasz-alumni-backend`, avec la surcharge `e2e/compose.e2e.yml`.
+
+| Fichier | Parcours vérifié |
+|---|---|
+| `parcours/inscription-connexion.spec.ts` | Inscription d'un étudiant, connexion refusée avant confirmation, lien de confirmation lu dans Mailpit, connexion |
+| `parcours/etudiant.spec.ts` | Profil (spécialité, compétences), CV (enregistrement automatique), candidature avec ce CV, suivi dans « Mes candidatures » |
+| `parcours/recruteur.spec.ts` | Publication d'une offre, notification « Nouvelle candidature », passage en « En cours d'examen », notification reçue par l'étudiant |
+| `parcours/administrateur.spec.ts` | Connexion de l'administrateur et tableau de bord (indicateurs, graphiques, dernières inscriptions) |
+
+Prérequis : Docker (Docker Desktop sous Windows, Compose 2.24 ou plus) et le dépôt `uasz-alumni-backend` cloné à côté de ce dépôt (sinon, indiquer son dossier dans `BACKEND_DIR`).
+
+```bash
+cd e2e
+npm ci
+npx playwright install chromium   # une seule fois
+npm run env                       # écrit .env.e2e (secrets aléatoires, ignoré par git)
+npm run stack:up                  # construit le front et démarre la plateforme sur http://localhost:8090
+npm test                          # joue les parcours
+npm run rapport                   # ouvre le rapport HTML (captures, vidéos et traces des échecs)
+npm run stack:down                # arrête tout et efface les données
+```
+
+Chaque exécution crée ses propres comptes (emails en `@e2e.alumni-uasz.test`) et ses propres offres : les tests ne dépendent ni de l'ordre, ni des données d'une exécution précédente. Ce qui précède un parcours (compte activé, entreprise validée, offre publiée) est préparé par l'API dans `e2e/outils/api.ts` ; seul le parcours lui-même est joué à l'écran. Les éléments sont trouvés par leur rôle et leur libellé accessible (`getByRole`) : renommer un bouton ou un champ visible demande de mettre à jour le test.
 
 ## 4. Tester sans le back (mock)
 
@@ -232,12 +259,13 @@ Pour ajouter une fonctionnalité pas à pas : [`docs/ajouter-une-fonctionnalite.
 
 ### Intégration continue (GitHub Actions)
 
-Chaque PR vers `develop` ou `main` lance deux workflows (`.github/workflows/`) :
+Chaque PR vers `develop` ou `main` lance deux workflows (`.github/workflows/`) ; les tests de bout en bout tournent donc avant chaque livraison sur `main` :
 
 | Workflow | Check | Rôle |
 |---|---|---|
 | `ci.yml` | `Build et tests frontend` | `npm ci`, `npm run build`, `ng test --watch=false` |
-| `ci.yml` | `CI success` | récapitulatif : échoue si le build ou un test échoue |
+| `ci.yml` | `Tests de bout en bout` | plateforme en Docker Compose, parcours Playwright, rapport `rapport-playwright` téléchargeable dans le run |
+| `ci.yml` | `CI success` | récapitulatif : échoue si le build, un test unitaire ou un test de bout en bout échoue |
 | `pr-title.yml` | `Titre de PR (Conventional Commits)` | le titre doit suivre `type(scope): description` |
 
 Avant de pousser, lancer en local : `npm run build` puis `npx ng test --watch=false`.
@@ -251,7 +279,7 @@ Ces règles sont imposées par GitHub (ruleset `protect-main-develop`) : le bout
 | Pull Request obligatoire | Jamais de push direct sur `develop` ni `main` ; une branche par tâche (`feature/AL-XX-...`, `fix/...`, `docs/...`) |
 | 1 approbation | Par un autre membre de l'équipe, et par le propriétaire du code (CODEOWNERS) quand il y en a un ; un nouveau push annule l'approbation |
 | Conversations résolues | Tous les commentaires de relecture doivent être résolus |
-| Checks obligatoires | `CI success` (build et tests) et `Titre de PR (Conventional Commits)` doivent être verts |
+| Checks obligatoires | `CI success` (build, tests unitaires et de bout en bout) et `Titre de PR (Conventional Commits)` doivent être verts |
 | Branche à jour | La PR doit contenir le dernier état de `develop` (bouton *Update branch*) |
 | Squash merge uniquement | Toute la PR devient un seul commit, dont le message est le **titre de la PR** |
 
@@ -320,6 +348,7 @@ En CI, le workflow « Sonar » analyse chaque Pull Request sur SonarCloud (organ
 | Squelettes des fonctionnalités, pages 403 et 404, composants communs | Fait, voir `docs/ajouter-une-fonctionnalite.md` |
 | Offres d'emploi côté entreprise : « Mes offres » et « Publier une offre » | Fait (AL-49), tests unitaires inclus |
 | Candidatures reçues par offre et changement de statut par le recruteur (ALUM-208) | Fait : `/offres-emploi/:id/candidatures`, refus 403 géré, tests unitaires inclus |
+| Tests de bout en bout des parcours clés (ALUM-189) | Fait : Playwright sur Docker Compose, 4 parcours, en CI sur chaque PR |
 | Cloche et centre de notifications (ALUM-160) | Fait : compteur de non-lus avec polling toutes les 30 s, panneau, « tout marquer comme lu », lien vers l'écran concerné |
 | Autres fonctionnalités métier | À faire (AL-48, AL-50, et le reste d'AL-49 : catalogue, candidatures, propositions) |
 
